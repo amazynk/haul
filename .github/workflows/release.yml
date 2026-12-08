@@ -58,7 +58,7 @@ jobs:
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
       - run: sudo apt-get update && sudo apt-get install -y libfuse2 squashfs-tools libxkbcommon-dev libfontconfig-dev libdbus-1-dev
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - run: dotnet tool install -g vpk --version "$VPK_VERSION"
@@ -160,7 +160,7 @@ jobs:
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - run: dotnet tool install -g vpk --version "$VPK_VERSION"
@@ -245,7 +245,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
       - run: dotnet tool install -g vpk --version "$VPK_VERSION"
