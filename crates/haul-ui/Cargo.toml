@@ -56,7 +56,7 @@ guth-wayland-dnd = "0.3.1"
 [target.'cfg(windows)'.dependencies]
 drag = "2.1.1"
 clipboard-win = "5.4.3"
-windows = { version = "0.62.2", features = ["Data_Xml_Dom", "UI_Notifications"] }
+windows = { version = "0.101.0", features = ["Data_Xml_Dom", "UI_Notifications"] }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSPasteboard"] }
