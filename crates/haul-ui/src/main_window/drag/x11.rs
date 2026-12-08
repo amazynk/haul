@@ -235,7 +235,7 @@ fn run(c: &RustConnection, screen: usize, own: Window, uris: &[u8], text: &[u8])
             && !waiting_status
             && (p.root_x, p.root_y) != last_pos
         {
-            let xy = (u32::from(p.root_x as u16) << 16) | u32::from(p.root_y as u16);
+            let xy = (u32::from(p.root_x.cast_unsigned()) << 16) | u32::from(p.root_y.cast_unsigned());
             message(c, dest, t, a.XdndPosition, [src, 0, xy, CURRENT_TIME, a.XdndActionCopy])?;
             waiting_status = true;
             last_pos = (p.root_x, p.root_y);

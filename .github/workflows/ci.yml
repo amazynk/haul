@@ -67,7 +67,7 @@ jobs:
           tool: cargo-hack
       # Every crate alone with each of its features (e.g. `haul` headless without `gui`), so
       # no crate relies on a feature another workspace member happens to enable.
-      - run: cargo hack check --workspace --each-feature --no-dev-deps
+      - run: cargo hack check --workspace --each-feature
 
   accessibility:
     runs-on: ubuntu-latest
