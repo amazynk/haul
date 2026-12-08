@@ -1,0 +1,240 @@
+import { ListView } from "std-widgets.slint";
+import { DesktopUi } from "desktop.slint";
+import { Theme } from "../theme.slint";
+import { SaveItem } from "types.slint";
+import { Icon, Icons } from "widgets.slint";
+import { Focus } from "../focus.slint";
+import { SaveRow, GroupHeader } from "rows.slint";
+
+// "No limit ▾", "Pause all": an outlined button in the view's header.
+export component HeadButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> text;
+    in property <string> label: self.text;
+    in property <bool> open;
+    in property <bool> menu;
+    callback clicked;
+    out property <bool> focused: focus.has-focus;
+    height: 28px;
+    width: row.preferred-width + 22px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: root.open ? Theme.accent : Theme.line-strong;
+    background: touch.has-hover ? Theme.main-hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-expandable: root.menu;
+    accessible-expanded: root.open;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    row := HorizontalLayout {
+        x: 11px;
+        width: self.preferred-width;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Icon { commands: root.icon; color: Theme.muted; width: 13px; height: 13px; }
+        }
+        Text { text: root.text; color: Theme.text; font-size: 12.5px; vertical-alignment: center; }
+        if root.menu: VerticalLayout {
+            alignment: center;
+            Icon { commands: Icons.down-chevron; color: Theme.muted; width: 11px; height: 11px; }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        radius: 7px;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+// The list's scroll position in the theme's colours; drag it to scroll.
+export component Thumb inherits Rectangle {
+    in property <length> visible-height;
+    in property <length> content-height;
+    in-out property <length> offset;
+    property <length> range: max(1px, root.content-height - root.visible-height);
+    property <length> size: max(28px, root.visible-height * root.visible-height / max(1px, root.content-height));
+    width: 10px;
+    visible: root.content-height > root.visible-height + 1px;
+    Rectangle {
+        x: 3px;
+        y: (root.height - self.height) * clamp(-root.offset / root.range, 0, 1);
+        width: drag.has-hover || drag.pressed ? 6px : 4px;
+        height: root.size;
+        border-radius: 3px;
+        background: drag.pressed ? Theme.muted : Theme.thumb;
+    }
+    drag := TouchArea {
+        property <length> start;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down { self.start = root.offset; }
+        }
+        moved => {
+            root.offset = clamp(self.start - (self.mouse-y - self.pressed-y) * root.range / max(1px, root.height - root.size), -root.range, 0);
+        }
+    }
+}
+
+// Everything that isn't finished yet, grouped by what it needs.
+export component SavingView inherits Rectangle {
+    in property <int> count;
+    in property <string> total-rate;
+    // "6 saving · all done in about 8 min"
+    in property <string> summary;
+    // The total rate over the last minute, as path commands in a 300 x 40 box.
+    in property <string> pulse;
+    in property <[SaveItem]> items;
+    in property <string> selected;
+    in property <[string]> queues;
+    in property <string> reveal-label;
+    // The speed button: "No limit", "10 MB/s", "Finish by 8:00".
+    in property <string> limit-text;
+    in property <bool> limit-open;
+    // Everything is paused: the button resumes.
+    in property <bool> all-paused;
+    in property <string> empty-text;
+    out property <bool> limit-focused: limit.focused;
+    callback open-limit();
+    callback pause-all();
+    callback resume-all();
+    callback select(string);
+    callback focused(string);
+    callback toggle(string);
+    callback act(string, string);
+
+    public function focus-limit() {
+        limit.focus();
+    }
+
+    VerticalLayout {
+        padding-left: 28px;
+        padding-right: 16px;
+        padding-top: 14px;
+        spacing: 12px;
+        HorizontalLayout {
+            height: 32px;
+            padding-right: 12px;
+            spacing: 10px;
+            Text { text: @tr("Saving"); color: Theme.text; font-size: 18px; font-weight: 600; vertical-alignment: center; }
+            Text { text: root.count; color: Theme.muted; font-family: Theme.mono-font; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; }
+            VerticalLayout {
+                alignment: center;
+                limit := HeadButton {
+                    icon: Icons.bolt;
+                    text: root.limit-text;
+                    label: @tr("Speed limit and deadline");
+                    menu: true;
+                    open: root.limit-open;
+                    clicked => { root.open-limit(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                HeadButton {
+                    icon: root.all-paused ? Icons.play : Icons.pause;
+                    text: root.all-paused ? @tr("Resume all") : @tr("Pause all");
+                    clicked => {
+                        if root.all-paused { root.resume-all(); } else { root.pause-all(); }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            height: 52px;
+            border-radius: 10px;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.border;
+            clip: true;
+            accessible-role: text;
+            accessible-label: root.total-rate + " · " + root.summary;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Icon { commands: Icons.down; color: Theme.accent; width: 16px; height: 16px; }
+                }
+                Text {
+                    text: root.total-rate;
+                    color: Theme.text;
+                    font-family: Theme.mono-font;
+                    font-size: 20px;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: root.summary;
+                    color: Theme.muted;
+                    font-size: 12.5px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 0;
+                }
+                Rectangle {
+                    min-width: 40px;
+                    horizontal-stretch: 1;
+                    Path {
+                        height: parent.height;
+                        width: parent.width;
+                        viewbox-width: 300;
+                        viewbox-height: 40;
+                        commands: root.pulse;
+                        stroke: Theme.accent.with-alpha(0.7);
+                        stroke-width: 1.5px;
+                        fill: transparent;
+                        visible: root.pulse != "";
+                    }
+                }
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            list := ListView {
+                private property <length> target: DesktopUi.queue-target;
+                changed target => {
+                    if self.target >= 0px {
+                        if self.target < -self.content-y { self.content-y = -self.target; }
+                        else if self.target + 70px > -self.content-y + self.visible-height { self.content-y = min(0px, self.visible-height - self.target - 70px); }
+                    }
+                }
+                vertical-scrollbar-policy: always-off;
+                accessible-label: @tr("Downloads");
+                for item in root.items: Rectangle {
+                    height: item.header ? 38px : 70px;
+                    if item.header: GroupHeader { item: item; }
+                    if !item.header: SaveRow {
+                        data: item.row;
+                        selected: item.marked || item.row.id == root.selected;
+                        queues: root.queues;
+                        reveal-label: root.reveal-label;
+                        select(id) => { root.select(id); }
+                        focused(id) => { root.focused(id); }
+                        toggle(id) => { root.toggle(id); }
+                        act(id, what) => { root.act(id, what); }
+                    }
+                }
+            }
+            Thumb {
+                x: parent.width - self.width;
+                visible-height: list.visible-height;
+                content-height: list.content-height;
+                offset <=> list.content-y;
+            }
+            if root.items.length == 0: Text {
+                y: 60px;
+                height: 40px;
+                text: root.empty-text;
+                color: Theme.muted;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}

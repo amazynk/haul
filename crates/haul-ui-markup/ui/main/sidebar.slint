@@ -1,0 +1,314 @@
+import { Theme } from "../theme.slint";
+import { Ui, FollowItem } from "types.slint";
+import { Focus } from "../focus.slint";
+import { Icon, Icons, IconButton, Avatar, TextLink } from "widgets.slint";
+
+// Library, New, Saving, Tools: an icon, a name and a count.
+component NavRow inherits Rectangle {
+    in property <string> key;
+    in property <string> label;
+    in property <string> icon;
+    in property <int> count;
+    // Mono text before the count, e.g. the total rate.
+    in property <string> note;
+    // The count needs the user: drawn as a warning badge.
+    in property <bool> alert;
+    // The count is news: drawn in the accent colour.
+    in property <bool> fresh;
+    // Something behind this row went wrong: a warning mark, with this text for screen readers.
+    in property <string> trouble;
+    in property <bool> active;
+    callback pick(string);
+    height: 30px;
+    border-radius: 7px;
+    background: root.active ? Theme.nav-active : touch.has-hover ? Theme.side-hover : transparent;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-description: root.trouble != "" ? root.trouble : root.count > 0 ? (root.alert ? @tr("{n} need you" | "{n} need you" % root.count) : @tr("{n} item" | "{n} items" % root.count)) : "";
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.active;
+    accessible-action-default => { root.pick(root.key); }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pick(root.key); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { commands: root.icon; color: root.active ? Theme.accent : Theme.muted; width: 15px; height: 15px; }
+        }
+        Text {
+            text: root.label;
+            color: root.active ? Theme.strong : Theme.soft-text;
+            font-weight: root.active ? 500 : 400;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.note != "": Text {
+            text: root.note;
+            color: Theme.muted;
+            font-family: Theme.mono-font;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+        if root.trouble != "": VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { commands: Icons.warn; color: Theme.warn; width: 13px; height: 13px; }
+        }
+        if root.count > 0 && root.alert: VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Rectangle {
+                height: 18px;
+                width: max(18px, badge.preferred-width + 10px);
+                border-radius: 9px;
+                background: Theme.warn-deep;
+                badge := Text {
+                    text: root.count;
+                    color: Theme.warn-soft;
+                    font-family: Theme.mono-font;
+                    font-size: 11px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        if root.count > 0 && !root.alert: Text {
+            text: root.count;
+            color: root.fresh ? Theme.accent : Theme.muted;
+            font-family: Theme.mono-font;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+    }
+    Focus {
+        radius: root.border-radius;
+        outset: 1px;
+        activate => { root.pick(root.key); }
+    }
+}
+
+// A followed playlist: its avatar, title and what's new.
+component FollowRow inherits Rectangle {
+    in property <FollowItem> item;
+    in property <bool> active;
+    callback pick(string);
+    height: 30px;
+    border-radius: 7px;
+    background: root.active ? Theme.nav-active : touch.has-hover ? Theme.side-hover : transparent;
+    accessible-role: tab;
+    accessible-label: root.item.title;
+    accessible-description: root.item.count > 0 ? @tr("{n} new" | "{n} new" % root.item.count) : "";
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => { root.pick(root.item.key); }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pick(root.item.key); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Avatar { letter: root.item.letter; hue: root.item.hue; size: 18px; }
+        }
+        Text {
+            text: root.item.title;
+            color: root.active ? Theme.strong : Theme.soft-text;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.item.failed: VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { commands: Icons.warn; color: Theme.warn; width: 13px; height: 13px; }
+        }
+        if root.item.checking: VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { commands: Icons.refresh; color: Theme.muted; width: 13px; height: 13px; }
+        }
+        if root.item.count > 0: Text {
+            text: root.item.count;
+            color: Theme.accent;
+            font-family: Theme.mono-font;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+    }
+    Focus {
+        radius: root.border-radius;
+        outset: 1px;
+        activate => { root.pick(root.item.key); }
+    }
+}
+
+component Caption inherits Text {
+    color: Theme.muted;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+export component Sidebar inherits Rectangle {
+    // The view shown: "library", "new", "saving", "tools" or a follow's key.
+    in property <string> active;
+    in property <int> library-count;
+    in property <int> new-count;
+    in property <int> saving-count;
+    in property <string> saving-rate;
+    // Downloads that need the user.
+    in property <int> needs;
+    in property <[FollowItem]> follows;
+    // What went wrong with the media tools; empty while they're fine.
+    in property <string> tools-trouble;
+    // There is a community to link to.
+    in property <bool> community;
+    callback pick(string);
+    callback follow-new();
+    callback open-settings();
+    callback open-website();
+    callback open-community();
+    width: 232px;
+    background: Theme.sidebar;
+    accessible-role: tab-list;
+    accessible-label: @tr("Views");
+    VerticalLayout {
+        padding-top: 12px;
+        padding-bottom: 10px;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 2px;
+        NavRow {
+            key: "library";
+            label: @tr("Library");
+            icon: Icons.library;
+            count: root.library-count;
+            active: root.active == "library";
+            pick(k) => { root.pick(k); }
+        }
+        NavRow {
+            key: "new";
+            label: @tr("New");
+            icon: Icons.sparkle;
+            count: root.new-count;
+            fresh: true;
+            active: root.active == "new";
+            pick(k) => { root.pick(k); }
+        }
+        NavRow {
+            key: "saving";
+            label: @tr("Saving");
+            icon: Icons.down;
+            // The view itself leads with the rate, so the row doesn't repeat it while it shows.
+            note: root.active == "saving" ? "" : root.saving-rate;
+            count: root.needs > 0 ? root.needs : root.saving-count;
+            alert: root.needs > 0;
+            active: root.active == "saving";
+            pick(k) => { root.pick(k); }
+        }
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-top: 18px;
+            padding-bottom: 4px;
+            Caption { text: @tr("Following"); horizontal-stretch: 1; vertical-alignment: center; }
+            IconButton {
+                size: 22px;
+                ghost: true;
+                icon: Icons.plus;
+                tint: Theme.muted;
+                tip: @tr("Follow a playlist…");
+                clicked => { root.follow-new(); }
+            }
+        }
+        Flickable {
+            vertical-stretch: 1;
+            min-height: 12px;
+            content-width: self.width;
+            content-height: follow-list.preferred-height;
+            follow-list := VerticalLayout {
+                spacing: 2px;
+                alignment: start;
+                for f in root.follows: FollowRow {
+                    item: f;
+                    active: f.key == root.active;
+                    pick(k) => { root.pick(k); }
+                }
+            }
+        }
+        // Below the line: the app itself, then who makes it. Everything else about the app is
+        // inside the two rows.
+        Rectangle { height: 1px; background: Theme.border; }
+        Rectangle { height: 6px; }
+        NavRow {
+            key: "tools";
+            label: @tr("Tools");
+            icon: Icons.wrench;
+            trouble: root.tools-trouble;
+            active: root.active == "tools";
+            pick(k) => { root.pick(k); }
+        }
+        settings := Rectangle {
+            height: 30px;
+            border-radius: 7px;
+            background: settings-touch.has-hover ? Theme.side-hover : transparent;
+            accessible-role: button;
+            accessible-label: @tr("Settings");
+            accessible-action-default => { root.open-settings(); }
+            settings-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.open-settings(); }
+            }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Icon { commands: Icons.settings; color: Theme.muted; width: 15px; height: 15px; }
+                }
+                Text { text: @tr("Settings"); color: Theme.soft-text; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            }
+            Focus {
+                radius: 7px;
+                outset: 1px;
+                activate => { root.open-settings(); }
+            }
+        }
+        // Who makes Haul and where to talk to them: the pair every Amazynk app shows, as one
+        // quiet line.
+        HorizontalLayout {
+            padding-left: 4px;
+            padding-top: 4px;
+            alignment: start;
+            TextLink {
+                quiet: true;
+                hover: Theme.side-hover;
+                text: "Amazynk!";
+                label: "Amazynk! (amazynk.com)";
+                clicked => { root.open-website(); }
+            }
+            if root.community: Text { text: "·"; color: Theme.muted; font-size: 11.5px; vertical-alignment: center; accessible-role: none; }
+            if root.community: TextLink {
+                quiet: true;
+                hover: Theme.side-hover;
+                text: @tr("Discord");
+                label: @tr("Join the Amazynk! community on Discord");
+                clicked => { root.open-community(); }
+            }
+        }
+    }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.border; }
+}

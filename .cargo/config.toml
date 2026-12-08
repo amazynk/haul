@@ -1,0 +1,8 @@
+[build]
+rustflags = ["-Zthreads=8"]
+
+[unstable]
+codegen-backend = true
+
+[alias]
+lint = "clippy --workspace --all-targets -- -D warnings"

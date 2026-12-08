@@ -1,0 +1,65 @@
+// Mini mode entry: everything the tray's Rust side instantiates.
+
+import { MiniItem, MiniPrefs, MiniSeg, MiniTotals } from "model.slint";
+import { TrayPopover } from "popover.slint";
+import { MiniPill, MiniStrip } from "floating.slint";
+import { Theme, ThemeMode } from "../theme.slint";
+import { Palette } from "std-widgets.slint";
+
+export { MiniItem, MiniPrefs, MiniSeg, MiniTotals, TrayPopover, MiniPill, MiniStrip, Theme, ThemeMode }
+
+/// The icon itself; Rust renders `picture` and sets the text.
+export component HaulTray inherits SystemTrayIcon {
+    // macOS only fires `clicked` while no menu is attached.
+    in property <bool> menu-enabled: true;
+    in property <bool> paused;
+    in property <bool> click-opens-main;
+    // The built-in properties aren't public on a derived component.
+    in property <image> picture;
+    in property <string> hover-text;
+    in property <string> label;
+    // The panel behind the icon is light, so the icon draws dark ink; Palette resolves the tray's own scheme.
+    out property <bool> light-panel: Palette.color-scheme == ColorScheme.light;
+    icon: root.picture;
+    tooltip: root.hover-text;
+    title: root.label;
+
+    callback icon-clicked();
+    clicked => { root.icon-clicked(); }
+
+    callback open-main();
+    callback open-popover();
+    callback pause-all();
+    callback resume-all();
+    callback open-settings();
+    callback quit();
+
+    if root.menu-enabled: Menu {
+        MenuItem {
+            title: root.click-opens-main ? @tr("Show popover") : @tr("Open Haul");
+            activated => {
+                if root.click-opens-main { root.open-popover(); } else { root.open-main(); }
+            }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: @tr("Pause all");
+            enabled: !root.paused;
+            activated => { root.pause-all(); }
+        }
+        MenuItem {
+            title: @tr("Resume all");
+            enabled: root.paused;
+            activated => { root.resume-all(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: @tr("Settings…");
+            activated => { root.open-settings(); }
+        }
+        MenuItem {
+            title: @tr("Quit Haul");
+            activated => { root.quit(); }
+        }
+    }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "haul-rules"
+description = "Haul's rules engine: per-download choices from user rules, batch patterns, duplicate keys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+haul-types.workspace = true
+regex = { version = "1.13.1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
+serde.workspace = true
+thiserror.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

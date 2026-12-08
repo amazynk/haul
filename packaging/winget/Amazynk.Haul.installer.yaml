@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+PackageIdentifier: Amazynk.Haul
+PackageVersion: {{VERSION}}
+InstallerType: exe
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+InstallerSwitches:
+  Silent: --silent
+  SilentWithProgress: --silent
+UpgradeBehavior: install
+# Haul updates itself between winget upgrades.
+Protocols:
+  - magnet
+FileExtensions:
+  - torrent
+Installers:
+  - Architecture: x64
+    InstallerUrl: {{RELEASE_URL}}/Haul-{{VERSION}}-win-x64-Setup.exe
+    InstallerSha256: {{SHA256_WIN_X64_SETUP}}
+  - Architecture: arm64
+    InstallerUrl: {{RELEASE_URL}}/Haul-{{VERSION}}-win-arm64-Setup.exe
+    InstallerSha256: {{SHA256_WIN_ARM64_SETUP}}
+ManifestType: installer
+ManifestVersion: 1.10.0

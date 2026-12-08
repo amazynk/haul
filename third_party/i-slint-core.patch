@@ -1,0 +1,197 @@
+--- a/context.rs
++++ b/context.rs
+@@ -23,6 +23,15 @@
+ crate::thread_local! {
+     pub(crate) static GLOBAL_CONTEXT : once_cell::unsync::OnceCell<SlintContext>
+         = const { once_cell::unsync::OnceCell::new() }
++}
++
++#[cfg(feature = "shared-parley")]
++type TextFonts = RefCell<crate::textlayout::sharedparley::FontContext>;
++
++#[cfg(all(feature = "shared-parley", target_os = "macos"))]
++std::thread_local! {
++    static PREPARED_FONTS: RefCell<Option<std::thread::JoinHandle<i_slint_common::sharedfontique::Collection>>>
++        = const { RefCell::new(None) };
+ }
+
+ #[pin_project::pin_project]
+@@ -64,8 +73,10 @@
+     pub(crate) log_message_handler: RefCell<Option<crate::debug_log::LogMessageHandler>>,
+     #[cfg(all(unix, not(target_os = "macos")))]
+     xdg_app_id: core::cell::RefCell<Option<crate::SharedString>>,
+-    #[cfg(feature = "shared-parley")]
+-    pub(crate) font_context: core::cell::RefCell<crate::textlayout::sharedparley::FontContext>,
++    #[cfg(all(feature = "shared-parley", not(target_os = "macos")))]
++    font_context: TextFonts,
++    #[cfg(all(feature = "shared-parley", target_os = "macos"))]
++    font_context: core::cell::LazyCell<TextFonts, Box<dyn FnOnce() -> TextFonts>>,
+     #[cfg(feature = "shared-swash")]
+     pub(crate) swash_scale_context: core::cell::RefCell<swash::scale::ScaleContext>,
+     pub(crate) modifiers: Cell<InternalKeyboardModifierState>,
+@@ -82,6 +93,20 @@
+ pub struct SlintContext(pub(crate) core::pin::Pin<Rc<SlintContextInner>>);
+
+ impl SlintContext {
++    /// Starts discovering system fonts for the next context on this thread. Window creation
++    /// can proceed while CoreText scans the font files. The first text operation joins it.
++    #[cfg(all(feature = "shared-parley", target_os = "macos"))]
++    pub fn prepare_system_fonts() {
++        PREPARED_FONTS.with_borrow_mut(|scan| {
++            if scan.is_none() {
++                *scan = std::thread::Builder::new()
++                    .name("slint-fonts".into())
++                    .spawn(|| i_slint_common::sharedfontique::create_collection(true))
++                    .ok();
++            }
++        });
++    }
++
+     /// Create a new context with a given platform.
+     ///
+     /// If this thread has no context yet, the new one becomes it — first come, first
+@@ -91,7 +116,12 @@
+     /// context has to be explicit about it (e.g. [`Self::new_timer`]).
+     pub fn new(platform: Box<dyn Platform + 'static>) -> Self {
+         #[cfg(feature = "shared-parley")]
+-        let collection = i_slint_common::sharedfontique::create_collection(true);
++        let text_fonts = |collection: i_slint_common::sharedfontique::Collection| {
++            TextFonts::new(crate::textlayout::sharedparley::FontContext::new(parley::FontContext {
++                collection: collection.inner,
++                source_cache: collection.source_cache,
++            }))
++        };
+
+         let this = Self(Rc::pin(SlintContextInner {
+             platform,
+@@ -117,15 +147,17 @@
+             log_message_handler: Default::default(),
+             #[cfg(all(unix, not(target_os = "macos")))]
+             xdg_app_id: Default::default(),
+-            #[cfg(feature = "shared-parley")]
++            #[cfg(all(feature = "shared-parley", not(target_os = "macos")))]
++            font_context: text_fonts(i_slint_common::sharedfontique::create_collection(true)),
++            #[cfg(all(feature = "shared-parley", target_os = "macos"))]
+             font_context: {
+-                let font_context = parley::FontContext {
+-                    collection: collection.inner,
+-                    source_cache: collection.source_cache,
+-                };
+-                core::cell::RefCell::new(crate::textlayout::sharedparley::FontContext::new(
+-                    font_context,
+-                ))
++                let scan = PREPARED_FONTS.with(RefCell::take);
++                core::cell::LazyCell::new(Box::new(move || {
++                    let collection = scan
++                        .and_then(|scan| scan.join().ok())
++                        .unwrap_or_else(|| i_slint_common::sharedfontique::create_collection(true));
++                    text_fonts(collection)
++                }))
+             },
+             #[cfg(feature = "shared-swash")]
+             swash_scale_context: core::cell::RefCell::new(swash::scale::ScaleContext::new()),
+--- a/items/system_tray/ksni.rs
++++ b/items/system_tray/ksni.rs
+@@ -260,7 +260,10 @@
+     // service loop on its own background thread. Returning the handle
+     // synchronously eliminates the pending-menu race an async spawn would
+     // otherwise create.
+-    tray.spawn().map_err(|e| {
++    // Haul: a sandboxed app (Flatpak) may not own the well-known `StatusNotifierItem-<pid>-<n>`
++    // name; ksni then registers the tray by the connection's unique name, as it advises.
++    let sandboxed = std::path::Path::new("/.flatpak-info").exists();
++    tray.disable_dbus_name(sandboxed).spawn().map_err(|e| {
+         Error::PlatformError(crate::platform::PlatformError::Other(std::format!(
+             "Failed to spawn ksni tray: {e}"
+         )))
+--- a/window.rs
++++ b/window.rs
+@@ -566,6 +566,8 @@
+     #[pin]
+     scale_factor: Property<f32>,
+     #[pin]
++    content_zoom: Property<f32>,
++    #[pin]
+     active: Property<bool>,
+     #[pin]
+     text_input_focused: Property<bool>,
+@@ -719,6 +721,7 @@
+                 redraw_tracker,
+                 window_properties_tracker,
+                 scale_factor: Property::new_named(1., "i_slint_core::Window::scale_factor"),
++                content_zoom: Property::new_named(1., "i_slint_core::Window::content_zoom"),
+                 active: Property::new_named(false, "i_slint_core::Window::active"),
+                 text_input_focused: Property::new_named(
+                     false,
+@@ -759,13 +762,7 @@
+         self.pinned_fields.window_properties_tracker.set_dirty(); // component changed, layout constraints for sure must be re-calculated
+         let window_adapter = self.window_adapter();
+         window_adapter.renderer().set_window_adapter(&window_adapter);
+-        let scale_factor = self.scale_factor();
+-        self.set_window_item_geometry(window_adapter.size().to_logical(scale_factor).to_euclid());
+-        let inset = window_adapter
+-            .internal(crate::InternalToken)
+-            .map(|internal| internal.safe_area_inset())
+-            .unwrap_or_default();
+-        self.set_window_item_safe_area(inset.to_logical(scale_factor));
++        self.sync_content_geometry(window_adapter.as_ref());
+         window_adapter.request_redraw();
+         let weak = Rc::downgrade(&window_adapter);
+         self.context().single_shot(Default::default(), move || {
+@@ -1932,16 +1929,9 @@
+         self.window_adapter().set_visible(true)?;
+         // Make sure that the window's inner size is in sync with the root window item's
+         // width/height.
+-        let size = self.window_adapter().size();
+-        let scale_factor = self.scale_factor();
+-        self.set_window_item_geometry(size.to_logical(scale_factor).to_euclid());
+-        let inset = self
+-            .window_adapter()
+-            .internal(crate::InternalToken)
+-            .map(|internal| internal.safe_area_inset())
+-            .unwrap_or_default();
+-        self.set_window_item_safe_area(inset.to_logical(scale_factor));
+-        self.window_adapter().renderer().resize(size).unwrap();
++        let adapter = self.window_adapter();
++        self.sync_content_geometry(adapter.as_ref());
++        adapter.renderer().resize(adapter.size()).unwrap();
+         if let Some(hook) = self.context().0.window_shown_hook.borrow_mut().as_mut() {
+             hook(&self.window_adapter());
+         }
+@@ -2286,9 +2276,32 @@
+         }
+     }
+-
++
+-    /// Returns the scale factor set on the window, as provided by the windowing system.
++    /// Returns the scale used for layout, rendering and input coordinates.
+     pub fn scale_factor(&self) -> f32 {
+-        self.pinned_fields.as_ref().project_ref().scale_factor.get()
++        let fields = self.pinned_fields.as_ref().project_ref();
++        fields.scale_factor.get() * fields.content_zoom.get()
++    }
++
++    /// Changes the scale of this window's contents independently of its display's scale.
++    pub fn set_content_zoom(&self, zoom: f32) {
++        let current = self.pinned_fields.as_ref().project_ref().content_zoom;
++        if !zoom.is_finite() || zoom <= 0. || current.get() == zoom {
++            return;
++        }
++        current.set(zoom);
++        let adapter = self.window_adapter();
++        self.sync_content_geometry(adapter.as_ref());
++        adapter.request_redraw();
++    }
++
++    fn sync_content_geometry(&self, adapter: &dyn WindowAdapter) {
++        let scale = self.scale_factor();
++        self.set_window_item_geometry(adapter.size().to_logical(scale).to_euclid());
++        let inset = adapter
++            .internal(crate::InternalToken)
++            .map(|internal| internal.safe_area_inset())
++            .unwrap_or_default();
++        self.set_window_item_safe_area(inset.to_logical(scale));
+     }
+-
++
+     /// Sets the scale factor for the window. This is set by the backend or for testing.

@@ -1,0 +1,219 @@
+// Small building blocks shared by the popover, the floating windows and settings.
+
+import { Theme } from "../theme.slint";
+import { MiniItem, MiniSeg } from "model.slint";
+import { Focus } from "../focus.slint";
+
+export global Lane {
+    public pure function colour(lane: int) -> color {
+        lane == -2 ? Theme.torrent : lane == -3 ? Theme.done-lane : lane < 0 ? Theme.idle-lane : Theme.lanes[Math.mod(lane, Theme.lanes.length)]
+    }
+}
+
+/// Thin progress track filled to `fraction`.
+// Haul's one-colour mark, the Hoist hook, as the tray icon draws it
+// (crates/haul-ui/src/tray/icon.rs): the same outline, already leaning its 12°.
+export component HaulMark inherits Path {
+    in property <color> ink: Theme.text;
+    width: 16px;
+    height: 16px;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: root.ink;
+    fill-rule: evenodd;
+    commands: "M6.28 0.48 L7.65 0.77 L7.10 3.33 C7.70 3.17 8.33 3.16 9.00 3.30 C9.66 3.45 10.24 3.71 10.72 4.10 L11.36 1.10 L12.73 1.39 L11.79 5.78 C11.96 6.26 11.98 6.82 11.86 7.39 C11.55 8.86 10.21 9.64 8.62 10.38 L8.56 10.67 Q8.43 11.26 7.61 11.50 Q6.33 11.78 6.15 12.62 Q5.92 13.69 7.09 13.94 C8.22 14.18 9.01 13.33 10.01 12.01 Q10.36 11.57 10.37 12.24 C10.35 14.48 8.77 15.93 6.62 15.48 C4.71 15.07 3.65 13.57 4.00 11.90 Q4.34 10.29 6.49 9.57 C5.33 8.30 4.45 7.14 4.72 5.87 C4.84 5.30 5.09 4.81 5.44 4.43 Z M7.88 4.70 L9.45 5.04 Q10.23 5.20 10.06 5.99 L9.73 7.55 Q9.57 8.33 8.78 8.17 L7.22 7.83 Q6.43 7.67 6.60 6.88 L6.93 5.32 Q7.10 4.54 7.88 4.70 Z";
+}
+
+export component LaneBar inherits Rectangle {
+    in property <float> fraction;
+    in property <color> fill;
+    in property <bool> glow;
+    height: 4px;
+    border-radius: self.height / 2;
+    background: Theme.raised;
+    clip: true;
+
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.fraction, 0, 1);
+        background: root.fill;
+        drop-shadow-color: root.glow ? root.fill.with-alpha(0.7) : transparent;
+        drop-shadow-blur: root.glow ? 6px : 0;
+    }
+}
+
+/// The segment map: each connection's stretch in its lane colour.
+export component SegBar inherits Rectangle {
+    in property <[MiniSeg]> segs;
+    height: 5px;
+    border-radius: 3px;
+    background: Theme.raised;
+    clip: true;
+
+    for seg in root.segs: Rectangle {
+        x: parent.width * seg.start;
+        width: max(1px, parent.width * seg.width);
+        background: Lane.colour(seg.lane);
+        drop-shadow-color: Lane.colour(seg.lane).with-alpha(0.7);
+        drop-shadow-blur: 6px;
+    }
+}
+
+export component TorrentTag inherits Rectangle {
+    border-width: 1px;
+    border-color: Theme.torrent-edge;
+    border-radius: 4px;
+    width: tag.preferred-width + 8px;
+    height: tag.preferred-height;
+
+    tag := Text {
+        text: @tr("TOR");
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.7px;
+        color: Theme.torrent-soft;
+        vertical-alignment: center;
+    }
+}
+
+/// Name, rate and a thin bar: one download in the popover.
+export component ItemRow inherits VerticalLayout {
+    in property <MiniItem> item;
+    in property <length> rate-size: 11.5px;
+    spacing: 4px;
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-description: root.item.rate;
+
+    HorizontalLayout {
+        spacing: 8px;
+        if root.item.torrent: TorrentTag { y: (parent.height - self.height) / 2; }
+        Text {
+            horizontal-stretch: 1;
+            text: root.item.name;
+            color: Theme.soft-text;
+            overflow: elide;
+            font-size: 13px;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.item.rate;
+            font-family: Theme.mono-font;
+            font-size: root.rate-size;
+            color: root.item.paused ? Theme.muted : root.item.warn ? Theme.warn-soft : Theme.text;
+            vertical-alignment: center;
+        }
+    }
+
+    LaneBar {
+        fraction: root.item.fraction;
+        fill: Lane.colour(root.item.lane);
+    }
+}
+
+/// A rounded button in the popover's chip style.
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    in property <color> active-edge: Theme.violet;
+    in property <color> active-fill: Theme.violet-deep;
+    in property <length> font-size: 12px;
+    in property <bool> pill: true;
+    // A choice in a group (shows as checked) rather than a plain button.
+    in property <bool> choice;
+    callback clicked;
+
+    border-radius: self.pill ? self.height / 2 : 7px;
+    border-width: 1px;
+    border-color: self.active ? self.active-edge : Theme.edge;
+    background: self.active ? self.active-fill : touch.has-hover ? Theme.raised : Theme.chip;
+    min-width: label.preferred-width + 20px;
+    height: label.preferred-height + 12px;
+    accessible-role: button;
+    accessible-label: self.text;
+    accessible-checkable: self.choice;
+    accessible-checked: self.active;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+
+    label := Text {
+        text: root.text;
+        font-size: root.font-size;
+        color: Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        radius: root.border-radius;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+/// A full-width action button; `primary` is the cyan one.
+export component ActionButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> active;
+    callback clicked;
+
+    border-radius: 9px;
+    border-width: self.primary ? 0 : 1px;
+    border-color: self.active ? Theme.accent : Theme.edge;
+    background: self.primary
+        ? (touch.has-hover ? Theme.accent-soft : Theme.accent)
+        : self.active ? Theme.accent-deep : touch.has-hover ? Theme.raised : Theme.chip;
+    height: 34px;
+    accessible-role: button;
+    accessible-label: self.text;
+    accessible-checkable: !self.primary;
+    accessible-checked: self.active;
+    accessible-action-default => { root.clicked(); }
+
+    Text {
+        text: root.text;
+        font-size: 13px;
+        font-weight: root.primary ? 600 : 400;
+        color: root.primary ? Theme.on-accent : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Focus {
+        radius: root.border-radius;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+/// The card look shared by the popover and the floating windows.
+export component Card inherits Rectangle {
+    background: Theme.popover;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.edge;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 10px;
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.divider;
+}
+
+// A section's heading: sentence case, the same style as the main window's.
+export component Caption inherits Text {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: Theme.muted;
+}

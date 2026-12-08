@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.10.0.schema.json
+# Template; packaging/fill-release.sh fills the placeholders. Submit to microsoft/winget-pkgs
+# under manifests/a/Amazynk/Haul/{{VERSION}}/.
+PackageIdentifier: Amazynk.Haul
+PackageVersion: {{VERSION}}
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.10.0

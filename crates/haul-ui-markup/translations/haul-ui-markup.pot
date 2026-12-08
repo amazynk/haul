@@ -1,0 +1,5258 @@
+# Haul user interface. See crates/haul-ui-markup/TRANSLATING.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: haul\n"
+"Language-Team: none\n"
+"Last-Translator: Haul contributors\n"
+"PO-Revision-Date: 2026-11-11 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/haul-ui-markup/ui/finish.slint:70 crates/haul-ui-markup/ui/settings/parts.slint:44
+msgid "Decrease {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:84 crates/haul-ui-markup/ui/settings/parts.slint:54
+msgid "Increase {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:107 crates/haul-ui/src/main_window/library.rs:206
+msgid "Today"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:108
+msgid "Tomorrow"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:113
+msgid "Hour"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:115
+msgid "Minute"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:122
+msgid "Finish by {}:{}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/finish.slint:125
+msgid "No deadline"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:25
+msgid "Working"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:45 crates/haul-ui-markup/ui/main/add.slint:125 crates/haul-ui-markup/ui/main/app.slint:865 crates/haul-ui-markup/ui/settings/window.slint:914
+msgid "Add download"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:81 crates/haul-ui-markup/ui/main/add.slint:197 crates/haul-ui-markup/ui/main/detail.slint:474 crates/haul-ui-markup/ui/main/review.slint:156 crates/haul-ui-markup/ui/settings/pages.slint:302 crates/haul-ui-markup/ui/settings/pages.slint:636 crates/haul-ui-markup/ui/settings/pages.slint:1126
+msgid "Cancel"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:84 crates/haul-ui-markup/ui/main/add.slint:85 crates/haul-ui-markup/ui/main/app.slint:197 crates/haul-ui-markup/ui/main/app.slint:198 crates/haul-ui-markup/ui/main/review.slint:97 crates/haul-ui-markup/ui/main/review.slint:104 crates/haul-ui/src/main_window.rs:1520
+msgid "Review links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:84 crates/haul-ui-markup/ui/settings/pages.slint:532 crates/haul-ui-markup/ui/settings/window.slint:838
+msgid "Add"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:85
+msgid "Add these downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:167
+msgid "Links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:167
+msgid "paste a playlist link, then tick “Watch for new videos”"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:167
+msgid "one per line: web, FTP or magnet links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:171
+msgid "Links to download"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:188 crates/haul-ui-markup/ui/main/add.slint:189 crates/haul-ui-markup/ui/main/app.slint:198
+msgid "Find video on this page"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:196
+msgid "Looking for video on this page…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:197
+msgid "Stop looking for video"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:212
+msgid "Get yt-dlp"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:213
+msgid "Download yt-dlp for Haul"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:216
+msgid "Add the link as it is"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:225
+msgid "Video found on the page"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:234
+msgid "Format"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:239
+msgid "Formats"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:267
+msgid "Stop recording after"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:268
+msgid "Stop after"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:269 crates/haul-ui/src/main_window/view.rs:1453
+msgid "Until stopped"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:269
+msgid "Record until stopped"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:270
+msgid "15 min"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:270
+msgid "Stop recording after 15 minutes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:271
+msgid "1 h"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:271
+msgid "Stop recording after 1 hour"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:272
+msgid "2 h"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:272
+msgid "Stop recording after 2 hours"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:276 crates/haul-ui-markup/ui/main/add.slint:386
+msgid "Don't use the page"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:276 crates/haul-ui-markup/ui/main/add.slint:386
+msgid "Add the link without looking for video"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:286
+msgid "Playlist or channel"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:298
+msgid "Source: {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:299
+msgid "To download a video from it, open the video's own page and add that link."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:306
+msgid "Only new since last time"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:312 crates/haul-ui/src/main_window/library.rs:257
+msgid "All"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:312
+msgid "Choose every video shown"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:313 crates/haul-ui-markup/ui/settings/window.slint:771
+msgid "None"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:313
+msgid "Choose no video"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:317
+msgid "Published from"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:317
+msgid "From YYYY-MM-DD"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:318
+msgid "Published until"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:318
+msgid "To YYYY-MM-DD"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:319
+msgid "At most this many videos"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:319
+msgid "Max"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:320
+msgid "Filter"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:320
+msgid "Apply the filters"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:327
+msgid "Videos"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:356
+msgid "Quality for every video"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:357
+msgid "Quality"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:358
+msgid "Best"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:358
+msgid "Best quality"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:359
+msgid "Up to 1080p"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:360
+msgid "Up to 720p"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:361
+msgid "Up to 480p"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:362 crates/haul-ui-markup/ui/main/add.slint:362
+msgid "Audio only"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:368 crates/haul-ui-markup/ui/main/library.slint:384
+msgid "Watch for new videos"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:376 crates/haul-ui-markup/ui/main/library.slint:408
+msgid "How often to check"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:377 crates/haul-ui-markup/ui/main/library.slint:409
+msgid "6 h"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:377 crates/haul-ui-markup/ui/main/library.slint:409
+msgid "Every 6 hours"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:378 crates/haul-ui-markup/ui/main/library.slint:410
+msgid "Daily"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:378 crates/haul-ui-markup/ui/main/library.slint:410 crates/haul-ui-markup/ui/settings/pages.slint:1002
+msgid "Every day"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:379 crates/haul-ui-markup/ui/main/library.slint:411
+msgid "Weekly"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:379 crates/haul-ui-markup/ui/main/library.slint:411
+msgid "Every week"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:382
+msgid "New videos are added with the same quality and folder, at most as many as chosen above each time."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:382
+msgid "The videos download one after another, gently, and stay grouped under the playlist."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:393 crates/haul-ui-markup/ui/main/rows.slint:147 crates/haul-ui-markup/ui/settings/pages.slint:571
+msgid "Priority"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:394 crates/haul-ui-markup/ui/main/detail.slint:798 crates/haul-ui-markup/ui/main/rows.slint:150 crates/haul-ui-markup/ui/settings/pages.slint:573 crates/haul-ui/src/main_window/view.rs:664
+msgid "Low"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:394 crates/haul-ui-markup/ui/main/detail.slint:798
+msgid "Low priority"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:395 crates/haul-ui-markup/ui/main/detail.slint:799 crates/haul-ui-markup/ui/main/rows.slint:149 crates/haul-ui-markup/ui/settings/pages.slint:573
+msgid "Normal"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:395 crates/haul-ui-markup/ui/main/detail.slint:799
+msgid "Normal priority"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:396 crates/haul-ui-markup/ui/main/detail.slint:800 crates/haul-ui-markup/ui/main/rows.slint:148 crates/haul-ui-markup/ui/settings/pages.slint:573 crates/haul-ui/src/main_window/view.rs:663
+msgid "High"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:396 crates/haul-ui-markup/ui/main/detail.slint:800
+msgid "High priority"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:401 crates/haul-ui-markup/ui/main/rows.slint:153 crates/haul-ui-markup/ui/settings/pages.slint:561
+msgid "Queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:402 crates/haul-ui-markup/ui/main/detail.slint:805 crates/haul-ui-markup/ui/main/rows.slint:154
+msgid "Main queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:403 crates/haul-ui-markup/ui/main/detail.slint:806 crates/haul-ui-markup/ui/settings/pages.slint:1014
+msgid "Queue {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:409
+msgid "Choose .torrent file…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:433
+msgid "Remove the torrent file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:444 crates/haul-ui-markup/ui/main/add.slint:462
+msgid "More options"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:484 crates/haul-ui-markup/ui/main/add.slint:488
+msgid "Mirrors"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:484
+msgid "more links to the same file, one per line"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:495 crates/haul-ui-markup/ui/main/add.slint:498 crates/haul-ui/src/main_window/library.rs:564
+msgid "Checksum"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:495
+msgid "checked when the download finishes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:506
+msgid "Login"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:506
+msgid "for sites that ask for one"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:510 crates/haul-ui-markup/ui/main/add.slint:511 crates/haul-ui-markup/ui/main/detail.slint:355
+msgid "User name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:515 crates/haul-ui-markup/ui/main/add.slint:516 crates/haul-ui-markup/ui/main/detail.slint:357 crates/haul-ui-markup/ui/main/detail.slint:686 crates/haul-ui/src/main_window/view.rs:679
+msgid "Password"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:525 crates/haul-ui-markup/ui/settings/pages.slint:592
+msgid "Send with Zynk"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:525
+msgid "once it's saved"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:528
+msgid "Don't send"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:529 crates/haul-ui-markup/ui/settings/pages.slint:594
+msgid "Open Zynk to send"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:530 crates/haul-ui-markup/ui/settings/pages.slint:594
+msgid "Open Zynk to share a link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:531 crates/haul-ui-markup/ui/settings/pages.slint:594
+msgid "Send to a contact…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:532 crates/haul-ui-markup/ui/settings/pages.slint:594
+msgid "Make a share link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:535 crates/haul-ui-markup/ui/settings/pages.slint:599 crates/haul-ui-markup/ui/settings/pages.slint:601
+msgid "Zynk contact or device"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/add.slint:536 crates/haul-ui-markup/ui/settings/pages.slint:602
+msgid "Contact or device name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:63
+msgid "Paste a link to save it, or search your library"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:74
+msgid "Search downloads or paste a link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:109
+msgid "Clear"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:197
+msgid "Find video…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:197
+msgid "Save"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:198
+msgid "Save this link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:204
+msgid "Options…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:284
+msgid "Dismiss"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:312
+msgid "Speed and deadline"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:323 crates/haul-ui-markup/ui/settings/pages.slint:286 crates/haul-ui-markup/ui/settings/pages.slint:364 crates/haul-ui-markup/ui/settings/pages.slint:565 crates/haul-ui-markup/ui/settings/window.slint:507 crates/haul-ui-markup/ui/tray/popover.slint:239 crates/haul-ui-markup/ui/tray/settings.slint:198
+msgid "Speed limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:344 crates/haul-ui-markup/ui/tray/popover.slint:191 crates/haul-ui-markup/ui/tray/popover.slint:200 crates/haul-ui-markup/ui/tray/settings.slint:192
+msgid "Finish everything by…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:348
+msgid "Haul finds the gentlest speed that still makes it, so the rest of your network stays snappy."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:412 crates/haul-ui-markup/ui/main/detail.slint:141 crates/haul-ui-markup/ui/main/rows.slint:108 crates/haul-ui/src/main_window.rs:510
+msgid "Show in folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:858 crates/haul-ui-markup/ui/main/detail.slint:199
+msgid "Hide details"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:858
+msgid "Show details"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:866
+msgid "Add download with options"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:888
+msgid "Nothing saving right now."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/app.slint:888 crates/haul-ui/src/main_window.rs:878
+msgid "No matches"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:44 crates/haul-ui-markup/ui/main/detail.slint:746 crates/haul-ui-markup/ui/main/detail.slint:866 crates/haul-ui-markup/ui/settings/window.slint:750
+msgid "Copied"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:44 crates/haul-ui-markup/ui/settings/window.slint:750 crates/haul-ui/src/menu.rs:74
+msgid "Copy"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:182
+msgid "Details: {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:261 crates/haul-ui-markup/ui/main/detail.slint:715 crates/haul-ui-markup/ui/main/library.slint:156 crates/haul-ui-markup/ui/main/library.slint:275 crates/haul-ui-markup/ui/main/rows.slint:162
+msgid "Send with Zynk…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:262 crates/haul-ui-markup/ui/main/library.slint:157 crates/haul-ui-markup/ui/main/library.slint:276 crates/haul-ui-markup/ui/main/rows.slint:163
+msgid "Share link with Zynk…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:264 crates/haul-ui-markup/ui/main/library.slint:159 crates/haul-ui-markup/ui/main/library.slint:278
+msgid "Remove from library"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:264 crates/haul-ui-markup/ui/main/rows.slint:165 crates/haul-ui-markup/ui/settings/pages.slint:260 crates/haul-ui-markup/ui/settings/pages.slint:501 crates/haul-ui-markup/ui/settings/pages.slint:926 crates/haul-ui-markup/ui/settings/pages.slint:984 crates/haul-ui-markup/ui/settings/window.slint:817 crates/haul-ui-markup/ui/settings/window.slint:923 crates/haul-ui/src/main_window/library.rs:775 crates/haul-ui/src/menu.rs:113
+msgid "Remove"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:270 crates/haul-ui-markup/ui/main/library.slint:152 crates/haul-ui-markup/ui/main/library.slint:271 crates/haul-ui-markup/ui/settings/window.slint:344 crates/haul-ui-markup/ui/settings/window.slint:921 crates/haul-ui/src/main_window.rs:1386 crates/haul-ui/src/main_window.rs:1450 crates/haul-ui/src/menu.rs:105
+msgid "Open"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:271
+msgid "Open the file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:276 crates/haul-ui-markup/ui/main/rows.slint:159
+msgid "Play"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:277
+msgid "Play in a video player"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:282 crates/haul-ui-markup/ui/main/rows.slint:278 crates/haul-ui/src/main_window/commands.rs:64
+msgid "Resume"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:282 crates/haul-ui-markup/ui/main/rows.slint:278 crates/haul-ui/src/main_window/commands.rs:65 crates/haul-ui/src/main_window/commands.rs:66 crates/haul-ui/src/main_window/commands.rs:67 crates/haul-ui/src/menu.rs:104
+msgid "Pause"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:296 crates/haul-ui-markup/ui/main/rows.slint:288
+msgid "More actions"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:324 crates/haul-ui-markup/ui/main/tools.slint:71
+msgid "Ask on Discord"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:325 crates/haul-ui-markup/ui/main/tools.slint:72
+msgid "Ask about this on the Amazynk! Discord"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:339
+msgid "Log in to {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:344
+msgid "Login refused"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:344 crates/haul-ui/src/main_window.rs:1484
+msgid "Login needed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:349
+msgid "{} didn't accept that login. Check it and try again."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:350
+msgid "{} wants a user name and password for this file."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:364 crates/haul-ui-markup/ui/main/detail.slint:693
+msgid "Remember for this site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:368 crates/haul-ui/src/main_window.rs:1400 crates/haul-ui/src/main_window.rs:1487
+msgid "Log in"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:383
+msgid "SSH key passphrase"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:387 crates/haul-ui/src/main_window.rs:1476
+msgid "Key passphrase needed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:389
+msgid "The SSH key for {} is locked. Enter its passphrase and the download carries on."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:395
+msgid "Key passphrase"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:396
+msgid "Passphrase"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:403
+msgid "Remember in Haul's vault"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:407 crates/haul-ui/src/main_window.rs:1402 crates/haul-ui/src/main_window.rs:1479
+msgid "Unlock"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:408
+msgid "Unlock the key and resume"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:423
+msgid "Already downloaded"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:427
+msgid "Duplicate"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:433
+msgid "Show it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:434
+msgid "Show the download it duplicates"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:439 crates/haul-ui/src/main_window.rs:1404
+msgid "Download anyway"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:449
+msgid "Refresh link…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:450
+msgid "Give this download a fresh link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:460
+msgid "Paste a new link to the same file, e.g. one the site just gave you. What's downloaded is kept if the file hasn't changed."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:467
+msgid "New link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:477
+msgid "Use this link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:516 crates/haul-ui-markup/ui/main/detail.slint:523
+msgid "Why this speed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:525
+msgid "Details"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:565
+msgid "Speed, last 60 s"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:571
+msgid "Speed over the last 60 seconds"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:644 crates/haul-ui-markup/ui/main/detail.slint:651 crates/haul-ui-markup/ui/settings/pages.slint:824 crates/haul-ui-markup/ui/settings/window.slint:304
+msgid "Safety"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:659 crates/haul-ui/src/main_window/view.rs:676 crates/haul-ui/src/main_window/view.rs:677
+msgid "Unpacking"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:667
+msgid "Unpack archives with Baler"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:667 crates/haul-ui-markup/ui/main/detail.slint:697 crates/haul-ui-markup/ui/settings/pages.slint:587
+msgid "Unpack"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:685
+msgid "Archive password"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:698
+msgid "Unpack with this password"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:712
+msgid "Unpack with Baler"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:713 crates/haul-ui/src/main_window/library.rs:794 crates/haul-ui/src/settings_window.rs:596
+msgid "Try again"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:713
+msgid "Unpack again"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:714
+msgid "Show files"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:714
+msgid "Show the unpacked files"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:715
+msgid "Send the unpacked files with Zynk"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:716 crates/haul-ui/src/settings_window/more.rs:669
+msgid "Get Baler"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:716 crates/haul-ui-markup/ui/settings/pages.slint:915
+msgid "Get Baler, the archiver"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:717
+msgid "Don't suggest again"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:717
+msgid "Don't suggest Baler again"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:718
+msgid "Open in Baler"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:718
+msgid "Open the archive in Baler"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:726
+msgid "Zynk"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:746
+msgid "Copy Zynk link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:747
+msgid "Copy Zynk web-share link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:793 crates/haul-ui-markup/ui/main/detail.slint:794
+msgid "Queue and priority"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:811
+msgid "Top"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:811 crates/haul-ui-markup/ui/main/rows.slint:141
+msgid "Move to top"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:812 crates/haul-ui-markup/ui/main/rows.slint:142
+msgid "Start sooner"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:813 crates/haul-ui-markup/ui/main/rows.slint:143
+msgid "Start later"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:814
+msgid "Bottom"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:814 crates/haul-ui-markup/ui/main/rows.slint:144
+msgid "Move to bottom"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:821
+msgid "Speed limit for this download in megabytes per second"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:822 crates/haul-ui-markup/ui/settings/pages.slint:288 crates/haul-ui-markup/ui/settings/pages.slint:365 crates/haul-ui-markup/ui/settings/pages.slint:567
+msgid "MB/s"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:826 crates/haul-ui-markup/ui/settings/window.slint:531
+msgid "Set limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:826
+msgid "Set this download's speed limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:827 crates/haul-ui/src/main_window.rs:1612 crates/haul-ui/src/speed.rs:14
+msgid "No limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:827
+msgid "Lift this download's speed limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:834
+msgid "Where it came from"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:839 crates/haul-ui/src/main_window/library.rs:597 crates/haul-ui/src/main_window/library.rs:709
+msgid "File"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:851
+msgid "After download"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:856 crates/haul-ui/src/main_window/library.rs:561
+msgid "Saved to"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:860
+msgid "Stream link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:866 crates/haul-ui-markup/ui/main/detail.slint:867
+msgid "Copy stream link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:876
+msgid "Stop sharing"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/detail.slint:876
+msgid "Stop serving the stream link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:65
+msgid "Show as a grid"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:74
+msgid "Show as a list"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:91 crates/haul-ui-markup/ui/main/library.slint:92 crates/haul-ui-markup/ui/main/library.slint:106
+msgid "Saving {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:91 crates/haul-ui-markup/ui/main/library.slint:109 crates/haul-ui-markup/ui/main/sidebar.slint:27
+msgid "{n} need you"
+msgid_plural "{n} need you"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:153 crates/haul-ui-markup/ui/main/library.slint:272 crates/haul-ui-markup/ui/settings/window.slint:920
+msgid "Copy Files"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:336
+msgid "New videos in {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:348 crates/haul-ui/src/main_window/library.rs:527
+msgid "Playlist"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:359
+msgid "Checking…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:359 crates/haul-ui/src/settings_window.rs:583 crates/haul-ui/src/settings_window.rs:585
+msgid "Check now"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:360
+msgid "Check {} for new videos now"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:365
+msgid "Get all now"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:366
+msgid "Add all {} waiting videos from {} now"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:396
+msgid "Checks"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:397 crates/haul-ui-markup/ui/settings/pages.slint:656
+msgid "On"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:397 crates/haul-ui-markup/ui/settings/pages.slint:845 crates/haul-ui-markup/ui/tray/model.slint:78 crates/haul-ui-markup/ui/tray/settings.slint:170
+msgid "Off"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:449
+msgid "Paste a link. Haul saves it and keeps it in one library."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:457
+msgid "Direct links, torrents, streams and playlists all work."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:470 crates/haul-ui-markup/ui/main/library.slint:480
+msgid "Paste a link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:494
+msgid "Other ways to save:"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:495
+msgid "Set up the browser extension"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:496
+msgid "Follow a playlist"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:497
+msgid "Add yt-dlp for web pages"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/library.slint:595
+msgid "Mark all as seen"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/review.slint:118
+msgid "File type"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/review.slint:124 crates/haul-ui-markup/ui/settings/pages.slint:1078
+msgid "Select none"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/review.slint:124 crates/haul-ui-markup/ui/settings/pages.slint:1077
+msgid "Select all"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/review.slint:135
+msgid "Files to review"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/review.slint:144
+msgid "Save to"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/review.slint:147
+msgid "Choose folder…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/rows.slint:157
+msgid "Speed limit…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/rows.slint:260 crates/haul-ui/src/main_window/library.rs:505 crates/haul-ui/src/main_window/view.rs:926
+msgid "{} left"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/saving.slint:123 crates/haul-ui-markup/ui/main/sidebar.slint:212 crates/haul-ui-markup/ui/settings/window.slint:926 crates/haul-ui/src/main_window/library.rs:302 crates/haul-ui/src/main_window/view.rs:95 crates/haul-ui/src/menu.rs:86
+msgid "Saving"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/saving.slint:130
+msgid "Speed limit and deadline"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/saving.slint:140 crates/haul-ui-markup/ui/tray/popover.slint:19 crates/haul-ui-markup/ui/tray/tray.slint:51
+msgid "Resume all"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/saving.slint:140 crates/haul-ui-markup/ui/tray/popover.slint:19 crates/haul-ui-markup/ui/tray/tray.slint:46
+msgid "Pause all"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/saving.slint:209 crates/haul-ui-markup/ui/settings/window.slint:294 crates/haul-ui-markup/ui/tray/popover.slint:138 crates/haul-ui/src/menu.rs:20
+msgid "Downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:27 crates/haul-ui/src/main_window.rs:856
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:109
+msgid "{n} new"
+msgid_plural "{n} new"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:186
+msgid "Views"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:195 crates/haul-ui-markup/ui/settings/window.slint:912 crates/haul-ui/src/main_window/view.rs:97 crates/haul-ui/src/menu.rs:84
+msgid "Library"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:203 crates/haul-ui/src/main_window/view.rs:94 crates/haul-ui/src/menu.rs:85
+msgid "New"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:225
+msgid "Following"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:231
+msgid "Follow a playlist…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:256 crates/haul-ui-markup/ui/main/tools.slint:96 crates/haul-ui/src/main_window/view.rs:96 crates/haul-ui/src/menu.rs:87
+msgid "Tools"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:267 crates/haul-ui-markup/ui/main/sidebar.slint:282 crates/haul-ui-markup/ui/settings/window.slint:286 crates/haul-ui-markup/ui/settings/window.slint:937
+msgid "Settings"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:307 crates/haul-ui-markup/ui/settings/window.slint:983
+msgid "Discord"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/sidebar.slint:308 crates/haul-ui-markup/ui/settings/window.slint:983
+msgid "Join the Amazynk! community on Discord"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/tools.slint:99
+msgid "yt-dlp lets Haul save video and audio from web pages, one item at a time. It runs as a separate program. When Haul gets it for you, it comes from the project's official releases with the checksum checked."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/main/widgets.slint:248
+msgid "Checksum verified"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:218 crates/haul-ui-markup/ui/settings/pages.slint:238 crates/haul-ui-markup/ui/settings/window.slint:296
+msgid "Queues"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:218
+msgid "Which downloads go first, and separate queues with their own pace."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:222
+msgid "Order"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:224
+msgid "Strict order"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:224
+msgid "Share by position"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:230
+msgid "The downloads at the top run; the rest wait their turn. High priority goes first."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:231
+msgid "Everything running shares the bandwidth by position: the first gets about half, the next a quarter, and so on."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:239
+msgid "downloads without one use the main queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:241
+msgid "Only the main queue so far. Add one for downloads that should run on their own, like an overnight queue with one download at a time."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:250 crates/haul-ui-markup/ui/settings/pages.slint:335 crates/haul-ui-markup/ui/settings/pages.slint:673
+msgid "Edit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:251
+msgid "Edit the queue {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:261
+msgid "Remove the queue {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:267
+msgid "Add a queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:267
+msgid "Edit the queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:272 crates/haul-ui-markup/ui/settings/pages.slint:436
+msgid "Name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:273
+msgid "Queue name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:273
+msgid "e.g. Overnight"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:276
+msgid "At once"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:279
+msgid "Downloads at once in this queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:288
+msgid "Queue speed limit in megabytes per second"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:296
+msgid "Add queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:296
+msgid "Save queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:303
+msgid "Stop editing the queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:314
+msgid "Move a download to a queue from its menu (right-click) or its details. Rules can pick a queue too."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:320 crates/haul-ui-markup/ui/settings/pages.slint:322 crates/haul-ui-markup/ui/settings/window.slint:297
+msgid "Sites"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:320
+msgid "What Haul has learned about each site, and your own settings for it."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:325
+msgid "Nothing learned yet. After a few downloads, Haul remembers how many connections each site likes."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:336
+msgid "Edit settings for {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:347
+msgid "Reset"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:348
+msgid "Forget your settings for {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:354
+msgid "Settings for a site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:355
+msgid "empty fields use what Haul learned"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:356 crates/haul-ui-markup/ui/settings/window.slint:828
+msgid "Site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:360 crates/haul-ui-markup/ui/settings/pages.slint:489
+msgid "Connections"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:361
+msgid "Most connections to the site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:361
+msgid "learned"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:365
+msgid "Speed limit for the site in megabytes per second"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:368 crates/haul-ui-markup/ui/settings/window.slint:769
+msgid "Proxy"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:370 crates/haul-ui-markup/ui/settings/window.slint:834
+msgid "Proxy for the site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:370 crates/haul-ui-markup/ui/settings/window.slint:833
+msgid "direct, system or a proxy address"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:373
+msgid "Advanced: extra request headers"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:375
+msgid "Headers"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:376
+msgid "Name: value, one per line, sent with every request to the site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:377
+msgid "Request headers for the site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:383
+msgid "Save site settings"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:408
+msgid "New rule"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:408
+msgid "Edit rule"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:437
+msgid "Rule name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:437
+msgid "e.g. Videos to the NAS"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:439
+msgid "When a download…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:443
+msgid "Comes from"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:444
+msgid "Sites, separated by commas"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:447
+msgid "Is a"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:448
+msgid "File types, separated by commas"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:448
+msgid "Video, Archives, audio/*"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:454
+msgid "Extensions"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:455
+msgid "File extensions, separated by commas"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:458
+msgid "At least"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:460
+msgid "Smallest size in megabytes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:463
+msgid "At most"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:465
+msgid "Largest size in megabytes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:468
+msgid "More conditions and actions"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:474
+msgid "Link matches"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:475
+msgid "Regular expression on the link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:478
+msgid "Name matches"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:479
+msgid "File name pattern"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:485
+msgid "Found on"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:486
+msgid "Site the link was found on"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:491
+msgid "Connections for matching downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:497
+msgid "Programs to run after matching downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:502
+msgid "Remove the program {} from this rule"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:507
+msgid "Run a program"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:508
+msgid "after matching downloads, as well as the ones on After a download"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:509 crates/haul-ui-markup/ui/settings/pages.slint:934
+msgid "Finished"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:509 crates/haul-ui-markup/ui/settings/pages.slint:934 crates/haul-ui/src/main_window/view.rs:1011 crates/haul-ui/src/main_window/view.rs:1403
+msgid "Failed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:509 crates/haul-ui-markup/ui/settings/pages.slint:934
+msgid "Either"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:516 crates/haul-ui-markup/ui/settings/pages.slint:941 crates/haul-ui/src/main_window/library.rs:594 crates/haul-ui/src/main_window/library.rs:707
+msgid "Program"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:517
+msgid "Program to run for matching downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:520 crates/haul-ui-markup/ui/settings/pages.slint:951
+msgid "Arguments"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:521
+msgid "Arguments for the rule's program"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:524 crates/haul-ui-markup/ui/settings/pages.slint:945
+msgid "Timeout"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:526 crates/haul-ui-markup/ui/settings/pages.slint:947
+msgid "Timeout in seconds"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:533
+msgid "Add the program to this rule"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:546
+msgid "…then"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:550 crates/haul-ui/src/main_window/library.rs:596
+msgid "Folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:551
+msgid "Folder for matching downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:554
+msgid "Subfolder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:555
+msgid "Subfolder of the download folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:555
+msgid "e.g. Video"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:562
+msgid "Queue for matching downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:562
+msgid "main queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:567
+msgid "Speed limit for matching downloads in megabytes per second"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:573 crates/haul-ui-markup/ui/settings/pages.slint:580 crates/haul-ui-markup/ui/settings/pages.slint:587 crates/haul-ui-markup/ui/settings/pages.slint:594
+msgid "Leave it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:578
+msgid "Start"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:580
+msgid "Right away"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:580 crates/haul-ui/src/main_window/library.rs:302 crates/haul-ui/src/main_window/library.rs:815 crates/haul-ui/src/main_window/view.rs:1003 crates/haul-ui/src/main_window/view.rs:1400
+msgid "Paused"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:585 crates/haul-ui-markup/ui/settings/pages.slint:881
+msgid "Unpack archives"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:587
+msgid "Don't"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:593
+msgid "after matching downloads finish"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:611
+msgid "Save rule"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:636
+msgid "Close the rule editor"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:642 crates/haul-ui-markup/ui/settings/pages.slint:644 crates/haul-ui-markup/ui/settings/window.slint:298
+msgid "Rules"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:642
+msgid "Sort downloads automatically: pick a folder, queue, priority or limit by site, type or size."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:645
+msgid "checked from the top; later rules fill in what earlier ones leave"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:647
+msgid "No rules yet."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:657
+msgid "Use the rule {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:664
+msgid "Move {} up"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:669
+msgid "Move {} down"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:674
+msgid "Edit the rule {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:678
+msgid "Delete"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:679
+msgid "Delete the rule {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:685
+msgid "Add a rule…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:693
+msgid "File types are Video, Audio, Archives, Documents, Programs or Other, or a MIME pattern like video/*. Sizes are in megabytes."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:697 crates/haul-ui-markup/ui/settings/window.slint:303
+msgid "Nearby computers"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:697
+msgid "Automatic LAN download mirrors between Haul instances on your local network, so the same file comes over the internet only once. To send files to contacts or devices anywhere, use Send with Zynk."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:699
+msgid "Share with nearby computers"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:700
+msgid "Only with computers you pair, on this network"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:705
+msgid "This computer's name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:706
+msgid "Enter applies · empty uses the computer's name"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:708
+msgid "Name shown to other computers"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:709
+msgid "This computer"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:719
+msgid "Pair a computer"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:724
+msgid "Show a code here, then enter it in Haul on the other computer under Nearby computers."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:731
+msgid "Show a pairing code"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:745
+msgid "Pairing code {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:759
+msgid "Enter this code on the other computer."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:762
+msgid "Stop pairing"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:768
+msgid "Computers on this network"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:769
+msgid "enter the code the other one shows"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:771
+msgid "Looking… Haul on other computers shows up here when sharing is on there too."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:779
+msgid "Paired"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:786
+msgid "Code shown on {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:791
+msgid "Pair"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:792
+msgid "Pair with {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:799
+msgid "Paired computers"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:801
+msgid "None yet."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:807
+msgid "Online"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:807
+msgid "Offline"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:813
+msgid "Unpair"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:814
+msgid "Unpair {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:820
+msgid "Paired computers check each other with the code once and talk encrypted after that. They only send files both have asked for."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:824
+msgid "Checks on finished files before you open them."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:828
+msgid "Mark files as downloaded from the internet"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:829
+msgid "Your system then asks before opening programs from them"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:834
+msgid "Flag programs and scripts"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:835
+msgid "A warning in the details of files that run code when opened"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:843
+msgid "Virus scan"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:844
+msgid "on every finished file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:845
+msgid "Automatic"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:845
+msgid "Command"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:850
+msgid "Microsoft Defender on Windows, ClamAV elsewhere, if installed."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:860
+msgid "Scanner command"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:865 crates/haul-ui-markup/ui/settings/pages.slint:1052 crates/haul-ui-markup/ui/settings/window.slint:600 crates/haul-ui-markup/ui/settings/window.slint:619 crates/haul-ui-markup/ui/settings/window.slint:785
+msgid "Apply"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:865
+msgid "Use this scanner command"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:868
+msgid "{{path}} is the file. Exit code 0 means clean."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:879 crates/haul-ui-markup/ui/settings/window.slint:300
+msgid "After a download"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:879
+msgid "What Haul does with a file once it's saved."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:884
+msgid "When an archive finishes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:886
+msgid "Do nothing"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:886
+msgid "Ask"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:886
+msgid "Unpack it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:893
+msgid "Move the archive to the Trash after unpacking"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:894
+msgid "Only when unpacking worked; every part of a split archive. Never while a torrent still seeds it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:899
+msgid "Unpack archives inside archives"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:905
+msgid "Suggest Baler when it isn't installed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:906
+msgid "Once, on a finished archive"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:918
+msgid "Rules can say to unpack or not for some sites or file types."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:921
+msgid "Run a program after downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:922
+msgid "started directly, never through a shell"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:927
+msgid "Remove the program {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:932
+msgid "When"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:942
+msgid "Program to run"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:952
+msgid "separated by spaces; quote ones with spaces"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:953
+msgid "Program arguments"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:958
+msgid "Add program"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:963
+msgid "{{path}}, {{dir}}, {{name}}, {{url}}, {{id}} and {{status}} are replaced in the arguments."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:976 crates/haul-ui-markup/ui/settings/window.slint:299
+msgid "Scheduled starts"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:976
+msgid "Start paused downloads at a set time, for example at night."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:978
+msgid "Starts"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:980
+msgid "Nothing scheduled."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:985
+msgid "Remove the start {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:991
+msgid "Add a start"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:996
+msgid "Time"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:998
+msgid "Start time, hours and minutes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1006
+msgid "Wake the computer for it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1013
+msgid "Everything paused"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1020
+msgid "Add start"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1026
+msgid "Waking works from sleep, not when the computer is shut down. Haul keeps it awake until the downloads are done if “Keep the computer awake” is on."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1027
+msgid "Haul's Flatpak can't wake the computer: the sandbox has no way to set a wake timer. Scheduled starts run whenever the computer is awake at that time."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1031 crates/haul-ui-markup/ui/settings/window.slint:305 crates/haul-ui/src/main_window/library.rs:549
+msgid "Remote control"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1031
+msgid "Let other programs, like AriaNg or your own scripts, add and control downloads through an aria2-compatible interface on this computer."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1033
+msgid "Remote control (aria2-compatible)"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1034
+msgid "JSON-RPC on localhost only"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1041
+msgid "Port"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1043
+msgid "Remote control port"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1046
+msgid "Secret"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1047
+msgid "aria2's --rpc-secret"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1048
+msgid "Remote control secret"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1052
+msgid "Apply the remote control settings"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1057
+msgid "Without a secret, any program on this computer can add, pause and remove downloads. Set one unless you're sure."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1060
+msgid "Address: http://127.0.0.1:{}/jsonrpc"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1072
+msgid "Import preview"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1094
+msgid "Downloads in the file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1114
+msgid "already in Haul"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1124
+msgid "Start them now"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1126
+msgid "Don't import"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1127
+msgid "Import"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/pages.slint:1127
+msgid "Import the selected downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:229
+msgid "Haul Settings"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:274
+msgid "Settings pages"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:288
+msgid "Basics"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:289 crates/haul-ui-markup/ui/settings/window.slint:314
+msgid "General"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:290 crates/haul-ui-markup/ui/settings/window.slint:873
+msgid "Appearance"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:291 crates/haul-ui-markup/ui/tray/settings.slint:135
+msgid "Menu bar & mini mode"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:292 crates/haul-ui-markup/ui/settings/window.slint:666
+msgid "Browser"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:293 crates/haul-ui-markup/ui/settings/window.slint:910 crates/haul-ui-markup/ui/settings/window.slint:939 crates/haul-ui/src/menu.rs:132
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:295 crates/haul-ui-markup/ui/settings/window.slint:505 crates/haul-ui-markup/ui/tray/settings.slint:142
+msgid "Speed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:301
+msgid "Network and safety"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:302 crates/haul-ui-markup/ui/settings/window.slint:765
+msgid "Network"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:307 crates/haul-ui-markup/ui/settings/window.slint:943
+msgid "About"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:314
+msgid "Where files go, how much runs at once, and how Haul behaves on this computer."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:317 crates/haul-ui-markup/ui/settings/window.slint:485 crates/haul-ui/src/settings_window/more.rs:482
+msgid "Import downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:322 crates/haul-ui-markup/ui/settings/window.slint:329 crates/haul-ui/src/main_window/review.rs:446 crates/haul-ui/src/settings_window.rs:664
+msgid "Download folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:323
+msgid "Enter applies a typed path"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:343
+msgid "Choose…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:343
+msgid "Choose the download folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:344
+msgid "Open the download folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:348 crates/haul-ui-markup/ui/settings/window.slint:355
+msgid "Downloads at once"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:349
+msgid "the rest wait in the queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:371 crates/haul-ui-markup/ui/settings/window.slint:403
+msgid "Auto"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:372
+msgid "Choose downloads at once automatically"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:380 crates/haul-ui-markup/ui/settings/window.slint:387
+msgid "Connections per file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:381
+msgid "Auto: as many as helpful, up to 32"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:381
+msgid "Haul finds the best number up to this"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:404
+msgid "Choose connections per file automatically"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:412
+msgid "When a download is already there"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:414
+msgid "Warn me"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:414
+msgid "Skip it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:414
+msgid "Save a copy"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:421
+msgid "Sort into category folders"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:422
+msgid "Video, Music, Documents… inside the download folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:437
+msgid "Start Haul at login"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:439
+msgid "It waits in the menu bar, ready for links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:440
+msgid "It waits in the tray, ready for links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:445
+msgid "Keep the computer awake"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:446
+msgid "Only while something is downloading"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:461
+msgid "Desktop notifications"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:462
+msgid "When a download finishes, fails or needs a login while Haul isn't in front"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:467
+msgid "Offer copied download links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:468
+msgid "Haul asks before downloading; text marked secret is never read"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:474 crates/haul-ui-markup/ui/settings/window.slint:478
+msgid "File types to offer"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:475
+msgid "Enter applies · empty offers every link · magnet links always"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:486
+msgid "IDM, Free Download Manager, aria2, JDownloader or a list of links"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:490
+msgid "Import a file…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:490
+msgid "Import downloads from a file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:491
+msgid "IDM folder…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:491
+msgid "Import Internet Download Manager's DwnlData folder"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:505
+msgid "Leave room for everyone else on your network."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:527
+msgid "Custom, MB/s"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:528
+msgid "Custom speed limit in megabytes per second"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:536
+msgid "Your connection"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:537
+msgid "measured by the speed test"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:540
+msgid "Not measured on this network yet. Run “haul speedtest” and Haul remembers it."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:550 crates/haul-ui/src/main_window/view.rs:931 crates/haul-ui/src/main_window/view.rs:1397
+msgid "Seeding"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:551
+msgid "Finished torrents upload to others"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:552
+msgid "Until I pause"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:552
+msgid "Don't seed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:552
+msgid "Up to a ratio"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:562
+msgid "Ratio to seed up to"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:566
+msgid "Set ratio"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:568
+msgid "1.0 uploads as much as was downloaded"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:580
+msgid "Polite mode"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:581
+msgid "Backs off when other apps on your network need the connection"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:590
+msgid "Back off when latency rises by (ms)"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:591
+msgid "Latency rise in milliseconds that means someone else needs the link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:595
+msgid "Connections per site, at most"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:596
+msgid "Most connections to any one site"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:596 crates/haul-ui/src/settings_window.rs:516 crates/haul-ui/src/tray/view.rs:79
+msgid "no limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:600
+msgid "Apply polite mode settings"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:604
+msgid "Also back off while I'm using the computer"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:605
+msgid "Keeps to half speed until you've been away from the keyboard and mouse for a while"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:614
+msgid "Away after (seconds)"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:615
+msgid "Seconds without keyboard or mouse use before you count as away"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:619
+msgid "Apply the away time"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:625
+msgid "Need everything by a certain time instead? “Finish everything by…” in the speed menu and the tray paces downloads to just make it."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:666
+msgid "Send downloads from your browser straight to Haul."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:668
+msgid "Browser connection"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:671
+msgid "Ready. Open the Haul extension in your browser to test the connection."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:671
+msgid "Haul is ready for your browser."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:672
+msgid "Checking browser setup…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:673
+msgid "Open a supported browser once, then check again."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:674
+msgid "This copy uses an isolated profile. Open your installed copy of Haul to set up your browser."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:675
+msgid "The browser helper is missing. Reinstall Haul to restore it."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:676
+msgid "Haul couldn't set up the browser connection."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:677
+msgid "Open the installed Haul app to set up your browser."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:682
+msgid "Last browser contact: {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:688
+msgid "Retry setup"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:688
+msgid "Check again"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:697
+msgid "Get it for Chrome"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:698
+msgid "Get it for Firefox"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:704
+msgid "Download extension files"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:709
+msgid "Installation instructions"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:717
+msgid "From the Haul source folder, run ./extension/build all. The browser folders are in extension/dist."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:721
+msgid "In Chrome or Edge, extract the chrome-unpacked ZIP or use the built chrome folder. On the extensions page, enable Developer mode and choose Load unpacked."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:725
+msgid "For Firefox, extract the firefox ZIP or use the built firefox folder. Open about:debugging, choose This Firefox, then Load Temporary Add-on and select manifest.json. Load it again after restarting Firefox."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:730
+msgid "Manual setup"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:751
+msgid "Copy the command"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:765
+msgid "How Haul reaches the internet, and the sites it logs in to."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:770
+msgid "for HTTP and HTTPS downloads"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:771 crates/haul-ui-markup/ui/settings/window.slint:877 crates/haul-ui/src/settings_window.rs:692
+msgid "System"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:771
+msgid "Custom"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:781
+msgid "Proxy address"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:785
+msgid "Use this proxy"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:789
+msgid "Uses HTTPS_PROXY, HTTP_PROXY, ALL_PROXY and NO_PROXY, then your system's settings."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:790
+msgid "http://, https://, socks5:// or socks5h:// (the proxy looks up names), with user:password@ if it needs a login."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:791
+msgid "Haul connects directly."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:798 crates/haul-ui-markup/ui/settings/window.slint:802
+msgid "Proxy auto-config (PAC) URL or file"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:799
+msgid "Enter applies · when set, it picks the proxy for each link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:810
+msgid "Per-site proxies"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:811
+msgid "a site's subdomains follow it"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:818
+msgid "Remove the proxy for {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:839
+msgid "Add a per-site proxy"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:846
+msgid "Saved logins"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:847
+msgid "stored in Haul's own database"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:849
+msgid "None yet. When a site asks for a login, Haul can remember it for that site."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:858
+msgid "Forget"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:859
+msgid "Forget the login for {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:873
+msgid "How Haul looks and which language it speaks."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:875
+msgid "Theme"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:877
+msgid "Dark"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:877
+msgid "Light"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:885
+msgid "Interface zoom"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:889 crates/haul-ui-markup/ui/settings/window.slint:935 crates/haul-ui/src/menu.rs:95
+msgid "Zoom Out"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:890 crates/haul-ui-markup/ui/settings/window.slint:936 crates/haul-ui/src/menu.rs:96
+msgid "Actual Size"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:891 crates/haul-ui-markup/ui/settings/window.slint:934 crates/haul-ui/src/menu.rs:94
+msgid "Zoom In"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:895
+msgid "Language"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:913 crates/haul-ui/src/menu.rs:78
+msgid "Find"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:915
+msgid "Switch views"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:916 crates/haul-ui/src/main_window/commands.rs:56 crates/haul-ui/src/menu.rs:92
+msgid "Show Details"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:917
+msgid "Move selection"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:918
+msgid "Extend selection"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:919 crates/haul-ui/src/menu.rs:76
+msgid "Select All"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:922
+msgid "Quick Look"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:927
+msgid "Pause or resume"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:928
+msgid "Move up or down"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:929 crates/haul-ui/src/main_window.rs:1094 crates/haul-ui/src/main_window.rs:1376 crates/haul-ui/src/main_window.rs:1381 crates/haul-ui/src/menu.rs:70
+msgid "Undo"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:930 crates/haul-ui/src/menu.rs:71
+msgid "Redo"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:933 crates/haul-ui/src/menu.rs:21
+msgid "Window"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:938 crates/haul-ui-markup/ui/settings/window.slint:1091
+msgid "Close"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:970
+msgid "Version {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:973
+msgid "A download manager for large files."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:984
+msgid "Project page"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:990
+msgid "Updates"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1010
+msgid "Automatic updates"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1011
+msgid "Downloads updates in the background and installs them when Haul quits"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1017
+msgid "More from Amazynk"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1030
+msgid "Sends files straight between your devices, at any size, end-to-end encrypted."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1037
+msgid "A fast, safe archive manager for everyone. Your files stay on your device."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1044
+msgid "A fast viewer for photos, camera RAW, HDR, video and audio."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1051
+msgid "A fast PDF viewer and editor for everyone. Your documents stay on your device."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1059
+msgid "Free and open source under the MIT License. Fonts: Inter, Space Grotesk and JetBrains Mono under the SIL Open Font License."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/floating.slint:62
+msgid "Collapse"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/floating.slint:62
+msgid "Expand"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/floating.slint:101 crates/haul-ui-markup/ui/tray/popover.slint:143
+msgid "Nothing downloading"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/floating.slint:136
+msgid "Haul, {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:71 crates/haul-ui/src/tray/settings.rs:74
+msgid "1 hour"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:72 crates/haul-ui/src/tray/settings.rs:75
+msgid "Tonight 23:00"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:73 crates/haul-ui/src/tray/settings.rs:76
+msgid "Tomorrow 08:00"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:74 crates/haul-ui/src/tray/settings.rs:77
+msgid "On trusted Wi-Fi"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:75 crates/haul-ui/src/tray/settings.rs:78
+msgid "On AC power"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:76 crates/haul-ui/src/tray/settings.rs:79
+msgid "Next restart"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:78 crates/haul-ui/src/speed.rs:16
+msgid "Half link"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/model.slint:78 crates/haul-ui-markup/ui/tray/model.slint:78 crates/haul-ui/src/speed.rs:18
+msgid "{} MB/s"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/popover.slint:149
+msgid "+ {n} more in Haul"
+msgid_plural "+ {n} more in Haul"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui-markup/ui/tray/popover.slint:169
+msgid "Pause until"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/popover.slint:201
+msgid "Set a time"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/popover.slint:254 crates/haul-ui-markup/ui/tray/settings.slint:204
+msgid "Sleep when done"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/popover.slint:259 crates/haul-ui-markup/ui/tray/tray.slint:39 crates/haul-ui/src/menu.rs:25
+msgid "Open Haul"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/popover.slint:268 crates/haul-ui-markup/ui/tray/tray.slint:61 crates/haul-ui/src/menu.rs:51
+msgid "Quit Haul"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:136
+msgid "Changes apply live — watch the preview."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:140
+msgid "Menu bar icon"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:142 crates/haul-ui/src/main_window/library.rs:695
+msgid "Lanes"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:142
+msgid "Lanes + speed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:142
+msgid "Icon only"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:147
+msgid "Icon colour"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:149
+msgid "Monochrome"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:149
+msgid "Lane colours"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:154
+msgid "Downloads listed"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:156
+msgid "All active"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:161
+msgid "Clicking the icon"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:162
+msgid "the tray menu does the other"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:163
+msgid "Opens popover"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:163
+msgid "Opens Haul"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:168
+msgid "Floating mini window"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:169
+msgid "optional, always on top"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:170
+msgid "Strip"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:170
+msgid "Pill"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:177
+msgid "In the popover"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:180
+msgid "Total speed and time left"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:186
+msgid "Pause until…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:187
+msgid "Quick pauses that resume on their own"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:193
+msgid "Deadline instead of a speed limit"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:206
+msgid "Not allowed for Haul's Flatpak yet, so it isn't shown"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:207
+msgid "Puts the computer to sleep after the queue"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:212
+msgid "The sandbox can't put the computer to sleep unless you allow it, in a terminal: {}"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:222
+msgid "“Pause until” choices"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:223
+msgid "pick any"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:276 crates/haul-ui-markup/ui/tray/settings.slint:372
+msgid "Preview"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:289
+msgid "Wi-Fi"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:297
+msgid "Haul in the menu bar"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:323 crates/haul-ui/src/tray/view.rs:59 crates/haul-ui/src/tray/view.rs:120 crates/haul-ui/src/tray.rs:260
+msgid "paused"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:340
+msgid "Wed 21:14"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:378
+msgid "Click the Haul icon in the menu bar to open or close the popover. Its menu has Open Haul, Pause all and Quit."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/settings.slint:379
+msgid "Clicking the icon opens the Haul window; the popover is in the icon's menu."
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/tray.slint:39
+msgid "Show popover"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/tray.slint:57 crates/haul-ui/src/menu.rs:43
+msgid "Settings…"
+msgstr ""
+
+#: crates/haul-ui-markup/ui/tray/widgets.slint:70
+msgid "TOR"
+msgstr ""
+
+#: crates/haul-ui/src/app.rs:371
+msgid "There's no link in that text"
+msgstr ""
+
+#: crates/haul-ui/src/app.rs:504
+msgid "Haul kept running in the menu bar · quit from its menu or with ⌘Q"
+msgstr ""
+
+#: crates/haul-ui/src/app.rs:506
+msgid "Haul kept running in the tray · quit from its menu or with Ctrl+Q"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:40
+msgid "{} tomorrow"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:42
+msgid "{0} {1} {2}"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:48
+msgid "Mon"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:49
+msgid "Tue"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:50
+msgid "Wed"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:51
+msgid "Thu"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:52
+msgid "Fri"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:53
+msgid "Sat"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:54
+msgid "Sun"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:60
+msgid "Jan"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:61
+msgid "Feb"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:62
+msgid "Mar"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:63
+msgid "Apr"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:64
+msgid "May"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:65
+msgid "Jun"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:66
+msgid "Jul"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:67
+msgid "Aug"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:68
+msgid "Sep"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:69
+msgid "Oct"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:70
+msgid "Nov"
+msgstr ""
+
+#: crates/haul-ui/src/clock.rs:71
+msgid "Dec"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/category.rs:33 crates/haul-ui/src/main_window/library.rs:589 crates/haul-ui/src/main_window/library.rs:702
+msgid "Video"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/category.rs:34 crates/haul-ui/src/main_window/library.rs:590 crates/haul-ui/src/main_window/library.rs:703
+msgid "Audio"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/category.rs:35
+msgid "Archives"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/category.rs:36
+msgid "Documents"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/category.rs:37
+msgid "Programs"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/category.rs:38 crates/haul-ui/src/main_window/review.rs:249
+msgid "Other"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/commands.rs:54
+msgid "Hide Details"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/commands.rs:143
+msgid "Open Torrent File"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/commands.rs:144 crates/haul-ui/src/main_window.rs:2054
+msgid "Torrent files"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/format.rs:54 crates/haul-ui/src/tray/view.rs:221
+msgid "{} s"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/format.rs:55 crates/haul-ui/src/tray/view.rs:222
+msgid "{} min"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/format.rs:56 crates/haul-ui/src/main_window/library.rs:446 crates/haul-ui/src/tray/view.rs:223
+msgid "{} h"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:121 crates/haul-ui/src/main_window/library.rs:600 crates/haul-ui/src/main_window/review.rs:151
+msgid "Torrent"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:140
+msgid "just now"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:143
+msgid "{} min ago"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:146
+msgid "{} h ago"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:147
+msgid "yesterday"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:173
+msgid "saving"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:206
+msgid "Yesterday"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:206
+msgid "This week"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:206
+msgid "Earlier"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:226
+msgid "All new"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:248
+msgid "Saving now"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:302
+msgid "Needs you"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:302 crates/haul-ui/src/main_window/library.rs:814
+msgid "Up next"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:302 crates/haul-ui/src/main_window/view.rs:1145
+msgid "Sharing back"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:312
+msgid "Uploading to others until the ratio is met"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:342
+msgid "{n} saving"
+msgid_plural "{n} saving"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/library.rs:344
+msgid "all done in about {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:347
+msgid "Nothing moving right now"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:415
+msgid "{n} saved"
+msgid_plural "{n} saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/library.rs:418
+msgid "Checked {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:422
+msgid "Next check in {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:456
+msgid "Couldn't check it: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:461
+msgid "Checked {} · nothing new"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:462
+msgid "Checked {} · {n} new video added"
+msgid_plural "Checked {} · {n} new videos added"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/library.rs:470
+msgid "Checked from time to time, gently; new videos are added like the first ones."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:472
+msgid "Not checked for new videos. Turn checks on to keep it up to date."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:476 crates/haul-ui/src/main_window/library.rs:477
+msgid "{n} more waiting"
+msgid_plural "{n} more waiting"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/library.rs:496 crates/haul-ui/src/main_window/library.rs:805 crates/haul-ui/src/main_window/view.rs:626
+msgid "{} of {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:520
+msgid "Page"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:524
+msgid "Link"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:530
+msgid "Sent from"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:533
+msgid "Added"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:536
+msgid "Saved"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:540
+msgid "Saved with"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:547
+msgid "Your browser"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:548
+msgid "The command line"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:550
+msgid "An imported list"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:558
+msgid "Size"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:566
+msgid "Matched the one it was added with"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:567
+msgid "Didn't match"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:568
+msgid "None given"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:572
+msgid "Copy SHA-256"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:577
+msgid "Took"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:591 crates/haul-ui/src/main_window/library.rs:704
+msgid "Image"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:592 crates/haul-ui/src/main_window/library.rs:705
+msgid "Archive"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:593 crates/haul-ui/src/main_window/library.rs:706
+msgid "Document"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:595 crates/haul-ui/src/main_window/library.rs:708
+msgid "Disc image"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:601 crates/haul-ui/src/main_window/library.rs:656
+msgid "Stream"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:616 crates/haul-ui/src/main_window/view.rs:263 crates/haul-ui/src/main_window/view.rs:265
+msgid "{n} link"
+msgid_plural "{n} links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/library.rs:620 crates/haul-ui/src/main_window/library.rs:643 crates/haul-ui/src/main_window/library.rs:660 crates/haul-ui/src/main_window/library.rs:695
+msgid "Haul"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:628
+msgid "Torrent · Magnet link"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:632
+msgid "BitTorrent"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:639
+msgid "Zynk link"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:640
+msgid "Shared with Zynk"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:643
+msgid "Resumable"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:660
+msgid "Joined with ffmpeg"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:668
+msgid "Web page"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:672
+msgid "yt-dlp"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:672
+msgid "One item"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:676
+msgid "yt-dlp isn't on yet. Turn it on under Tools to save video from web pages."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:740
+msgid "Official release, checksum checked"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:741
+msgid "Your own copy, from Haul's settings"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:742
+msgid "Found on your system"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:743
+msgid "Not installed"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:746 crates/haul-ui/src/main_window.rs:1019
+msgid "Couldn't get yt-dlp: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:750
+msgid "Haul updates it once a day"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:752
+msgid "Haul uses this copy as it is"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:754
+msgid "Off until you turn it on"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:758
+msgid "Update"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:759
+msgid "Use Haul's own copy"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:760
+msgid "Turn on"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:766
+msgid "Video and audio from web pages, one item at a time"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:782
+msgid "Log in…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:785
+msgid "Unlock…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:788
+msgid "Download anyway…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/library.rs:792
+msgid "Get a fresh link…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:36
+msgid "Already saved"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:37
+msgid "Already in queue"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:38
+msgid "Retry in original folder"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:39
+msgid "Name exists in folder"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:40
+msgid "Couldn’t check file"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:247
+msgid "All files ({})"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:283
+msgid "Unknown size"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:289 crates/haul-ui/src/main_window/view.rs:1167
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/review.rs:291
+msgid "{} already saved"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:294
+msgid "{} already in queue"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:296
+msgid "{} selected"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:299
+msgid "{} total"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:300
+msgid "Size unknown for {n} file"
+msgid_plural "Size unknown for {n} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/review.rs:303
+msgid "{} known"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:304
+msgid "{n} size unknown"
+msgid_plural "{n} sizes unknown"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/review.rs:309
+msgid "Checking saved files…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:315
+msgid "Use download settings"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:323 crates/haul-ui/src/main_window.rs:1520
+msgid "Download"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/review.rs:325
+msgid "Download {n} file"
+msgid_plural "Download {n} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/selection.rs:150 crates/haul-ui/src/zynk.rs:48
+msgid "That file is no longer on disk."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/selection.rs:165
+msgid "Could not copy files: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:236
+msgid "That pattern makes more than {} links."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:239
+msgid "[{}] isn't a range Haul understands, like [1-20] or [a-f]."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:242
+msgid "A brace in the pattern isn't closed."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:248
+msgid "{n} line isn't a link; use one link per line."
+msgid_plural "{n} lines aren't links; use one link per line."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:308 crates/haul-ui/src/main_window/view.rs:311
+msgid "Downloading yt-dlp · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:313
+msgid "Checking the download…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:314
+msgid "Updating yt-dlp…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:345
+msgid "Finding video on web pages needs yt-dlp, which isn't installed."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:347
+msgid "Couldn't find a video on this page: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:358
+msgid "There's no video on this page that Haul can download."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:370
+msgid "Best available"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:376 crates/haul-ui/src/main_window/view.rs:980
+msgid "Live"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:379
+msgid "{n} format"
+msgid_plural "{n} formats"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:402
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:417
+msgid "Haul doesn't download whole playlists or channels from {}."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:550
+msgid "Dates look like 2024-05-31."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:552
+msgid "{} of {} chosen"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:581
+msgid "downloaded before"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:595
+msgid "video only"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:596
+msgid "audio only"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:676
+msgid "Done · waiting to unpack"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:677 crates/haul-ui/src/main_window/view.rs:739
+msgid "Unpacking with Baler…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:679
+msgid "Done · needs a password to unpack"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:681
+msgid "Done · unpacked"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:681
+msgid "Unpacked"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:683
+msgid "Done · couldn't unpack: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:683
+msgid "Not unpacked"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:694 crates/haul-ui/src/main_window/view.rs:783
+msgid "Installing Baler…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:696 crates/haul-ui/src/settings_window/more.rs:671
+msgid "Baler: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:705
+msgid "This torrent holds {n} archive. Baler can unpack it next to it."
+msgid_plural "This torrent holds {n} archives. Baler can unpack each next to it, one after another."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:713
+msgid "This is an archive. Baler can unpack it next to it, into a new folder if it holds several files."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:719
+msgid "Unpack archives with Baler, the free archiver for 60+ formats. Haul then offers to unpack downloads like this one."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:725
+msgid "One part of a split archive. It unpacks once the last part is here."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:729
+msgid "One part of a split archive, waiting for {n} more part."
+msgid_plural "One part of a split archive, waiting for {n} more parts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:735
+msgid "Waiting for another archive to finish unpacking…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:737
+msgid "Unpacking archive {} of {} with Baler…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:740
+msgid "This archive is locked. Enter its password to unpack it."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:742
+msgid "That password didn't open it (or the archive is damaged). Try again."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:748
+msgid "Unpacked {n} archive in {}."
+msgid_plural "Unpacked {n} archives in {}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:750
+msgid "Unpacked into {}."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:751
+msgid "Unpacked."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:754
+msgid "Some files had unsafe names and were skipped."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:757
+msgid "The archive is in the Trash."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:761
+msgid "The archives stay while the torrent seeds, then go to the Trash."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:764
+msgid "The archives stay while the torrent seeds."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:769
+msgid "Couldn't unpack it: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:772
+msgid "This is an archive. Baler can open it in its window."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:785
+msgid "Baler (Flatpak) is installed. Locked archives open in its window."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:790
+msgid "Baler's window is installed, but not its command line tool; archives open in Baler."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:792
+msgid "Baler isn't installed. Haul uses it to unpack archives."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:868
+msgid "Finished at {} · took {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:869
+msgid "Finished at {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:930
+msgid "Seeding · ratio {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:941
+msgid "Seeding again {} (attempt {})"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:944
+msgid "Seeding again {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:952
+msgid "Retrying {} (attempt {})"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:953 crates/haul-ui/src/main_window/view.rs:997
+msgid "Retry {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:965 crates/haul-ui/src/main_window/view.rs:971 crates/haul-ui/src/main_window/view.rs:1383
+msgid "{n} seed"
+msgid_plural "{n} seeds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:966 crates/haul-ui/src/main_window/view.rs:1384
+msgid "{n} peer"
+msgid_plural "{n} peers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:967 crates/haul-ui/src/main_window/view.rs:972
+msgid "ratio {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:984 crates/haul-ui/src/settings_window/more.rs:992
+msgid "{n} connection"
+msgid_plural "{n} connections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:985
+msgid "{} conn"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:987
+msgid "Asking the server about the file…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:987
+msgid "Starting"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:991
+msgid "Server asked us to wait (HTTP {}) · trying again {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:992
+msgid "Server asked us to slow down (HTTP {})"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:997
+msgid "Throttled · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1002
+msgid "Queued · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1002 crates/haul-ui/src/main_window/view.rs:1399
+msgid "Queued"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1003
+msgid "Paused · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1004
+msgid "Done · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1004
+msgid "Done"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1008
+msgid "stopped at {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1037
+msgid "now"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1038
+msgid "in {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1147
+msgid "Recording"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1155
+msgid "peak {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1156
+msgid "Connections (one lane each)"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1166
+msgid "Files, first {} of {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1189
+msgid "Rules: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1230
+msgid "Sending to {} with Zynk…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1233
+msgid "Sent to {} with Zynk."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1236
+msgid "Creating a Zynk web-share link…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1239
+msgid "Zynk web-share link created."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1242
+msgid "Shared via Zynk."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1248
+msgid "Handing off to Zynk…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1254
+msgid "Handed off to Zynk."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1256
+msgid "Zynk failed: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1264
+msgid "The server limits each connection, so Haul opens more to make up for it."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1266
+msgid "The server won't accept more connections than this."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1267
+msgid "The server sends no faster, however many connections Haul opens."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1268
+msgid "The server asked Haul to slow down; it tries again shortly."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1269
+msgid "A speed limit set in Haul holds it back."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1270
+msgid "Your internet connection is the limit."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1271
+msgid "The disk can't keep up with the network."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1272
+msgid "The server is far away, so each request takes a while."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1273
+msgid "Connections keep stalling; the route to the server is unreliable."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1274
+msgid "Downloads above it in the queue get most of the bandwidth."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1275
+msgid "Slowed down so other apps on your network stay responsive."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1287
+msgid "Dropped {n} slow connection"
+msgid_plural "Dropped {n} slow connections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:1288
+msgid "last #{} at {} vs {} typical"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1301
+msgid "Finishing: a second connection races {n} last piece"
+msgid_plural "Finishing: second connections race {n} last pieces"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window/view.rs:1316
+msgid "This file is a program or script. Only open it if you trust where it came from."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1319
+msgid "Checking it for viruses…"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1320
+msgid "The virus scanner flagged it: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1321
+msgid "The virus scanner couldn't check it: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1326
+msgid "Marked as downloaded from the internet."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1336
+msgid "running"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1337
+msgid "done"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1338
+msgid "exited with code {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1339
+msgid "stopped by a signal"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1340
+msgid "took too long and was stopped"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1341
+msgid "couldn't start: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1355
+msgid "This is the same link as {}."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1356
+msgid "Haul already has this link."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1357
+msgid "A file with this name is already in the folder."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1358
+msgid "It has the same checksum as {}."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1359
+msgid "It has the same checksum as a finished download."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1360
+msgid "It has the same name and size as {}."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1362
+msgid "It has the same name and size as a finished download."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1398
+msgid "Retrying"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1401
+msgid "Throttled"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1409
+msgid "Recording live"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1412
+msgid "Verified"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1413
+msgid "Checksum mismatch"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1418
+msgid "Scanned"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1419
+msgid "Infected"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1429
+msgid "Recording live · {} of {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1430
+msgid "Recording live · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1447
+msgid "Uploaded"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1448
+msgid "Upload speed"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1449
+msgid "Ratio"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1454
+msgid "Recorded"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1454
+msgid "Time left"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1483
+msgid "Range done · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1485
+msgid "Bytes {}–{}% of file"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1500
+msgid "Finished. It uploads to others until the ratio reaches {}, or you pause it."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1504
+msgid "Finished. It uploads to others until you pause it."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1509
+msgid "{}. Haul tries again {} (attempt {})."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1515 crates/haul-ui/src/main_window/view.rs:1546
+msgid "What went wrong"
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1520
+msgid "Asking the server about the file and whether it can resume."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1522
+msgid "The server answered HTTP {} and asked Haul to wait. It tries again {}."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1527
+msgid "The server answered HTTP {}. Haul backs off and retries, staying polite."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1529
+msgid "Waiting for a free slot. It starts when one opens."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1530
+msgid "You paused this. It keeps its place in the queue."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1535
+msgid "Haul stopped this because it already has the file. Download it anyway below, or remove it."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1538
+msgid "The virus scanner flagged the finished file. Don't open it unless you're sure it's safe."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1540
+msgid "The finished file doesn't match the checksum it was added with, so it may be damaged or not the file you expected. Resume to download it again."
+msgstr ""
+
+#: crates/haul-ui/src/main_window/view.rs:1543
+msgid "{}. Resume to try again from where it stopped."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:462
+msgid "Copied link"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:506 crates/haul-ui/src/menu.rs:106
+msgid "Show in Finder"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:508
+msgid "Show in Explorer"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:879
+msgid "Nothing new. Things you save show here until you look at them."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:880
+msgid "Nothing saved from this playlist yet."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:881
+msgid "Nothing finished yet. What's saving shows above."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:882
+msgid "Nothing finished yet."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1085
+msgid "Removed {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1088
+msgid "{n} item removed"
+msgid_plural "{n} items removed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window.rs:1139
+msgid "Already in your list · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1186
+msgid "Mirrors need to be links, one per line."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1191
+msgid "The checksum should look like sha256:9f86d0… (md5, sha1, sha256 or sha512, then the hex digest)."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1199
+msgid "Paste a link or choose a .torrent file."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1202
+msgid "Mirrors and a checksum belong to one file; add one link at a time to use them."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1249
+msgid "Haul doesn't download whole playlists from this site. Add one video's link instead."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1253 crates/haul-ui/src/main_window.rs:1256
+msgid "Choose at least one video."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1304
+msgid "Haul won't suggest Baler again; it's in Settings › After a download."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1374
+msgid "Added {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1379
+msgid "Added {n} download"
+msgid_plural "Added {n} downloads"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window.rs:1389
+msgid "Finished {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1392 crates/haul-ui/src/main_window.rs:1493
+msgid "{n} new video in {}"
+msgid_plural "{n} new videos in {}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window.rs:1394
+msgid "Show"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1397
+msgid "Failed {} · {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1406
+msgid "Retry"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1446
+msgid "Download finished"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1459
+msgid "{n} download finished"
+msgid_plural "{n} downloads finished"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window.rs:1460
+msgid "{} and {n} more"
+msgid_plural "{} and {n} more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window.rs:1477
+msgid "{} needs the passphrase of your SSH key."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1485
+msgid "{} wants a user name and password."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1492
+msgid "New videos"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1500
+msgid "Download failed"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1525
+msgid "Download {}?"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1526
+msgid "Review {n} copied link?"
+msgid_plural "Review {n} copied links?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/main_window.rs:1560 crates/haul-ui/src/main_window.rs:1564
+msgid "Couldn't read {}: {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1562
+msgid "{} is too large for a .torrent file."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1605
+msgid "Engine stopped"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1608
+msgid "Finish by {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1611
+msgid "Max {}"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1641
+msgid "Enter the Zynk contact or device name to send to."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:1895 crates/haul-ui/src/settings_window/more.rs:760 crates/haul-ui/src/settings_window/more.rs:845 crates/haul-ui/src/settings_window/more.rs:929
+msgid "Enter a speed in MB/s, like 2 or 0.5."
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:2043
+msgid "New link set · it carries on from there"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:2045
+msgid "That isn't a link"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:2053
+msgid "Choose a .torrent file"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:2136
+msgid "Drop .torrent files here; paste links with ⌘V"
+msgstr ""
+
+#: crates/haul-ui/src/main_window.rs:2138
+msgid "Drop .torrent files here; paste links with Ctrl+V"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:17
+msgctxt "menu bar"
+msgid "File"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:18
+msgctxt "menu bar"
+msgid "Edit"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:19
+msgctxt "menu bar"
+msgid "View"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:22
+msgid "Help"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:27 crates/haul-ui/src/menu.rs:58
+msgid "Add Download…"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:28 crates/haul-ui/src/menu.rs:60
+msgid "Add Links from Clipboard"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:30 crates/haul-ui/src/menu.rs:115
+msgid "Pause All"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:31 crates/haul-ui/src/menu.rs:116
+msgid "Resume All"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:37
+msgid "About Haul"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:39
+msgid "Check for Updates…"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:45
+msgid "Services"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:47
+msgid "Hide Haul"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:48
+msgid "Hide Others"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:49
+msgid "Show All"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:59
+msgid "Open Torrent File…"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:62
+msgid "Open Downloads Folder"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:64
+msgid "Close Window"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:73
+msgid "Cut"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:75
+msgid "Paste"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:89
+msgid "as Grid"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:90
+msgid "as List"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:98
+msgid "Enter Full Screen"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:108
+msgid "Move Up"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:109
+msgid "Move Down"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:110
+msgid "Move to Top"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:111
+msgid "Move to Bottom"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:122
+msgid "Minimize"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:123
+msgid "Zoom"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:127
+msgid "Bring All to Front"
+msgstr ""
+
+#: crates/haul-ui/src/menu.rs:134
+msgid "Discord Community"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:119
+msgid "There's a queue called {} already."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:280
+msgid "Enter the scanner's command, with {{path}} for the file."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:340
+msgid "The port is a number from 1 to 65535."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:354
+msgid "Enter the latency rise in milliseconds, like 40."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:362
+msgid "Enter a number of connections, or leave it empty."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:371
+msgid "Enter the seconds before you count as away, like 120."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:421
+msgid "The pairing code is the six digits the other computer shows."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:458
+msgid "Added {n} download from {}"
+msgid_plural "Added {n} downloads from {}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:460
+msgid "Added {n} paused download from {}"
+msgid_plural "Added {n} paused downloads from {}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:479
+msgid "Choose IDM's DwnlData folder"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:484
+msgid "Download lists"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:490
+msgid "All files"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:518
+msgid "Nothing imported: the file lists no downloads."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:519
+msgid "Nothing imported: that isn't a download list."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:520
+msgid "Nothing imported: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:548
+msgid "{n} download in {}"
+msgid_plural "{n} downloads in {}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:549
+msgid "{n} selected"
+msgid_plural "{n} selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:552
+msgid "{n} already in Haul"
+msgid_plural "{n} already in Haul"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:555
+msgid "{n} entry without a link skipped"
+msgid_plural "{n} entries without a link skipped"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:623
+msgid "wakes the computer {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:680
+msgid "This computer: {} · {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:681
+msgid "This computer: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:689
+msgid "{} shared with them"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:725
+msgid "code expires in {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:737
+msgid "Backing off to {} while you're using the computer"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:741 crates/haul-ui/src/settings_window/more.rs:749
+msgid "Latency {} ms, {} ms when quiet"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:742
+msgid "this desktop doesn't report keyboard and mouse use"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:745
+msgid "Backing off to {} · latency {} ms, {} ms when quiet"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:747
+msgid "Backing off to {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:758
+msgid "Give the queue a name."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:765
+msgid "up to {n} at once"
+msgid_plural "up to {n} at once"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:767 crates/haul-ui/src/settings_window/more.rs:812 crates/haul-ui/src/settings_window/more.rs:989
+msgid "max {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:790
+msgid "best with {n} connection"
+msgid_plural "best with {n} connections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:792
+msgid "the server allows {n}"
+msgid_plural "the server allows {n}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:793
+msgid "fastest {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:795
+msgid "{n} download"
+msgid_plural "{n} downloads"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:802
+msgid "nothing learned yet"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:811
+msgid "at most {n} connection"
+msgid_plural "at most {n} connections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:813
+msgid "proxy: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:815
+msgid "{n} header"
+msgid_plural "{n} headers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:821
+msgid "Yours: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:842 crates/haul-ui/src/settings_window/more.rs:908
+msgid "Connections is a number from 1 to 64."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:854
+msgid "Write headers as Name: value, one per line."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:883
+msgid "Sizes are in megabytes, like 100 or 1.5."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:897
+msgid "Give the rule a name."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:940
+msgid "The link pattern isn't a valid regular expression: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:947
+msgid "from {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:965
+msgid "link ~ {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:968
+msgid "found on {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:973
+msgid "to {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:976
+msgid "subfolder {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:979 crates/haul-ui/src/settings_window/more.rs:1148
+msgid "queue {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:983
+msgid "high priority"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:984
+msgid "normal priority"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:985
+msgid "low priority"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:995
+msgid "added paused"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:996
+msgid "starts right away"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1000
+msgid "unpacks with Baler"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1001
+msgid "never unpacks on its own"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1005
+msgid "sends with Zynk"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1006
+msgid "shares link with Zynk"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1007
+msgid "sends to {} via Zynk"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1008
+msgid "creates Zynk web link"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1013
+msgid "runs {n} program"
+msgid_plural "runs {n} programs"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1015
+msgid "Every download"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1099
+msgid "Enter the program to run."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1106
+msgid "The timeout is a number of seconds, like 60."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1118
+msgid "When finished"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1119
+msgid "When failed"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1120
+msgid "Either way"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1124
+msgid "stopped after {} s"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1129
+msgid "Enter the time as hours and minutes, like 01:30."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1143
+msgid "Every day at {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1145
+msgid "Once, {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1148
+msgid "everything paused"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window/more.rs:1150
+msgid "wakes the computer"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:150
+msgid "Can't tell: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:434
+msgid "Couldn't change it: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:507
+msgid "Auto · {} now"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:574
+msgid "This build of Haul doesn't update itself."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:577
+msgid "Flatpak keeps Haul up to date."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:580
+msgid "Haul wasn't installed with its installer, so update it the way you installed it."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:583
+msgid "Not checked for updates yet."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:584
+msgid "Checking for updates…"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:585
+msgid "Haul is up to date."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:587
+msgid "Haul {} is available."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:587
+msgid "Download and restart"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:590
+msgid "Downloading Haul {} · {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:594
+msgid "Haul {} is downloaded and installs when Haul quits."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:594
+msgid "Restart now"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:596
+msgid "Couldn't check for updates: {}"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:606
+msgid "Enter a ratio above 0, like 1.0 or 2.5."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:620
+msgid "Use http://, https://, socks5:// or socks5h:// followed by the proxy's address."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:631
+msgid "Enter a site such as example.com."
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:634 crates/haul-ui/src/settings_window.rs:647
+msgid "direct"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:636 crates/haul-ui/src/settings_window.rs:648
+msgid "system"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:683
+msgid "an IDM export"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:684
+msgid "a Free Download Manager list"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:685
+msgid "an aria2 list"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:686
+msgid "a JDownloader crawljob"
+msgstr ""
+
+#: crates/haul-ui/src/settings_window.rs:687
+msgid "a list of links"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:55
+msgid "paused until {}"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:57
+msgid "{n} downloading"
+msgid_plural "{n} downloading"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/tray/view.rs:61
+msgid "idle"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:63
+msgid "{n} queued"
+msgid_plural "{n} queued"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/haul-ui/src/tray/view.rs:69
+msgid "done in {}"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:121
+msgid "queued"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:122
+msgid "failed"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:123
+msgid "starting"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:185
+msgid "plugged in"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:186
+msgid "trusted Wi-Fi"
+msgstr ""
+
+#: crates/haul-ui/src/tray/view.rs:187
+msgid "next restart"
+msgstr ""
+
+#: crates/haul-ui/src/zynk.rs:28
+msgid "Zynk isn't installed — get it to send files and share links."
+msgstr ""
+
+#: crates/haul-ui/src/zynk.rs:30
+msgid "Get Zynk"
+msgstr ""
+
+#: crates/haul-ui/src/zynk.rs:37
+msgid "Sending with Zynk needs Windows 10 version 2004 or newer."
+msgstr ""
+
+#: crates/haul-ui/src/zynk.rs:55
+msgid "Opening Zynk…"
+msgstr ""
+
+#: crates/haul-ui/src/zynk.rs:60
+msgid "Couldn't hand off to Zynk · {}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-duplicate"
+msgid "Already downloaded"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-infected"
+msgid "Flagged by the virus scanner"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-login-needed"
+msgid "Login needed"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-login-refused"
+msgid "Login refused"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-passphrase-needed"
+msgid "Key passphrase needed"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-checksum"
+msgid "Checksum mismatch"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-dns"
+msgid "Couldn't find the server"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-refused"
+msgid "The server refused the connection"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-unreachable"
+msgid "The network can't reach the server"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-timeout"
+msgid "The server took too long to answer"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-tls"
+msgid "Couldn't make a secure connection"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-connection-lost"
+msgid "The connection was lost"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-not-found"
+msgid "Not found on the server (404)"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-forbidden"
+msgid "The server refused access (403)"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-gone"
+msgid "Removed from the server (410)"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-server-error"
+msgid "Server error (HTTP {code})"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-http-status"
+msgid "The server answered HTTP {code}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-throttled"
+msgid "The server is limiting downloads (HTTP {code})"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-disk-full"
+msgid "The disk is full"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-no-permission"
+msgid "No permission to write there"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-changed"
+msgid "The file changed on the server"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-redirects"
+msgid "Too many redirects"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-host-key"
+msgid "The server's SSH key isn't trusted"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-no-torrents"
+msgid "BitTorrent isn't available"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-torrent-failed"
+msgid "The torrent couldn't be downloaded: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "seed-failed"
+msgid "Seeding couldn't start: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-needs-ffmpeg"
+msgid "{what} needs ffmpeg, which isn't installed"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "download-ffmpeg-failed"
+msgid "ffmpeg failed: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "get-already-listed"
+msgid "This link is already in Haul's list, saving to {path}; remove it there to download it somewhere else."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-no-baler"
+msgid "Baler isn't installed."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-gui-only"
+msgid "This Baler can only open archives in its window."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-flatpak-password"
+msgid "The Baler Flatpak can't be given a password safely; open the archive in Baler instead."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-host-password"
+msgid "Baler outside Haul's Flatpak can't be given a password safely; open the archive in Baler instead."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-start-failed"
+msgid "Baler couldn't be started: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-disk-full"
+msgid "The disk is full."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-not-archive"
+msgid "Baler doesn't recognise this file as an archive."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-damaged"
+msgid "The archive is damaged."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-too-big"
+msgid "It would unpack to more than the size limit allows."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-unsupported"
+msgid "Baler can't unpack this kind of archive yet."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-part-missing"
+msgid "A part of the split archive is missing."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-no-permission"
+msgid "Haul isn't allowed to write next to the archive."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-no-reason"
+msgid "Baler stopped without saying why."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "unpack-failed"
+msgid "Baler couldn't unpack it: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "baler-no-window"
+msgid "Baler's window isn't installed."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "baler-open-failed"
+msgid "Baler couldn't be opened: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "baler-no-suite"
+msgid "Haul couldn't find an installer for Baler."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "baler-install-failed"
+msgid "Installing Baler didn't work: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "playlist-not-allowed"
+msgid "{site} no longer allows downloading whole playlists."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "policy-unknown"
+msgid "Haul doesn't know whether this site's terms allow downloading whole playlists, so it downloads one video at a time."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-missing"
+msgid "This page needs yt-dlp, which isn't installed."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-unsupported-url"
+msgid "yt-dlp doesn't know this site."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-drm"
+msgid "The video is copy-protected (DRM); Haul doesn't download protected videos."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-private"
+msgid "The video is private."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-sign-in"
+msgid "The site wants you to sign in first."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-geo"
+msgid "The video isn't available in your country."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-rate-limited"
+msgid "The site is limiting requests; try again later."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-not-found"
+msgid "The page wasn't found."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-format"
+msgid "The chosen quality isn't available for this video."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-unavailable"
+msgid "The video isn't available."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-not-playlist"
+msgid "yt-dlp found no playlist there."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-failed"
+msgid "yt-dlp couldn't read the page: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-no-tools-dir"
+msgid "Haul can't keep its own copy of yt-dlp here."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-no-build"
+msgid "yt-dlp publishes no ready-made copy for this computer."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-checksum"
+msgid "The downloaded yt-dlp didn't match the release's checksums; nothing was installed."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-wont-run"
+msgid "The downloaded yt-dlp doesn't run on this computer."
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-delete-failed"
+msgid "Couldn't delete yt-dlp: {error}"
+msgstr ""
+
+#. Host message. Keep each {name} placeholder exactly as it is.
+#: crates/haul-ipc/src/msg.rs
+msgctxt "ytdlp-install-failed"
+msgid "Getting yt-dlp didn't work: {error}"
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-internet-archive"
+msgid "The Internet Archive documents bulk downloading itself (wget, its own command line tool); rights vary per item and are the downloader's to respect."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-peertube"
+msgid "PeerTube is free software; each video carries its licence and a download switch set by the uploader, and instances set their own terms."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-wikimedia-commons"
+msgid "Content is freely licensed and reuse is welcome; only abusive or disruptive automated use is barred (Terms of Use §4, §7)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-podcast-feeds"
+msgid "A podcast's RSS feed publishes its episodes for podcast apps to download."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-apple-podcasts"
+msgid "Episodes are the publisher's RSS enclosures; yt-dlp only lists single episodes here."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-nasa"
+msgid "NASA media is generally not subject to copyright in the United States (logos, third-party material and endorsements excepted)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-youtube"
+msgid "YouTube's terms forbid downloading except where the service offers it, and accessing it by automated means."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-vimeo"
+msgid "Vimeo's terms forbid downloading unless expressly authorised (§5.4), and automated access except through its API."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-dailymotion"
+msgid "Dailymotion's terms say its material may not be downloaded (§4.3) and forbid automated access without written approval (§2.6)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-twitch"
+msgid "Twitch's terms forbid downloading parts of the service and access by robots or scrapers (secondary copy of the terms)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-tiktok"
+msgid "TikTok's terms forbid extracting content with automated software (§4.5); downloads are only licensed through the app."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-instagram"
+msgid "Instagram's terms forbid collecting information in an automated way without permission (secondary copy of the terms)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-facebook"
+msgid "Meta's terms forbid accessing or collecting data on its products by automated means without permission (§3.2)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-x-twitter"
+msgid "X's terms forbid crawling or scraping the service in any form without prior written consent (secondary sources)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-reddit"
+msgid "Reddit requires an agreement for automated access and collecting its content (unverified: the terms page couldn't be read)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-soundcloud"
+msgid "SoundCloud's policies forbid ripping or copying users' content and getting around uploaders' restrictions."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-bandcamp"
+msgid "Bandcamp licenses content for personal listening and forbids reproducing or storing it without permission; buy the album to download it."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-ard-mediathek"
+msgid "ARD's terms couldn't be read and a 2026 court ruling treats the Mediathek as protected against mass copying (unverified)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-zdf"
+msgid "ZDF's terms of use couldn't be found, so Haul doesn't assume bulk downloading is allowed (unverified)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-bbc-iplayer"
+msgid "The BBC's terms allow downloads only through its own download feature (secondary copy of the terms)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-arte"
+msgid "arte says it doesn't hold the rights to allow downloads of its catch-up programmes (secondary source)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-nebula"
+msgid "Nebula is a paid service with offline viewing in its own app; its terms couldn't be read (unverified)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-rumble"
+msgid "Rumble's terms forbid automated scripts and bots and systematically collecting content without written permission."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-odysee"
+msgid "Odysee's terms couldn't be read, so Haul doesn't assume bulk downloading is allowed (unverified)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-bilibili"
+msgid "Bilibili's agreement treats its official apps as the only way to use the service and gives no permission to download (secondary)."
+msgstr ""
+
+#. Why Haul does or doesn't download whole playlists from a site (its terms, summarised).
+#: crates/haul-media/data/bulk-policy.toml
+msgctxt "policy-niconico"
+msgid "Niconico's terms forbid downloading videos with software unless downloading is expressly permitted."
+msgstr ""

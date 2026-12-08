@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Haul</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="row">
+    <div class="brand">
+      <img src="icons/icon-32.png" width="22" height="22" alt="">
+      <h1>Haul</h1>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">
+      <span class="dot" id="status-dot"></span><span id="status-text">Checking…</span>
+    </div>
+  </header>
+
+  <section class="card offline" id="offline" hidden>
+    <p class="hint">Open Haul and click Retry. If Haul is already open, check Settings → Browser in the app.
+      Your browser keeps handling downloads until it connects.</p>
+    <button class="ghost" id="retry" type="button">Retry</button>
+  </section>
+
+  <section class="card stack">
+    <div class="row">
+      <label for="capture"><span class="label">Capture downloads</span>
+        <span class="hint">Option-click on Mac or Alt-click on Windows and Linux to skip once.</span></label>
+      <label class="switch"><input type="checkbox" id="capture"><span></span></label>
+    </div>
+    <div class="row">
+      <label for="threshold" class="label">Capture files from</label>
+      <span><input type="number" id="threshold" min="0" step="0.5"> <span class="muted">MB</span></span>
+    </div>
+  </section>
+
+  <section class="card stack" id="videos" hidden>
+    <div class="label">Videos on this page</div>
+    <ul class="videos" id="video-list"></ul>
+    <span class="hint" id="video-result" role="status" aria-live="polite"></span>
+  </section>
+
+  <form class="card stack" id="paste-form">
+    <label for="paste" class="label">Add links</label>
+    <textarea id="paste" rows="2" placeholder="Paste one or more URLs" spellcheck="false"></textarea>
+    <div class="row">
+      <span class="hint" id="paste-result" role="status" aria-live="polite"></span>
+      <button type="submit" id="paste-send">Send to Haul</button>
+    </div>
+  </form>
+
+  <footer class="row">
+    <a href="#" id="open-options">Settings</a>
+    <span class="muted" id="version"></span>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

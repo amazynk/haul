@@ -1,0 +1,543 @@
+// Adding downloads with more than a link: a .torrent file, mirrors, a checksum, a login.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Focus } from "../focus.slint";
+import { Modal } from "../modal.slint";
+import { AddForm, PageFind } from "types.slint";
+import { Pick } from "../finish.slint";
+import { Icon, Icons, IconButton } from "widgets.slint";
+import { Button, Field, Check } from "../controls.slint";
+
+component Label inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> hint;
+    spacing: 10px;
+    Text { text: root.text; color: Theme.text; font-size: 13px; font-weight: 600; horizontal-stretch: 0; }
+    Text { text: root.hint; color: Theme.muted; font-size: 12px; overflow: elide; horizontal-stretch: 1; }
+}
+
+// Three dots that pulse while yt-dlp looks; only drawn, and only animating, while shown.
+export component Busy inherits HorizontalLayout {
+    spacing: 4px;
+    alignment: start;
+    accessible-role: progress-indicator;
+    accessible-label: @tr("Working");
+    property <int> phase: Theme.reduce-motion ? 0 : Math.mod(animation-tick() / 300ms, 3);
+    for i in 3: Rectangle {
+        width: 6px;
+        height: 6px;
+        y: (parent.height - self.height) / 2;
+        border-radius: 3px;
+        background: i == root.phase ? Theme.accent : Theme.edge;
+    }
+}
+
+// The title, validation and actions stay in view while the fields scroll.
+component FormLayout inherits VerticalLayout {
+    in property <bool> review;
+    in property <string> error;
+    callback cancel();
+    callback submit();
+    forward-focus: add;
+    padding: 20px;
+    spacing: 12px;
+    Text { text: @tr("Add download"); font-family: Theme.heading-font; font-weight: 600; font-size: 18px; color: Theme.text; }
+    scroll := ScrollView {
+        min-height: 0px;
+        preferred-height: fields.preferred-height + 4px;
+        horizontal-scrollbar-policy: always-off;
+        content-width: self.visible-width;
+        content-height: fields.preferred-height;
+        fields := VerticalLayout {
+            width: scroll.visible-width;
+            height: self.preferred-height;
+            // Leave the scrollbar and keyboard focus rings clear of the fields.
+            padding: 4px;
+            padding-right: 14px;
+            spacing: 12px;
+            @children
+        }
+    }
+    if root.error != "": HorizontalLayout {
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { width: 14px; height: 14px; commands: Icons.warn; color: Theme.bad-soft; }
+        }
+        Text {
+            text: root.error;
+            color: Theme.bad-soft;
+            font-size: 12.5px;
+            wrap: word-wrap;
+            accessible-live-region: assertive;
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: end;
+        Button { text: @tr("Cancel"); clicked => { root.cancel(); } }
+        add := Button {
+            primary: true;
+            text: root.review ? @tr("Review links") : @tr("Add");
+            label: root.review ? @tr("Review links") : @tr("Add these downloads");
+            clicked => { root.submit(); }
+        }
+    }
+}
+
+export component AddDialog inherits Modal {
+    in property <bool> many;
+    in property <int> focus-request;
+    changed focus-request => { self.focus-first(); }
+    // File name of the chosen .torrent, empty if none.
+    in property <string> torrent;
+    in property <string> error;
+    in property <bool> advanced;
+    // How many links the text comes to; empty while there's nothing to count.
+    in property <string> count;
+    // One web page link: yt-dlp can look for a video on it.
+    in property <bool> can-find;
+    in property <PageFind> page;
+    in property <[string]> queues;
+    callback links-changed(string);
+    // Opened from Following's +: the links field says how a follow starts.
+    in property <bool> for-follow;
+    // What the links field starts with, e.g. a playlist the browser sent.
+    in property <string> start-links;
+    callback find-video(string);
+    callback clear-video();
+    callback get-ytdlp();
+    callback playlist-toggle(int);
+    callback playlist-all(bool);
+    callback playlist-filter(bool, string, string, string);
+    callback playlist-quality(int);
+    callback playlist-watch(bool, int);
+    callback submit(AddForm);
+    callback pick-torrent();
+    callback clear-torrent();
+    callback advanced-changed(bool);
+    width: 580px;
+    in property <length> available-height;
+    height: min(body.preferred-height, root.available-height);
+    accessible-label: @tr("Add download");
+    focus-first => { links.focus-input(); }
+    focus-last => { body.focus(); }
+
+    function send() {
+        root.submit({
+            links: links.text,
+            mirrors: mirrors-text,
+            checksum: checksum-text,
+            user: user-text,
+            password: password-text,
+            priority: root.priority,
+            queue: root.queue,
+            format-id: root.page.state == 2 ? root.format : "",
+            found: root.page.state == 2,
+            record-mins: root.page.state == 2 && root.page.live ? root.record-mins : 0,
+            zynk-mode: root.zynk-mode,
+            zynk-target: root.zynk-target,
+        });
+    }
+
+    // A live recording's length in minutes; 0 until stopped.
+    property <int> record-mins: 0;
+
+    property <int> priority: 1;
+    property <string> queue;
+    // The chosen format; follows yt-dlp's pick until the user picks another.
+    property <string> format: root.page.best;
+
+    // The advanced fields keep their text while folded away.
+    property <string> mirrors-text;
+    property <string> checksum-text;
+    property <string> user-text;
+    property <string> password-text;
+    property <int> zynk-mode: 0;
+    property <string> zynk-target;
+
+    body := FormLayout {
+        review: root.many || (root.torrent != "" && links.text != "");
+        error: root.error;
+        cancel => { root.cancel(); }
+        submit => { root.send(); }
+        Label { text: @tr("Links"); hint: root.for-follow ? @tr("paste a playlist link, then tick “Watch for new videos”") : @tr("one per line: web, FTP or magnet links"); }
+        links := Field {
+            lines: 3;
+            mono: true;
+            label: @tr("Links to download");
+            text: root.start-links;
+            placeholder: "https://… · magnet:?… · file[001-120].zip";
+            edited(text) => { root.links-changed(text); }
+        }
+        if root.count != "" || (root.can-find && root.page.state == 0): HorizontalLayout {
+            spacing: 10px;
+            Text {
+                text: root.count;
+                color: Theme.muted;
+                font-size: 12px;
+                overflow: elide;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                accessible-live-region: polite;
+            }
+            if root.can-find && root.page.state == 0: Button {
+                text: @tr("Find video on this page");
+                label: @tr("Find video on this page");
+                clicked => { root.find-video(links.text); }
+            }
+        }
+        if root.page.state == 1: HorizontalLayout {
+            spacing: 10px;
+            Busy { }
+            Text { text: @tr("Looking for video on this page…"); color: Theme.dim-text; font-size: 12.5px; vertical-alignment: center; horizontal-stretch: 1; }
+            Button { text: @tr("Cancel"); label: @tr("Stop looking for video"); clicked => { root.clear-video(); } }
+        }
+        if root.page.state == 3: VerticalLayout {
+            spacing: 6px;
+            Text { text: root.page.error; color: Theme.bad-soft; font-size: 12.5px; wrap: word-wrap; accessible-live-region: assertive; }
+            if root.page.ytdlp-job != "": HorizontalLayout {
+                spacing: 10px;
+                Busy { }
+                Text { text: root.page.ytdlp-job; color: Theme.dim-text; font-size: 12.5px; vertical-alignment: center; horizontal-stretch: 1; accessible-live-region: polite; }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                if root.page.ytdlp-missing && root.page.ytdlp-job == "": Button {
+                    primary: true;
+                    text: @tr("Get yt-dlp");
+                    label: @tr("Download yt-dlp for Haul");
+                    clicked => { root.get-ytdlp(); }
+                }
+                Button { text: @tr("Add the link as it is"); clicked => { root.clear-video(); } }
+            }
+        }
+        if root.page.state == 2 && !root.page.playlist: Rectangle {
+            border-radius: 10px;
+            background: Theme.violet-deep;
+            border-width: 1px;
+            border-color: Theme.violet-edge;
+            accessible-role: groupbox;
+            accessible-label: @tr("Video found on the page");
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: root.page.title; color: Theme.text; font-weight: 600; font-size: 13px; overflow: elide; horizontal-stretch: 1; }
+                    Text { text: root.page.info; color: Theme.muted; font-size: 12px; }
+                }
+                Text { text: @tr("Format"); color: Theme.dim-text; font-size: 12px; }
+                Flickable {
+                    height: min(5, root.page.formats.length) * 30px;
+                    content-height: root.page.formats.length * 30px;
+                    accessible-role: list;
+                    accessible-label: @tr("Formats");
+                    VerticalLayout {
+                        for f in root.page.formats: Rectangle {
+                            height: 30px;
+                            border-radius: 7px;
+                            background: f.id == root.format ? Theme.selected : format-touch.has-hover ? Theme.hover-soft : transparent;
+                            accessible-role: radio-button;
+                            accessible-label: f.label;
+                            accessible-description: f.detail;
+                            accessible-checkable: true;
+                            accessible-checked: f.id == root.format;
+                            accessible-action-default => { root.format = f.id; }
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+                                Text { text: f.label; color: f.id == root.format ? Theme.strong : Theme.text; font-size: 12.5px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                                Text { text: f.detail; color: Theme.muted; font-family: Theme.mono-font; font-size: 11.5px; vertical-alignment: center; }
+                            }
+                            format-touch := TouchArea { mouse-cursor: pointer; clicked => { root.format = f.id; } }
+                            Focus { radius: 7px; outset: -1px; activate => { root.format = f.id; } }
+                        }
+                    }
+                }
+                if root.page.live: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Stop recording after");
+                    Text { text: @tr("Stop after"); color: Theme.dim-text; font-size: 12.5px; vertical-alignment: center; }
+                    Pick { choice: true; text: @tr("Until stopped"); label: @tr("Record until stopped"); active: root.record-mins == 0; clicked => { root.record-mins = 0; } }
+                    Pick { choice: true; text: @tr("15 min"); label: @tr("Stop recording after 15 minutes"); active: root.record-mins == 15; clicked => { root.record-mins = 15; } }
+                    Pick { choice: true; text: @tr("1 h"); label: @tr("Stop recording after 1 hour"); active: root.record-mins == 60; clicked => { root.record-mins = 60; } }
+                    Pick { choice: true; text: @tr("2 h"); label: @tr("Stop recording after 2 hours"); active: root.record-mins == 120; clicked => { root.record-mins = 120; } }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Don't use the page"); label: @tr("Add the link without looking for video"); clicked => { root.clear-video(); } }
+                }
+            }
+        }
+        if root.page.state == 2 && root.page.playlist: Rectangle {
+            border-radius: 10px;
+            background: Theme.violet-deep;
+            border-width: 1px;
+            border-color: Theme.violet-edge;
+            accessible-role: groupbox;
+            accessible-label: @tr("Playlist or channel");
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: root.page.title; color: Theme.text; font-weight: 600; font-size: 13px; overflow: elide; horizontal-stretch: 1; }
+                    Text { text: root.page.info; color: Theme.muted; font-size: 12px; }
+                }
+                if !root.page.bulk: VerticalLayout {
+                    spacing: 6px;
+                    Text { text: root.page.policy-note; color: Theme.text; font-size: 12.5px; wrap: word-wrap; accessible-live-region: polite; }
+                    if root.page.policy-source != "": Text { text: @tr("Source: {}", root.page.policy-source); color: Theme.muted; font-size: 11.5px; wrap: char-wrap; }
+                    Text { text: @tr("To download a video from it, open the video's own page and add that link."); color: Theme.dim-text; font-size: 12px; wrap: word-wrap; }
+                }
+                if root.page.bulk: VerticalLayout {
+                    spacing: 8px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Check {
+                            text: @tr("Only new since last time");
+                            controlled: true;
+                            checked: root.page.only-new;
+                            toggled(on) => { root.playlist-filter(on, from.text, to.text, most.text); }
+                        }
+                        Rectangle { }
+                        Button { text: @tr("All"); label: @tr("Choose every video shown"); clicked => { root.playlist-all(true); } }
+                        Button { text: @tr("None"); label: @tr("Choose no video"); clicked => { root.playlist-all(false); } }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        from := Field { label: @tr("Published from"); placeholder: @tr("From YYYY-MM-DD"); text: root.page.from-date; mono: true; accepted => { apply.clicked(); } }
+                        to := Field { label: @tr("Published until"); placeholder: @tr("To YYYY-MM-DD"); text: root.page.to-date; mono: true; accepted => { apply.clicked(); } }
+                        most := Field { width: 90px; label: @tr("At most this many videos"); placeholder: @tr("Max"); text: root.page.max-count; mono: true; accepted => { apply.clicked(); } }
+                        apply := Button { text: @tr("Filter"); label: @tr("Apply the filters"); clicked => { root.playlist-filter(root.page.only-new, from.text, to.text, most.text); } }
+                    }
+                    Text { text: root.page.chosen; color: Theme.dim-text; font-size: 12px; accessible-live-region: polite; }
+                    Flickable {
+                        height: min(6, max(1, root.page.entries.length)) * 30px;
+                        content-height: root.page.entries.length * 30px;
+                        accessible-role: list;
+                        accessible-label: @tr("Videos");
+                        VerticalLayout {
+                            for e[i] in root.page.entries: Rectangle {
+                                height: 30px;
+                                border-radius: 7px;
+                                background: entry-touch.has-hover ? Theme.hover-soft : transparent;
+                                accessible-role: checkbox;
+                                accessible-label: e.title;
+                                accessible-description: e.info;
+                                accessible-checkable: true;
+                                accessible-checked: e.selected;
+                                accessible-action-default => { root.playlist-toggle(i); }
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    spacing: 10px;
+                                    Text { text: e.selected ? "☑" : "☐"; color: e.selected ? Theme.accent : Theme.muted; font-size: 14px; vertical-alignment: center; }
+                                    Text { text: e.title; color: e.seen ? Theme.muted : Theme.text; font-size: 12.5px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                                    Text { text: e.info; color: Theme.muted; font-family: Theme.mono-font; font-size: 11.5px; vertical-alignment: center; }
+                                }
+                                entry-touch := TouchArea { mouse-cursor: pointer; clicked => { root.playlist-toggle(i); } }
+                                Focus { radius: 7px; outset: -1px; activate => { root.playlist-toggle(i); } }
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Quality for every video");
+                        Text { text: @tr("Quality"); color: Theme.dim-text; font-size: 12.5px; vertical-alignment: center; }
+                        Pick { choice: true; text: @tr("Best"); label: @tr("Best quality"); active: root.page.quality == 0; clicked => { root.playlist-quality(0); } }
+                        Pick { choice: true; text: "1080p"; label: @tr("Up to 1080p"); active: root.page.quality == 1; clicked => { root.playlist-quality(1); } }
+                        Pick { choice: true; text: "720p"; label: @tr("Up to 720p"); active: root.page.quality == 2; clicked => { root.playlist-quality(2); } }
+                        Pick { choice: true; text: "480p"; label: @tr("Up to 480p"); active: root.page.quality == 3; clicked => { root.playlist-quality(3); } }
+                        Pick { choice: true; text: @tr("Audio only"); label: @tr("Audio only"); active: root.page.quality == 4; clicked => { root.playlist-quality(4); } }
+                    }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        Check {
+                            text: @tr("Watch for new videos");
+                            controlled: true;
+                            checked: root.page.watch;
+                            toggled(on) => { root.playlist-watch(on, root.page.watch-every); }
+                        }
+                        if root.page.watch: HorizontalLayout {
+                            spacing: 6px;
+                            accessible-role: groupbox;
+                            accessible-label: @tr("How often to check");
+                            Pick { choice: true; text: @tr("6 h"); label: @tr("Every 6 hours"); active: root.page.watch-every == 0; clicked => { root.playlist-watch(true, 0); } }
+                            Pick { choice: true; text: @tr("Daily"); label: @tr("Every day"); active: root.page.watch-every == 1; clicked => { root.playlist-watch(true, 1); } }
+                            Pick { choice: true; text: @tr("Weekly"); label: @tr("Every week"); active: root.page.watch-every == 2; clicked => { root.playlist-watch(true, 2); } }
+                        }
+                    }
+                    Text { text: root.page.watch ? @tr("New videos are added with the same quality and folder, at most as many as chosen above each time.") : @tr("The videos download one after another, gently, and stay grouped under the playlist."); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Don't use the page"); label: @tr("Add the link without looking for video"); clicked => { root.clear-video(); } }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            Text { text: @tr("Priority"); color: Theme.dim-text; font-size: 12.5px; vertical-alignment: center; }
+            Pick { choice: true; text: @tr("Low"); label: @tr("Low priority"); active: root.priority == 0; clicked => { root.priority = 0; } }
+            Pick { choice: true; text: @tr("Normal"); label: @tr("Normal priority"); active: root.priority == 1; clicked => { root.priority = 1; } }
+            Pick { choice: true; text: @tr("High"); label: @tr("High priority"); active: root.priority == 2; clicked => { root.priority = 2; } }
+        }
+        if root.queues.length > 0: FlexboxLayout {
+            spacing: 6px;
+            cross-axis-alignment: center;
+            Text { text: @tr("Queue"); color: Theme.dim-text; font-size: 12.5px; vertical-alignment: center; }
+            Pick { choice: true; text: @tr("Main queue"); active: root.queue == ""; clicked => { root.queue = ""; } }
+            for q in root.queues: Pick { choice: true; text: q; label: @tr("Queue {}", q); active: root.queue == q; clicked => { root.queue = q; } }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Button {
+                text: @tr("Choose .torrent file…");
+                clicked => { root.pick-torrent(); }
+            }
+            if root.torrent != "": Rectangle {
+                height: 34px;
+                border-radius: 9px;
+                background: Theme.torrent-deep;
+                border-width: 1px;
+                border-color: Theme.torrent-edge;
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 4px;
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        Icon { width: 12px; height: 12px; commands: Icons.magnet; color: Theme.torrent-soft; }
+                    }
+                    Text { text: root.torrent; color: Theme.text; font-size: 12.5px; vertical-alignment: center; overflow: elide; max-width: 260px; }
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton {
+                            size: 26px;
+                            icon: Icons.close;
+                            tip: @tr("Remove the torrent file");
+                            clicked => { root.clear-torrent(); }
+                        }
+                    }
+                }
+            }
+        }
+
+        disclosure := Rectangle {
+            height: 28px;
+            accessible-role: button;
+            accessible-label: @tr("More options");
+            accessible-expandable: true;
+            accessible-expanded: root.advanced;
+            accessible-action-default => { root.advanced-changed(!root.advanced); }
+            accessible-action-expand => { root.advanced-changed(!root.advanced); }
+            HorizontalLayout {
+                spacing: 6px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Icon {
+                        width: 14px;
+                        height: 14px;
+                        commands: root.advanced ? Icons.down-chevron : Icons.right-chevron;
+                        color: Theme.accent;
+                    }
+                }
+                Text {
+                    text: @tr("More options");
+                    color: disclosure-touch.has-hover ? Theme.accent-soft : Theme.accent;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+                Rectangle { }
+            }
+            disclosure-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.advanced-changed(!root.advanced); }
+            }
+            Focus {
+                radius: 6px;
+                outset: 2px;
+                activate => { root.advanced-changed(!root.advanced); }
+            }
+        }
+
+        if root.advanced: VerticalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                spacing: 6px;
+                Label { text: @tr("Mirrors"); hint: @tr("more links to the same file, one per line"); }
+                Field {
+                    lines: 2;
+                    mono: true;
+                    label: @tr("Mirrors");
+                    placeholder: "https://mirror.example.org/…";
+                    text <=> root.mirrors-text;
+                }
+            }
+            VerticalLayout {
+                spacing: 6px;
+                Label { text: @tr("Checksum"); hint: @tr("checked when the download finishes"); }
+                Field {
+                    mono: true;
+                    label: @tr("Checksum");
+                    placeholder: "sha256:9f86d081…";
+                    text <=> root.checksum-text;
+                    accepted => { root.send(); }
+                }
+            }
+            VerticalLayout {
+                spacing: 6px;
+                Label { text: @tr("Login"); hint: @tr("for sites that ask for one"); }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Field {
+                        label: @tr("User name");
+                        placeholder: @tr("User name");
+                        text <=> root.user-text;
+                    }
+                    Field {
+                        label: @tr("Password");
+                        placeholder: @tr("Password");
+                        password: true;
+                        text <=> root.password-text;
+                        accepted => { root.send(); }
+                    }
+                }
+            }
+            VerticalLayout {
+                spacing: 6px;
+                Label { text: @tr("Send with Zynk"); hint: @tr("once it's saved"); }
+                FlexboxLayout {
+                    spacing: 6px;
+                    Pick { choice: true; text: @tr("Don't send"); active: root.zynk-mode == 0; clicked => { root.zynk-mode = 0; } }
+                    Pick { choice: true; text: @tr("Open Zynk to send"); active: root.zynk-mode == 1; clicked => { root.zynk-mode = 1; } }
+                    Pick { choice: true; text: @tr("Open Zynk to share a link"); active: root.zynk-mode == 2; clicked => { root.zynk-mode = 2; } }
+                    Pick { choice: true; text: @tr("Send to a contact…"); active: root.zynk-mode == 3; clicked => { root.zynk-mode = 3; } }
+                    Pick { choice: true; text: @tr("Make a share link"); active: root.zynk-mode == 4; clicked => { root.zynk-mode = 4; } }
+                }
+                if root.zynk-mode == 3: Field {
+                    label: @tr("Zynk contact or device");
+                    placeholder: @tr("Contact or device name");
+                    text <=> root.zynk-target;
+                    accepted => { root.send(); }
+                }
+            }
+        }
+    }
+}

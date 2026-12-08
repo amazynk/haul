@@ -1,0 +1,369 @@
+name: Release
+
+# Builds every package for a `v*` tag and attaches them to a draft GitHub release with SHA256SUMS.
+# Velopack (vpk) makes the self-updating installers and the update feed (releases.<channel>.json,
+# full and delta .nupkg). Publish the verified desktop-update-feed artifact to the configured feed at launch.
+# Without distribution credentials, macOS produces an ad-hoc-signed app for local testing.
+# Distribution signing and notarisation use the following secrets.
+#   Windows, Azure Trusted Signing: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
+#     AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_SIGNING_PROFILE
+#   Windows, certificate file (used if Azure isn't set): WINDOWS_CERT_PFX_BASE64, WINDOWS_CERT_PASSWORD
+#   macOS: APPLE_CERT_P12_BASE64 (Developer ID Application + Installer), APPLE_CERT_PASSWORD,
+#     APPLE_SIGN_APP_IDENTITY, APPLE_SIGN_INSTALL_IDENTITY, APPLE_ID, APPLE_TEAM_ID,
+#     APPLE_APP_PASSWORD (app-specific password for notarytool)
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Keep in step with the velopack crate in Cargo.toml.
+  VPK_VERSION: 1.3.39-g8d2844f
+  PACK_ID: Haul
+  HAUL_PROJECT_URL: ${{ github.server_url }}/${{ github.repository }}
+  HAUL_RELEASE_PAGE: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+  HAUL_RELEASE_FEED: ${{ vars.HAUL_RELEASE_FEED || 'https://amazynk.com/haul/updates/' }}
+  HAUL_CHROME_STORE_URL: ${{ vars.HAUL_CHROME_STORE_URL }}
+  HAUL_FIREFOX_STORE_URL: ${{ vars.HAUL_FIREFOX_STORE_URL }}
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported runners, so the AppImage and tarball run on older glibc.
+          - os: ubuntu-22.04
+            arch: x86_64
+            rid: linux-x64
+            deb: amd64
+          - os: ubuntu-22.04-arm
+            arch: aarch64
+            rid: linux-arm64
+            deb: arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      RID: ${{ matrix.rid }}
+      ARCH: ${{ matrix.arch }}
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y libfuse2 squashfs-tools libxkbcommon-dev libfontconfig-dev libdbus-1-dev
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet tool install -g vpk --version "$VPK_VERSION"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+      - run: cargo build --release -p haul-app -p haul-native-host --locked
+      - name: Previous release (for delta updates)
+        run: vpk download http --url "$HAUL_RELEASE_FEED" --allowEmptyChannel --channel "$RID" -o dist/velopack
+      - name: AppImage (self-updating)
+        run: packaging/appimage.sh
+        env:
+          NO_BUILD: '1'
+          VPK: vpk
+      - name: Tarball
+        run: |
+          dir="haul-$VERSION-linux-$ARCH"
+          mkdir -p "dist/$dir"
+          cp target/release/haul target/release/haul-native-host LICENSE README.md \
+            packaging/linux/com.amazynk.Haul.desktop packaging/linux/com.amazynk.Haul.metainfo.xml \
+            packaging/linux/com.amazynk.Haul.svg "dist/$dir/"
+          tar -C dist -czf "dist/$dir.tar.gz" "$dir"
+      - name: Debian package
+        run: cargo deb -p haul-app --no-build --no-strip --deb-version "$VERSION" -o "dist/haul_${VERSION}_${{ matrix.deb }}.deb"
+      - name: Run the packaged Linux executables
+        run: |
+          unpacked=$(mktemp -d)
+          dir="haul-$VERSION-linux-$ARCH"
+          dpkg-deb --extract "dist/haul_${VERSION}_${{ matrix.deb }}.deb" "$unpacked/debian"
+          tar -xzf "dist/$dir.tar.gz" -C "$unpacked"
+          export HAUL_HOME="$unpacked/state" APPIMAGE_EXTRACT_AND_RUN=1
+          for bin in "$unpacked/debian/usr/bin/haul" "$unpacked/$dir/haul" "dist/Haul-$VERSION-$ARCH.AppImage"; do
+            test "$("$bin" --version)" = "haul $VERSION"
+          done
+          test -x "$unpacked/debian/usr/bin/haul-native-host"
+          test -x "$unpacked/$dir/haul-native-host"
+      - name: Collect
+        run: packaging/release-collect.sh "$VERSION" "$RID" dist out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v5
+      - name: Crate sources
+        run: packaging/flatpak-sources.sh
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: Haul-${{ github.ref_name }}-x86_64.flatpak
+          manifest-path: packaging/linux/com.amazynk.Haul.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+          mirror-screenshots-url: https://dl.flathub.org/media
+          repo-dir: flatpak-repo
+          upload-artifact: false
+      - name: Validate the exported Flatpak repository
+        run: flatpak-builder-lint repo flatpak-repo
+      - run: cp packaging/linux/cargo-sources.json .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: |
+            Haul-*.flatpak
+            cargo-sources.json
+          if-no-files-found: error
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: windows-11-arm
+            rid: win-arm64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      RID: ${{ matrix.rid }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+      AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+      AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+      AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+      WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet tool install -g vpk --version "$VPK_VERSION"
+      # haul.com first: the command line as a console program without the window, which
+      # terminals pick before haul.exe (PATHEXT lists .COM first); its --gui starts haul.exe.
+      # A Cargo run of its own, or Cargo would unify the features and put the window in too;
+      # both builds write target/release/haul.exe, so it's copied out before the app is built.
+      - name: Build haul.com
+        run: |
+          cargo build --release -p haul-app --no-default-features --locked
+          mkdir -p dist/win
+          cp target/release/haul.exe dist/win/haul.com
+      # haul.exe: the app, a GUI-subsystem program (no console window).
+      - run: cargo build --release -p haul-app -p haul-native-host --locked
+      - name: Stage
+        run: |
+          cp target/release/haul.exe target/release/haul-native-host.exe LICENSE dist/win/
+          test "$(cmp -s dist/win/haul.exe dist/win/haul.com; echo $?)" = 1
+      - name: Previous release (for delta updates)
+        run: vpk download http --url "$HAUL_RELEASE_FEED" --allowEmptyChannel --channel "$RID" -o dist/velopack
+      - name: Pack
+        run: |
+          args=(--packId "$PACK_ID" --packVersion "$VERSION" --packDir dist/win --mainExe haul.exe
+                --packTitle Haul --packAuthors "Amazynk" --icon packaging/windows/haul.ico
+                --runtime "$RID" --channel "$RID" --aumid com.amazynk.Haul --shortcuts StartMenuRoot --outputDir dist/velopack)
+          if [[ -n $AZURE_CLIENT_ID && -n $AZURE_SIGNING_ENDPOINT ]]; then
+            printf '{"Endpoint":"%s","CodeSigningAccountName":"%s","CertificateProfileName":"%s"}' \
+              "$AZURE_SIGNING_ENDPOINT" "$AZURE_SIGNING_ACCOUNT" "$AZURE_SIGNING_PROFILE" > "$RUNNER_TEMP/signing.json"
+            args+=(--azureTrustedSignFile "$RUNNER_TEMP/signing.json")
+          elif [[ -n $WINDOWS_CERT_PFX_BASE64 ]]; then
+            echo "$WINDOWS_CERT_PFX_BASE64" | base64 -d > "$RUNNER_TEMP/cert.pfx"
+            args+=(--signParams "/fd sha256 /td sha256 /tr http://timestamp.digicert.com /f $RUNNER_TEMP/cert.pfx /p $WINDOWS_CERT_PASSWORD")
+          else
+            echo "::warning::Windows packages are unsigned (no signing secrets)"
+          fi
+          vpk pack "${args[@]}"
+          rm -f "$RUNNER_TEMP/cert.pfx"
+      - name: Exercise the Windows installer and updater
+        run: |
+          major=${VERSION%%.*}
+          [[ $major =~ ^[0-9]+$ ]]
+          fixture_version="$((10#$major + 1)).0.0"
+          feed="$RUNNER_TEMP/haul-test-feed"
+          vpk pack --packId "$PACK_ID" --packVersion "$fixture_version" --packDir dist/win \
+            --mainExe haul.exe --runtime "$RID" --channel "$RID" --aumid com.amazynk.Haul \
+            --shortcuts StartMenuRoot --noInst --outputDir "$feed"
+          python packaging/windows/test-install.py "dist/velopack/Haul-$RID-Setup.exe" \
+            "$feed" "$VERSION" "$fixture_version" "dist/velopack/Haul-$RID-Portable.zip"
+      - name: Collect
+        run: packaging/release-collect.sh "$VERSION" "$RID" dist out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: out/*
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            rid: osx-arm64
+          - target: x86_64-apple-darwin
+            rid: osx-x64
+    runs-on: macos-latest
+    env:
+      RID: ${{ matrix.rid }}
+      TARGET: ${{ matrix.target }}
+      APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+      APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+      APPLE_SIGN_APP_IDENTITY: ${{ secrets.APPLE_SIGN_APP_IDENTITY }}
+      APPLE_SIGN_INSTALL_IDENTITY: ${{ secrets.APPLE_SIGN_INSTALL_IDENTITY }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - run: rustup show active-toolchain && rustup target add "$TARGET"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet tool install -g vpk --version "$VPK_VERSION"
+      - run: cargo build --release --target "$TARGET" -p haul-app -p haul-native-host --locked
+      - name: Bundle
+        run: packaging/macos/bundle.sh "target/$TARGET/release" "$VERSION" dist/mac
+      - name: Previous release (for delta updates)
+        run: vpk download http --url "$HAUL_RELEASE_FEED" --allowEmptyChannel --channel "$RID" -o dist/velopack
+      - name: Signing keychain
+        if: env.APPLE_CERT_P12_BASE64 != ''
+        run: |
+          keychain="$RUNNER_TEMP/haul.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$APPLE_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" login.keychain
+          xcrun notarytool store-credentials haul-notary --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_PASSWORD" --keychain "$keychain"
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+      - name: Pack
+        run: |
+          args=(--packId "$PACK_ID" --packVersion "$VERSION" --packDir dist/mac/Haul.app --mainExe haul
+                --packTitle Haul --packAuthors "Amazynk"
+                --icon packaging/macos/Haul.icns --runtime "$RID" --channel "$RID" --outputDir dist/velopack
+                --signEntitlements packaging/macos/Haul.entitlements)
+          if [[ -n ${KEYCHAIN:-} ]]; then
+            args+=(--signAppIdentity "$APPLE_SIGN_APP_IDENTITY" --signInstallIdentity "$APPLE_SIGN_INSTALL_IDENTITY"
+                   --notaryProfile haul-notary --keychain "$KEYCHAIN")
+          else
+            args+=(--signAppIdentity=-)
+            echo "::warning::Building an ad-hoc-signed Mac app for local testing (no signing secrets)"
+          fi
+          vpk pack "${args[@]}"
+      - name: Check the bundle can update itself
+        run: |
+          unpacked=$(mktemp -d)
+          ditto -x -k dist/velopack/*-Portable.zip "$unpacked"
+          app="$unpacked/Haul.app"
+          codesign --verify --deep --strict "$app"
+          for f in Contents/MacOS/UpdateMac Contents/MacOS/sq.version Contents/MacOS/haul-native-host Contents/Resources/Haul.icns; do
+            [[ -s "$app/$f" ]] || { echo "::error::$f is missing from the packed .app"; exit 1; }
+          done
+      - name: Collect
+        run: packaging/release-collect.sh "$VERSION" "$RID" dist out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: out/*
+          if-no-files-found: error
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Match release and application versions
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import json, os, tomllib
+          import xml.etree.ElementTree as ET
+          root = tomllib.loads(Path("Cargo.toml").read_text())
+          extension = json.loads(Path("extension/package.json").read_text())
+          metadata = ET.parse("packaging/linux/com.amazynk.Haul.metainfo.xml")
+          latest = metadata.find("./releases/release")
+          tag = os.environ["GITHUB_REF_NAME"]
+          versions = [root["workspace"]["package"]["version"], extension["version"],
+                      latest.get("version") if latest is not None else None]
+          if any(version is None or tag != f"v{version}" for version in versions):
+              raise SystemExit(f"{tag} must match the workspace, browser extension and AppStream versions {versions}")
+          PYTHON
+      - run: npm ci && npm run typecheck && npm test && ./build all
+        working-directory: extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: extension/dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [linux, flatpak, windows, macos, extension]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: release
+          merge-multiple: true
+      - run: mv release/cargo-sources.json packaging/linux/cargo-sources.json
+      - name: Checksums
+        run: |
+          cd release
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Package-manager manifests
+        run: packaging/fill-release.sh "$GITHUB_REF_NAME" release/SHA256SUMS "$GITHUB_SHA"
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-manager-manifests
+          path: dist/packaging
+      - name: Verify desktop update feeds
+        run: python3 packaging/update-feed.py "${GITHUB_REF_NAME#v}" release dist/updates
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-update-feed
+          path: dist/updates
+          if-no-files-found: error
+      - name: Draft release
+        run: gh release create "$GITHUB_REF_NAME" --draft --generate-notes --title "Haul ${GITHUB_REF_NAME#v}" release/*
+        env:
+          GH_TOKEN: ${{ github.token }}

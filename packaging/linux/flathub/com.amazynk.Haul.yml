@@ -1,0 +1,80 @@
+# The manifest for the flathub/com.amazynk.Haul repository; packaging/fill-release.sh fills the tag
+# and commit. Copy it there with cargo-sources.json from packaging/flatpak-sources.sh. Here
+# cargo-sources.json beside it is a link to ../cargo-sources.json, so the manifest reads as it
+# will in that repository (the linter checks the included file too).
+# TODO(release): open the submission PR against flathub/flathub (new-pr branch).
+id: com.amazynk.Haul
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: haul
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=xdg-download
+  # Tray: registered with the watcher by the connection's unique name, so no StatusNotifierItem
+  # name is owned (whatever Haul's pid in the sandbox; third_party/i-slint-core.patch).
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Opt-in, not granted here: `--talk-name=org.freedesktop.Flatpak` lets Haul start a baler
+  # installed on the computer (outside this sandbox) through `flatpak-spawn --host` to unpack
+  # finished archives. It lets the app run any program on the host, so it's the user's choice:
+  #   flatpak override --user --talk-name=org.freedesktop.Flatpak com.amazynk.Haul
+  # Haul offers that baler only with the permission and once `baler --version` answers there;
+  # locked archives then open in baler's window (no password can be passed safely).
+  # Notifications go straight to the notification server, not through the portal.
+  - --talk-name=org.freedesktop.Notifications
+  # Polite mode's user-idle time (haul-platform/src/linux.rs).
+  - --talk-name=org.gnome.Mutter.IdleMonitor
+  - --talk-name=org.freedesktop.ScreenSaver
+  # Keeping the computer awake while downloading uses the Inhibit portal (no permission). logind
+  # isn't granted: no portal puts the computer to sleep, so "Sleep when done" is hidden in the
+  # Flatpak until the user allows it (Haul reads the override from /.flatpak-info):
+  #   flatpak override --user --system-talk-name=org.freedesktop.login1 com.amazynk.Haul
+  - --system-talk-name=org.freedesktop.NetworkManager
+  - --system-talk-name=org.freedesktop.UPower
+  # Browser extension: Haul writes the native-messaging manifests where the browsers on the host
+  # read them, pointing at ~/.var/app/com.amazynk.Haul/data/haul/bin/haul-native-host, a script that
+  # runs `flatpak run --command=haul-native-host com.amazynk.Haul`. Host and app meet at
+  # $XDG_RUNTIME_DIR/app/com.amazynk.Haul/haul/ipc, which every instance of the app shares, so no
+  # further permission is needed for that. Browsers that are Flatpaks themselves can't run it.
+  # Each grant is the one folder the browser reads manifests from, nothing else of its profile.
+  # `:create` is needed: no browser makes its NativeMessagingHosts (or native-messaging-hosts)
+  # folder; it's there only once some program installed a host. Without `:create` a missing
+  # folder isn't shared at all, and what Haul wrote would land in the sandbox's own home, which
+  # the browser never sees. Each grant covers only the browser's native-messaging folder.
+  - --filesystem=~/.mozilla/native-messaging-hosts:create
+  - --filesystem=xdg-config/google-chrome/NativeMessagingHosts:create
+  - --filesystem=xdg-config/chromium/NativeMessagingHosts:create
+  - --filesystem=xdg-config/BraveSoftware/Brave-Browser/NativeMessagingHosts:create
+  - --filesystem=xdg-config/microsoft-edge/NativeMessagingHosts:create
+  - --filesystem=xdg-config/vivaldi/NativeMessagingHosts:create
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/haul/cargo
+    CARGO_NET_OFFLINE: 'true'
+    # Full LTO exhausts a 16 GiB builder when linking the desktop app.
+    CARGO_PROFILE_RELEASE_LTO: thin
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '8'
+    RUSTC_BOOTSTRAP: '1'
+modules:
+  - name: haul
+    buildsystem: simple
+    build-commands:
+      - cargo --offline build --release -p haul-app -p haul-native-host --locked
+      - install -Dm755 target/release/haul /app/bin/haul
+      - install -Dm755 target/release/haul-native-host /app/bin/haul-native-host
+      - install -Dm644 packaging/linux/com.amazynk.Haul.desktop /app/share/applications/com.amazynk.Haul.desktop
+      - install -Dm644 packaging/linux/com.amazynk.Haul.metainfo.xml /app/share/metainfo/com.amazynk.Haul.metainfo.xml
+      - install -Dm644 packaging/linux/com.amazynk.Haul.svg /app/share/icons/hicolor/scalable/apps/com.amazynk.Haul.svg
+    sources:
+      - type: git
+        url: '{{REPO_URL}}.git'
+        tag: '{{TAG}}'
+        commit: '{{COMMIT}}'
+      - cargo-sources.json

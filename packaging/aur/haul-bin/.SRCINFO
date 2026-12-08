@@ -1,0 +1,25 @@
+pkgbase = haul-bin
+	pkgdesc = Fast multi-connection download manager with torrents
+	pkgver = {{VERSION}}
+	pkgrel = 1
+	url = {{HOMEPAGE}}
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	depends = gcc-libs
+	depends = glibc
+	depends = fontconfig
+	depends = libxkbcommon
+	depends = dbus
+	depends = hicolor-icon-theme
+	optdepends = vulkan-driver: GPU rendering
+	optdepends = yt-dlp: video page downloads
+	provides = haul
+	conflicts = haul
+	conflicts = haul-git
+	source_x86_64 = {{RELEASE_URL}}/haul-{{VERSION}}-linux-x86_64.tar.gz
+	sha256sums_x86_64 = {{SHA256_LINUX_X86_64_TAR}}
+	source_aarch64 = {{RELEASE_URL}}/haul-{{VERSION}}-linux-aarch64.tar.gz
+	sha256sums_aarch64 = {{SHA256_LINUX_AARCH64_TAR}}
+
+pkgname = haul-bin

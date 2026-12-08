@@ -1,0 +1,24 @@
+{
+  "name": "haul-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Haul browser extension (Chrome + Firefox, MV3)",
+  "scripts": {
+    "build": "node scripts/build.mjs chrome && node scripts/build.mjs firefox",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke-chrome.mjs",
+    "smoke:firefox": "node scripts/smoke-firefox.mjs",
+    "e2e:snap": "node scripts/e2e-snap-chromium.mjs",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.7",
+    "esbuild": "0.28.2",
+    "puppeteer-core": "25.17.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0",
+    "web-ext": "10.8.0"
+  }
+}

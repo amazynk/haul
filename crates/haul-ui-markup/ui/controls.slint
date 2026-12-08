@@ -1,0 +1,161 @@
+// Buttons and text fields shared by the main window and the Settings panel.
+
+import { Theme } from "theme.slint";
+import { Focus } from "focus.slint";
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    // What assistive technology reads, when the visible text is a symbol.
+    in property <string> label: self.text;
+    in property <bool> primary;
+    // Greyed out and inert when false.
+    in property <bool> enabled: true;
+    out property <bool> focused: focus.has-focus;
+    callback clicked;
+    height: 34px;
+    opacity: self.enabled ? 1 : 0.45;
+    min-width: caption.preferred-width + 28px;
+    horizontal-stretch: 0;
+    border-radius: 8px;
+    border-width: self.primary ? 0 : 1px;
+    border-color: Theme.line-strong;
+    background: self.primary ? (touch.has-hover ? Theme.primary-hover : Theme.primary) : touch.has-hover ? Theme.elev-hover : Theme.elev;
+    accessible-role: button;
+    accessible-label: self.label;
+    accessible-enabled: self.enabled;
+    accessible-action-default => { if self.enabled { self.clicked(); } }
+    forward-focus: focus;
+    caption := Text {
+        text: root.text;
+        font-size: 13px;
+        font-weight: root.primary ? 600 : 400;
+        color: root.primary ? Theme.on-primary : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        radius: root.border-radius;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+// One line of text, or several with `lines` above 1.
+export component Field inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    in property <string> label;
+    in property <bool> mono;
+    in property <bool> password;
+    in property <int> lines: 1;
+    callback accepted(string);
+    callback edited(string);
+    height: root.lines > 1 ? root.lines * 18px + 16px : 34px;
+    border-radius: 9px;
+    background: Theme.field;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.field-edge;
+    clip: true;
+    forward-focus: input;
+
+    public function focus-input() {
+        input.focus();
+    }
+
+    Text {
+        x: 12px;
+        y: root.lines > 1 ? 8px : 0;
+        width: parent.width - 24px;
+        height: root.lines > 1 ? 18px : parent.height;
+        visible: input.text == "";
+        text: root.placeholder;
+        color: Theme.muted;
+        font-size: 13px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    input := TextInput {
+        x: 12px;
+        y: root.lines > 1 ? 8px : 0;
+        width: parent.width - 24px;
+        height: root.lines > 1 ? parent.height - 16px : parent.height;
+        single-line: root.lines <= 1;
+        wrap: root.lines > 1 ? char-wrap : no-wrap;
+        input-type: root.password ? InputType.password : InputType.text;
+        color: Theme.text;
+        font-family: root.mono ? Theme.mono-font : Theme.body-font;
+        font-size: 13px;
+        vertical-alignment: root.lines > 1 ? top : center;
+        selection-background-color: Theme.selected;
+        selection-foreground-color: Theme.text;
+        accessible-label: root.label != "" ? root.label : root.placeholder;
+        accessible-placeholder-text: root.placeholder;
+        accepted => { root.accepted(self.text); }
+        edited => { root.edited(self.text); }
+    }
+}
+
+export component Check inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> checked;
+    // The owner decides: clicks call `toggled` instead of flipping `checked`.
+    in property <bool> controlled;
+    callback toggled(bool);
+    height: 26px;
+    min-width: row.preferred-width;
+    horizontal-stretch: 0;
+    accessible-role: checkbox;
+    accessible-label: self.text;
+    accessible-checkable: true;
+    accessible-checked: self.checked;
+    accessible-action-default => { self.flip(); }
+    forward-focus: focus;
+
+    function flip() {
+        if root.controlled {
+            root.toggled(!root.checked);
+        } else {
+            root.checked = !root.checked;
+        }
+    }
+
+    row := HorizontalLayout {
+        spacing: 8px;
+        Rectangle {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 4px;
+            border-width: root.checked ? 0 : 1.5px;
+            border-color: Theme.muted;
+            background: root.checked ? Theme.accent : Theme.field;
+            Path {
+                width: 12px;
+                height: 12px;
+                viewbox-width: 24;
+                viewbox-height: 24;
+                commands: "M5 12l5 5 9-10";
+                stroke: Theme.on-accent;
+                stroke-width: 3px;
+                fill: transparent;
+                visible: root.checked;
+            }
+        }
+        Text { text: root.text; color: Theme.soft-text; font-size: 13px; vertical-alignment: center; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.flip(); }
+    }
+    focus := Focus {
+        radius: 6px;
+        outset: 2px;
+        activate => { root.flip(); }
+    }
+}

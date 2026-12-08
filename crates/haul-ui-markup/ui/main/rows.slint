@@ -1,0 +1,300 @@
+import { DesktopUi, ItemTouch } from "desktop.slint";
+import { Theme } from "../theme.slint";
+import { Ui, RowData, SaveItem, MapTone, Tone } from "types.slint";
+import { Icon, Icons, IconButton, KindTile, SegmentMap, VerifiedBadge } from "widgets.slint";
+import { Focus } from "../focus.slint";
+
+// Keyboard access to a row: focusing selects it, Space toggles (handled by the window), Enter selects.
+export component RowFocus inherits FocusScope {
+    in property <length> radius;
+    in property <bool> current;
+    in property <string> item-id;
+    private property <bool> requested: root.item-id != "" && DesktopUi.focus-id == root.item-id;
+    changed requested => { if self.requested { self.focus(); } }
+    callback select();
+    callback open();
+    focus-on-click: false;
+    focus-gained(reason) => {
+        if !root.current { root.select(); }
+    }
+    key-pressed(event) => {
+        if event.text == Key.Return {
+            root.select();
+            root.open();
+            return accept;
+        }
+        reject
+    }
+    Rectangle {
+        border-radius: root.radius;
+        border-width: Theme.focus-width;
+        border-color: Theme.focus;
+        visible: root.has-focus;
+    }
+}
+
+// A small outlined button inside a row: "Sign in…", "Get a fresh link…".
+component NeedButton inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+    height: 26px;
+    width: label.preferred-width + 22px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: Theme.warn-edge;
+    background: touch.has-hover ? Theme.warn-deep : transparent;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    label := Text {
+        text: root.text;
+        color: Theme.warn-soft;
+        font-size: 12px;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Focus {
+        radius: 7px;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+// A group's title in the Saving view: "Needs you 2", with a note on the right.
+export component GroupHeader inherits Rectangle {
+    in property <SaveItem> item;
+    height: 38px;
+    accessible-role: text;
+    accessible-label: root.item.title;
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 14px;
+        padding-top: 10px;
+        spacing: 7px;
+        Text {
+            text: root.item.title;
+            color: root.item.tone == Tone.warn ? Theme.warn-soft : Theme.text;
+            font-size: 12.5px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.item.count;
+            color: Theme.muted;
+            font-family: Theme.mono-font;
+            font-size: 11.5px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.item.note;
+            color: Theme.muted;
+            font-size: 11.5px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// One download: its tile, name, lanes and where it's at; rate and pause on the right.
+export component SaveRow inherits Rectangle {
+    in property <RowData> data;
+    in property <bool> selected;
+    in property <[string]> queues;
+    in property <string> reveal-label: @tr("Show in folder");
+    callback select(string);
+    // Selected from the keyboard, so focus stays on the row.
+    callback focused(string);
+    callback toggle(string);
+    callback act(string, string);
+    height: 70px;
+    accessible-role: list-item;
+    accessible-label: root.data.name;
+    accessible-description: root.data.status;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.select(root.data.id); }
+
+    card := Rectangle {
+        x: 0;
+        width: parent.width - 12px;
+        height: parent.height - 2px;
+        border-radius: 10px;
+        background: root.selected ? Theme.card-selected : touch.has-hover ? Theme.main-hover : transparent;
+        border-width: root.selected ? 1px : 0;
+        border-color: Theme.card-ring;
+
+        RowFocus {
+            radius: card.border-radius;
+            current: root.selected;
+            item-id: root.data.id;
+            select => { root.focused(root.data.id); }
+        }
+
+        // Right-click, or the "…" button: queue place, priority, queue, play, folder, remove.
+        menu := ContextMenuArea {
+            Menu {
+                MenuItem { title: @tr("Move to top"); enabled: root.data.can-reorder; activated => { root.act(root.data.id, "top"); } }
+                MenuItem { title: @tr("Start sooner"); enabled: root.data.can-up; activated => { root.act(root.data.id, "up"); } }
+                MenuItem { title: @tr("Start later"); enabled: root.data.can-down; activated => { root.act(root.data.id, "down"); } }
+                MenuItem { title: @tr("Move to bottom"); enabled: root.data.can-reorder; activated => { root.act(root.data.id, "bottom"); } }
+                MenuSeparator { }
+                Menu {
+                    title: @tr("Priority");
+                    MenuItem { title: @tr("High"); activated => { root.act(root.data.id, "prio 2"); } }
+                    MenuItem { title: @tr("Normal"); activated => { root.act(root.data.id, "prio 1"); } }
+                    MenuItem { title: @tr("Low"); activated => { root.act(root.data.id, "prio 0"); } }
+                }
+                Menu {
+                    title: @tr("Queue");
+                    MenuItem { title: @tr("Main queue"); activated => { root.act(root.data.id, "queue:"); } }
+                    for q in root.queues: MenuItem { title: q; activated => { root.act(root.data.id, "queue:" + q); } }
+                }
+                MenuItem { title: @tr("Speed limit…"); activated => { root.act(root.data.id, "limit"); } }
+                MenuSeparator { }
+                MenuItem { title: @tr("Play"); enabled: root.data.can-play; activated => { root.act(root.data.id, "play"); } }
+                MenuItem { title: root.reveal-label; enabled: root.data.has-folder; activated => { root.act(root.data.id, "folder"); } }
+                MenuSeparator { }
+                MenuItem { title: @tr("Send with Zynk…"); enabled: root.data.has-folder; activated => { root.act(root.data.id, "zynk-send"); } }
+                MenuItem { title: @tr("Share link with Zynk…"); enabled: root.data.has-folder; activated => { root.act(root.data.id, "zynk-share"); } }
+                MenuSeparator { }
+                MenuItem { title: @tr("Remove"); activated => { root.act(root.data.id, "remove"); } }
+            }
+            touch := ItemTouch {
+                item-id: root.data.id;
+                mouse-cursor: pointer;
+                choose => { root.select(root.data.id); }
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 10px;
+                    spacing: 14px;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        KindTile { width: 36px; height: 36px; small: true; kind: root.data.kind; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 7px;
+                        horizontal-stretch: 1;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: root.data.name;
+                                color: Theme.text;
+                                font-weight: 500;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                            if root.data.verified: VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 0;
+                                VerifiedBadge { }
+                            }
+                            if root.data.tag != "": Text {
+                                text: root.data.tag;
+                                color: Theme.violet;
+                                font-size: 11.5px;
+                                vertical-alignment: center;
+                            }
+                        }
+                        SegmentMap {
+                            height: 5px;
+                            border-radius: 2.5px;
+                            segs: root.data.segs;
+                            pieces: root.data.pieces;
+                            tone: root.data.map-tone;
+                            torrent: root.data.torrent;
+                            plain: true;
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            height: 15px;
+                            if root.data.warn: VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 0;
+                                Icon { width: 13px; height: 13px; commands: Icons.warn; color: Ui.tone(root.data.tone); }
+                            }
+                            Text {
+                                text: root.data.warn || root.data.sub == "" ? root.data.status : root.data.sub;
+                                color: root.data.warn ? Ui.tone(root.data.tone) : Theme.muted;
+                                font-size: 12px;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    if root.data.need != "": VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        NeedButton {
+                            text: root.data.need;
+                            clicked => {
+                                root.select(root.data.id);
+                                root.act(root.data.id, root.data.need-act);
+                            }
+                        }
+                    }
+                    if root.data.need == "": VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        width: 84px;
+                        spacing: 2px;
+                        Text {
+                            text: root.data.live ? root.data.speed : root.data.short;
+                            color: root.data.live ? Theme.text : Ui.tone(root.data.tone);
+                            font-family: root.data.live ? Theme.mono-font : Theme.body-font;
+                            font-size: root.data.live ? 13px : 12px;
+                            font-weight: root.data.live ? 500 : 400;
+                            horizontal-alignment: right;
+                            overflow: elide;
+                        }
+                        if root.data.live && root.data.eta != "—": Text {
+                            text: @tr("{} left", root.data.eta);
+                            color: Theme.muted;
+                            font-size: 11px;
+                            horizontal-alignment: right;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        width: 62px;
+                        HorizontalLayout {
+                            spacing: 2px;
+                            alignment: end;
+                            if root.data.can-toggle: IconButton {
+                                size: 28px;
+                                ghost: true;
+                                icon: root.data.paused ? Icons.play : Icons.pause;
+                                filled: root.data.paused;
+                                tip: root.data.paused ? @tr("Resume") : @tr("Pause");
+                                clicked => { root.toggle(root.data.id); }
+                            }
+                            IconButton {
+                                size: 28px;
+                                ghost: true;
+                                opacity: touch.has-hover || root.selected || self.focused ? 1 : 0;
+                                icon: Icons.more;
+                                filled: true;
+                                tint: Theme.muted;
+                                tip: @tr("More actions");
+                                clicked => {
+                                    root.select(root.data.id);
+                                    menu.show({ x: card.width - 60px, y: card.height - 8px });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

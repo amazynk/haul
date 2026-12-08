@@ -1,0 +1,199 @@
+// Building blocks of Settings pages.
+
+import { Theme } from "../theme.slint";
+import { Button } from "../controls.slint";
+import { Focus } from "../focus.slint";
+import { Icon, Icons } from "../main/widgets.slint";
+
+export component PageHead inherits VerticalLayout {
+    in property <string> title;
+    in property <string> blurb;
+    spacing: 4px;
+    Text { text: root.title; font-family: Theme.heading-font; font-size: 22px; font-weight: 700; color: Theme.text; }
+    if root.blurb != "": Text { text: root.blurb; color: Theme.dim-text; font-size: 13px; wrap: word-wrap; }
+}
+
+export component Section inherits VerticalLayout {
+    in property <string> label;
+    in property <string> hint;
+    spacing: 8px;
+    HorizontalLayout {
+        spacing: 12px;
+        Text { text: root.label; font-weight: 600; color: Theme.text; font-size: 13px; horizontal-stretch: 1; }
+        Text { text: root.hint; color: Theme.muted; font-size: 12px; }
+    }
+    @children
+}
+
+export component Counter inherits HorizontalLayout {
+    in property <string> label;
+    in property <int> value;
+    in property <int> minimum: 1;
+    in property <int> maximum;
+    // False while Haul chooses the value itself.
+    in property <bool> enabled: true;
+    callback changed(int);
+    spacing: 6px;
+    alignment: start;
+    accessible-role: spinbox;
+    accessible-label: self.label;
+    accessible-enabled: self.enabled;
+    accessible-value: self.value;
+    accessible-action-increment => { if self.enabled { self.changed(min(self.value + 1, self.maximum)); } }
+    accessible-action-decrement => { if self.enabled { self.changed(max(self.value - 1, self.minimum)); } }
+    Button { enabled: root.enabled; text: "−"; label: @tr("Decrease {}", root.label); clicked => { root.changed(max(root.value - 1, root.minimum)); } }
+    Text {
+        width: 44px;
+        text: root.value;
+        font-family: Theme.mono-font;
+        font-size: 16px;
+        color: root.enabled ? Theme.text : Theme.muted;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    Button { enabled: root.enabled; text: "+"; label: @tr("Increase {}", root.label); clicked => { root.changed(min(root.value + 1, root.maximum)); } }
+}
+
+export component Note inherits Rectangle {
+    in property <string> text;
+    border-radius: 12px;
+    background: Theme.accent-deep;
+    border-width: 1px;
+    border-color: Theme.chip-edge;
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 14px;
+        Text { text: root.text; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+export component Page inherits Flickable {
+    in property <length> content-max: 640px;
+    content-height: max(self.height, body.preferred-height);
+    body := VerticalLayout {
+        x: 0;
+        width: min(root.width, root.content-max + 52px);
+        padding-top: 24px;
+        padding-bottom: 28px;
+        padding-left: 26px;
+        padding-right: 26px;
+        spacing: 22px;
+        alignment: start;
+        @children
+    }
+}
+
+// A problem with what was just entered; empty shows nothing.
+export component ErrorText inherits Text {
+    color: Theme.bad-soft;
+    font-size: 12px;
+    wrap: word-wrap;
+    // Takes no room while empty.
+    max-height: self.text == "" ? 0px : 1000px;
+    accessible-live-region: assertive;
+}
+
+// One entry in a Settings list: a card with its text on the left and buttons on the right.
+export component ListRow inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <string> note;
+    in property <bool> dim;
+    border-radius: 10px;
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.card-edge;
+    accessible-role: list-item;
+    accessible-label: self.title;
+    accessible-description: self.detail;
+    HorizontalLayout {
+        padding: 10px;
+        padding-left: 14px;
+        spacing: 10px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.title; color: root.dim ? Theme.muted : Theme.text; font-size: 13px; font-weight: 600; overflow: elide; }
+            if root.detail != "": Text { text: root.detail; color: Theme.dim-text; font-size: 12px; wrap: word-wrap; }
+            if root.note != "": Text { text: root.note; color: Theme.accent-soft; font-size: 12px; wrap: word-wrap; }
+        }
+        @children
+    }
+}
+
+// A warning that stands out from the hints: something here can surprise you.
+export component Caution inherits Rectangle {
+    in property <string> text;
+    border-radius: 12px;
+    background: Theme.warn-deep;
+    border-width: 1px;
+    border-color: Theme.warn-edge;
+    accessible-role: AccessibleRole.text;
+    accessible-label: self.text;
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 14px;
+        Text { text: root.text; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
+// A label above a field, with a hint beside it.
+export component Labelled inherits VerticalLayout {
+    in property <string> label;
+    in property <string> hint;
+    spacing: 5px;
+    HorizontalLayout {
+        spacing: 10px;
+        Text { text: root.label; color: Theme.soft-text; font-size: 12.5px; horizontal-stretch: 0; }
+        Text { text: root.hint; color: Theme.muted; font-size: 11.5px; overflow: elide; horizontal-stretch: 1; }
+    }
+    @children
+}
+
+// One of Amazynk's other apps: its icon, what it is and where it runs. Opens its page.
+export component AppRow inherits Rectangle {
+    in property <string> name;
+    in property <string> platforms;
+    in property <string> about;
+    in property <image> icon;
+    in property <bool> first;
+    callback clicked();
+    background: touch.has-hover ? Theme.main-hover : transparent;
+    accessible-role: button;
+    accessible-label: root.name + ". " + root.about;
+    accessible-action-default => { root.clicked(); }
+    if !root.first: Rectangle { y: 0; height: 1px; background: Theme.card-edge; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 38px;
+                height: 38px;
+                border-radius: 9px;
+                clip: true;
+                Image { width: 100%; height: 100%; source: root.icon; accessible-role: none; }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Text { text: root.name; color: Theme.text; font-weight: 600; font-size: 13px; vertical-alignment: center; }
+                Text { text: root.platforms; color: Theme.muted; font-size: 11.5px; vertical-alignment: center; }
+            }
+            Text { text: root.about; color: Theme.soft-text; font-size: 12.5px; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon { commands: Icons.external; color: Theme.muted; width: 14px; height: 14px; }
+        }
+    }
+    Focus { radius: 10px; activate => { root.clicked(); } }
+}

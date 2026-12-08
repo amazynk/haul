@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haul benchmarks</title>
+<style>
+:root { color-scheme: light dark; --bg: #fbfbfa; --fg: #1d1d1f; --muted: #6b6b70; --line: #e2e2e4;
+  --bar: #c9c9cf; --haul: #2f6fdf; --bad: #b3261e; --card: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141416; --fg: #ececee; --muted: #9a9aa2;
+  --line: #2c2c31; --bar: #4a4a52; --haul: #6c9cff; --bad: #ff8a80; --card: #1c1c1f; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+p, li { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  margin: 10px 0; }
+.row { display: grid; grid-template-columns: 70px 1fr 150px; gap: 10px; align-items: center;
+  margin: 3px 0; font-variant-numeric: tabular-nums; }
+.track { height: 14px; background: transparent; }
+.fill { height: 100%; background: var(--bar); border-radius: 3px; min-width: 2px; }
+.haul .fill { background: var(--haul); }
+.haul .name { font-weight: 600; }
+.val { text-align: right; font-size: 0.9rem; }
+.desc { margin: -4px 0 10px; font-size: 0.9rem; }
+.card h2 { margin-top: 0; }
+.bad { color: var(--bad); }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+@media (max-width: 560px) { .row { grid-template-columns: 56px 1fr 110px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Haul vs aria2c, axel, wget2 and curl</h1>
+<p>Throughput per scenario (median of successful runs, higher is better). Every file is checked
+against a reference SHA-256; failed, timed-out or corrupt runs are shown in red.</p>
+<div class="card"><h2>far-rtt80-2MiBps-per-conn</h2><p class="desc">Local test server, 80 ms round trip, 2 MiB/s per connection: a far or busy mirror.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">24 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:72.8%"></div></div><span class="val">17 MB/s</span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:75.1%"></div></div><span class="val">18 MB/s</span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:6.4%"></div></div><span class="val">2 MB/s</span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:8.4%"></div></div><span class="val">2 MB/s</span></div></div>
+<div class="card"><h2>slow-start-rtt200-loss0.2</h2><p class="desc">Local, 200 ms round trip, 0.2% packet loss, 400 Mbit/s: TCP slow start and loss recovery.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">28 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:66.1%"></div></div><span class="val">18 MB/s</span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:23.4%"></div></div><span class="val">6 MB/s</span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:9.1%"></div></div><span class="val">2 MB/s</span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:44.1%"></div></div><span class="val">12 MB/s</span></div></div>
+<div class="card"><h2>conn-cap-4-503</h2><p class="desc">Local, 8 MiB/s per connection, HTTP 503 beyond 4 concurrent connections.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">28 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/3 ok; failed</span></span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:80.4%"></div></div><span class="val">22 MB/s</span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:20.6%"></div></div><span class="val">6 MB/s</span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:26.4%"></div></div><span class="val">7 MB/s</span></div></div>
+<div class="card"><h2>429-burst-6</h2><p class="desc">Local, 8 MiB/s per connection, the first 6 requests are answered 429 with Retry-After: 1.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">28 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/3 ok; failed</span></span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/3 ok; failed</span></span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/3 ok; failed</span></span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/3 ok; failed</span></span></div></div>
+<div class="card"><h2>resets-every-32MiB</h2><p class="desc">Local, 8 MiB/s per connection, every response is cut off after 32 MiB.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">79 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:90.9%"></div></div><span class="val">72 MB/s</span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:91.7%"></div></div><span class="val">72 MB/s</span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:7.3%"></div></div><span class="val">6 MB/s</span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/3 ok; failed</span></span></div></div>
+<div class="card"><h2>cdn-kernel-tarball</h2><p class="desc">cdn.kernel.org (Fastly), 156 MB, one run. haul-tcp is haul with HTTP/3 off.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:29.9%"></div></div><span class="val">32 MB/s</span></div><div class="row haul"><span class="name">haul-tcp</span><div class="track"><div class="fill" style="width:91.2%"></div></div><span class="val">98 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:85.4%"></div></div><span class="val">91 MB/s</span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:88.5%"></div></div><span class="val">95 MB/s</span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:10.5%"></div></div><span class="val">11 MB/s</span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">107 MB/s</span></div></div>
+<div class="card"><h2>far-jaist-japan-kernel</h2><p class="desc">ftp.jaist.ac.jp in Japan, about 250 ms away, 156 MB, one run.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:34.9%"></div></div><span class="val">4 MB/s</span></div><div class="row haul"><span class="name">haul-tcp</span><div class="track"><div class="fill" style="width:52.6%"></div></div><span class="val">6 MB/s</span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">11 MB/s</span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:92.8%"></div></div><span class="val">11 MB/s</span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/1 ok; timeout</span></span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:28.9%"></div></div><span class="val">3 MB/s</span></div></div>
+<div class="card"><h2>hetzner-nuremberg-1GiB</h2><p class="desc">nbg1-speed.hetzner.com, 1 GiB, one run; the server answered 429 to parallel connections.</p><div class="row haul"><span class="name">haul</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/1 ok; timeout</span></span></div><div class="row"><span class="name">aria2c</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/1 ok; failed</span></span></div><div class="row"><span class="name">axel</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/1 ok; failed</span></span></div><div class="row"><span class="name">wget2</span><div class="track"><div class="fill" style="width:0.0%"></div></div><span class="val"><span class="bad">0/1 ok; nofile</span></span></div><div class="row"><span class="name">curl</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="val">61 MB/s</span></div></div>
+<h2>Raw medians</h2>
+<div class="wrap"><table>
+<tr><th>scenario</th><th>tool</th><th>seconds</th><th>MB/s</th><th>CPU s</th><th>RSS MB</th><th>runs</th></tr>
+<tr><td>far-rtt80-2MiBps-per-conn</td><td>haul</td><td>11.2</td><td>24</td><td>0.62</td><td>78</td><td>3/3 ok</td></tr>
+<tr><td>far-rtt80-2MiBps-per-conn</td><td>aria2c</td><td>15.4</td><td>17</td><td>0.39</td><td>32</td><td>3/3 ok</td></tr>
+<tr><td>far-rtt80-2MiBps-per-conn</td><td>axel</td><td>14.9</td><td>18</td><td>0.28</td><td>10</td><td>3/3 ok</td></tr>
+<tr><td>far-rtt80-2MiBps-per-conn</td><td>wget2</td><td>174.7</td><td>2</td><td>0.52</td><td>20</td><td>3/3 ok</td></tr>
+<tr><td>far-rtt80-2MiBps-per-conn</td><td>curl</td><td>133.5</td><td>2</td><td>0.57</td><td>11</td><td>3/3 ok</td></tr>
+<tr><td>slow-start-rtt200-loss0.2</td><td>haul</td><td>9.8</td><td>28</td><td>0.43</td><td>52</td><td>3/3 ok</td></tr>
+<tr><td>slow-start-rtt200-loss0.2</td><td>aria2c</td><td>14.8</td><td>18</td><td>0.41</td><td>30</td><td>3/3 ok</td></tr>
+<tr><td>slow-start-rtt200-loss0.2</td><td>axel</td><td>41.7</td><td>6</td><td>0.54</td><td>10</td><td>3/3 ok</td></tr>
+<tr><td>slow-start-rtt200-loss0.2</td><td>wget2</td><td>107.5</td><td>2</td><td>0.30</td><td>21</td><td>3/3 ok</td></tr>
+<tr><td>slow-start-rtt200-loss0.2</td><td>curl</td><td>22.1</td><td>12</td><td>0.25</td><td>11</td><td>3/3 ok</td></tr>
+<tr><td>conn-cap-4-503</td><td>haul</td><td>9.7</td><td>28</td><td>0.32</td><td>42</td><td>3/3 ok</td></tr>
+<tr><td>conn-cap-4-503</td><td>aria2c</td><td>–</td><td>–</td><td>0.18</td><td>–</td><td>0/3 ok; failed</td></tr>
+<tr><td>conn-cap-4-503</td><td>axel</td><td>12.0</td><td>22</td><td>0.73</td><td>10</td><td>3/3 ok</td></tr>
+<tr><td>conn-cap-4-503</td><td>wget2</td><td>46.8</td><td>6</td><td>0.24</td><td>21</td><td>3/3 ok</td></tr>
+<tr><td>conn-cap-4-503</td><td>curl</td><td>36.5</td><td>7</td><td>0.21</td><td>11</td><td>3/3 ok</td></tr>
+<tr><td>429-burst-6</td><td>haul</td><td>9.6</td><td>28</td><td>0.28</td><td>75</td><td>3/3 ok</td></tr>
+<tr><td>429-burst-6</td><td>aria2c</td><td>–</td><td>–</td><td>0.00</td><td>–</td><td>0/3 ok; failed</td></tr>
+<tr><td>429-burst-6</td><td>axel</td><td>–</td><td>–</td><td>0.00</td><td>–</td><td>0/3 ok; failed</td></tr>
+<tr><td>429-burst-6</td><td>wget2</td><td>–</td><td>–</td><td>0.00</td><td>–</td><td>0/3 ok; failed</td></tr>
+<tr><td>429-burst-6</td><td>curl</td><td>–</td><td>–</td><td>0.00</td><td>–</td><td>0/3 ok; failed</td></tr>
+<tr><td>resets-every-32MiB</td><td>haul</td><td>3.4</td><td>79</td><td>0.31</td><td>74</td><td>3/3 ok</td></tr>
+<tr><td>resets-every-32MiB</td><td>aria2c</td><td>3.8</td><td>72</td><td>0.22</td><td>31</td><td>3/3 ok</td></tr>
+<tr><td>resets-every-32MiB</td><td>axel</td><td>3.7</td><td>72</td><td>0.21</td><td>10</td><td>3/3 ok</td></tr>
+<tr><td>resets-every-32MiB</td><td>wget2</td><td>46.8</td><td>6</td><td>0.26</td><td>20</td><td>3/3 ok</td></tr>
+<tr><td>resets-every-32MiB</td><td>curl</td><td>–</td><td>–</td><td>0.03</td><td>–</td><td>0/3 ok; failed</td></tr>
+<tr><td>cdn-kernel-tarball</td><td>haul</td><td>4.9</td><td>32</td><td>0.42</td><td>33</td><td>1/1 ok</td></tr>
+<tr><td>cdn-kernel-tarball</td><td>haul-tcp</td><td>1.6</td><td>98</td><td>0.50</td><td>39</td><td>1/1 ok</td></tr>
+<tr><td>cdn-kernel-tarball</td><td>aria2c</td><td>1.7</td><td>91</td><td>1.11</td><td>30</td><td>1/1 ok</td></tr>
+<tr><td>cdn-kernel-tarball</td><td>axel</td><td>1.6</td><td>95</td><td>0.48</td><td>30</td><td>1/1 ok</td></tr>
+<tr><td>cdn-kernel-tarball</td><td>wget2</td><td>13.9</td><td>11</td><td>1.16</td><td>25</td><td>1/1 ok</td></tr>
+<tr><td>cdn-kernel-tarball</td><td>curl</td><td>1.5</td><td>107</td><td>0.43</td><td>26</td><td>1/1 ok</td></tr>
+<tr><td>far-jaist-japan-kernel</td><td>haul</td><td>39.2</td><td>4</td><td>0.78</td><td>50</td><td>1/1 ok</td></tr>
+<tr><td>far-jaist-japan-kernel</td><td>haul-tcp</td><td>26.1</td><td>6</td><td>0.68</td><td>55</td><td>1/1 ok</td></tr>
+<tr><td>far-jaist-japan-kernel</td><td>aria2c</td><td>13.7</td><td>11</td><td>0.84</td><td>32</td><td>1/1 ok</td></tr>
+<tr><td>far-jaist-japan-kernel</td><td>axel</td><td>14.8</td><td>11</td><td>0.60</td><td>27</td><td>1/1 ok</td></tr>
+<tr><td>far-jaist-japan-kernel</td><td>wget2</td><td>–</td><td>–</td><td>0.39</td><td>–</td><td>0/1 ok; timeout</td></tr>
+<tr><td>far-jaist-japan-kernel</td><td>curl</td><td>47.5</td><td>3</td><td>0.54</td><td>26</td><td>1/1 ok</td></tr>
+<tr><td>hetzner-nuremberg-1GiB</td><td>haul</td><td>–</td><td>–</td><td>3.07</td><td>–</td><td>0/1 ok; timeout</td></tr>
+<tr><td>hetzner-nuremberg-1GiB</td><td>aria2c</td><td>–</td><td>–</td><td>0.02</td><td>–</td><td>0/1 ok; failed</td></tr>
+<tr><td>hetzner-nuremberg-1GiB</td><td>axel</td><td>–</td><td>–</td><td>0.02</td><td>–</td><td>0/1 ok; failed</td></tr>
+<tr><td>hetzner-nuremberg-1GiB</td><td>wget2</td><td>–</td><td>–</td><td>0.14</td><td>–</td><td>0/1 ok; nofile</td></tr>
+<tr><td>hetzner-nuremberg-1GiB</td><td>curl</td><td>17.5</td><td>61</td><td>2.02</td><td>26</td><td>1/1 ok</td></tr>
+</table></div>
+<h2>Machine and method</h2>
+<p>AMD Ryzen AI 7 PRO 350 (8 cores / 16 threads), 53 GB RAM, Ubuntu 26.10 (Linux 7.3), downloads to tmpfs; Wi-Fi 6 to a fibre box in France. Tools: aria2 1.37.0 (-x16 -s16 -k1M), Axel 2.17.14 (-n 16), GNU Wget2 2.2.0 (--max-threads=16 --chunk-size=1M), curl 8.20.0 (one connection), haul get (adaptive, up to 16 connections; haul-tcp = --http3 off). Local scenarios: haul-testkit server on loopback in a network namespace with tc netem, 256 MiB, 3 runs, median of successful runs. Public servers: one run per tool, 2026-11-12. Every file is checked against a reference SHA-256. Method and raw numbers: bench/RESULTS.md.</p>
+</main>
+</body>
+</html>
+

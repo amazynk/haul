@@ -1,0 +1,32 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\DownloadManager]
+"TempPath"="C:\\Users\\Me\\AppData\\Roaming\\IDM"
+"MaxConnections"=dword:00000010
+
+[HKEY_CURRENT_USER\Software\DownloadManager\1]
+"Url0"="https://cdn.example.com/files/setup.exe"
+"Url1"="https://mirror.example.com/files/setup.exe"
+"FileName"="setup.exe"
+"LocalFileName"="C:\\Users\\Me\\Downloads\\Programs\\setup.exe"
+"Referer"="https://example.com/download?id=1"
+"Cookie"="sid=\"x\"; lang=en"
+"FileSize"=dword:00a00000
+
+[HKEY_CURRENT_USER\Software\DownloadManager\2]
+"Url0"="https://example.org/v/clip.mp4"
+"LocalFileName"=hex(2):44,00,3a,00,5c,00,56,00,69,00,64,00,65,00,6f,00,5c,00,63,00,\
+  6c,00,69,00,70,00,20,00,fc,00,2e,00,6d,00,70,00,34,00,00,00
+"UserAgent"=""
+
+[HKEY_CURRENT_USER\Software\DownloadManager\3]
+"FileName"="lost.bin"
+
+[HKEY_CURRENT_USER\Software\DownloadManager\4]
+"Url0"="ftp://ftp.example.net/pub/big.iso"
+
+[HKEY_CURRENT_USER\Software\DownloadManager\5]
+"Url0"="https://cdn.example.com/files/setup.exe"
+
+[HKEY_CURRENT_USER\Software\DownloadManager\Queue]
+"Main"="1,2,4"

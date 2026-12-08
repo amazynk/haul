@@ -1,0 +1,15 @@
+// Every window Haul's Rust side instantiates, compiled as one unit so they share their types: the
+// main window (with Settings inside it) and the tray's icon, popover, strip and pill.
+
+export {
+    AppWindow, Tone, MapTone, Seg, RowData, NavItem, Badge, Stat, LaneRow, FileRow, Detail, AddForm,
+    ToastData, FormatRow, PageFind, EntryRow, LibItem, LibSection, SaveItem, FollowItem,
+    FollowHead, SavingStrip, SaveCard, ToolCard, Theme, ThemeMode,
+} from "main/app.slint";
+export { DesktopUi } from "main/desktop.slint";
+export { ReviewUi, ReviewRow } from "main/review.slint";
+export { HaulTray, TrayPopover, MiniPill, MiniStrip, MiniItem, MiniPrefs, MiniSeg, MiniTotals } from "tray/tray.slint";
+export {
+    SettingsUi, BrowserSetup, HostPrefs, HostProxyRow, More, QueueRow, SiteRow, RuleForm, RuleRow, LanPeerRow,
+    LanFoundRow, ImportRow,
+} from "settings/window.slint";

@@ -1,0 +1,42 @@
+// Commands shared by library cards, queue rows and the main window.
+export global DesktopUi {
+    in-out property <int> columns: 1;
+    in-out property <string> focus-id;
+    callback pick(string, bool, bool);
+    callback navigate(string, bool);
+    callback select-all();
+    callback copy-files();
+    callback preview();
+    callback drag-files(string) -> bool;
+    callback shortcuts();
+    callback adjust-zoom(int);
+    in-out property <int> zoom-step;
+    in-out property <length> queue-target: -1px;
+    callback undo();
+    callback redo();
+}
+
+export component ItemTouch inherits TouchArea {
+    in property <string> item-id;
+    callback choose();
+    in property <bool> can-drag;
+    private property <bool> dragged;
+    private property <KeyboardModifiers> pressed-with;
+    pointer-event(e) => {
+        if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+            self.pressed-with = e.modifiers;
+            self.dragged = false;
+        }
+    }
+    moved => {
+        if self.pressed && self.can-drag && !self.dragged && (abs(self.mouse-x - self.pressed-x) > 5px || abs(self.mouse-y - self.pressed-y) > 5px) {
+            self.dragged = DesktopUi.drag-files(self.item-id);
+        }
+    }
+    clicked => {
+        if self.dragged { return; }
+        if self.pressed-with.shift || self.pressed-with.control {
+            DesktopUi.pick(self.item-id, self.pressed-with.shift, self.pressed-with.control);
+        } else { root.choose(); }
+    }
+}

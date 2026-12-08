@@ -1,0 +1,1107 @@
+import "../fonts/inter/Inter-Regular.ttf";
+import "../fonts/inter/Inter-Medium.ttf";
+import "../fonts/inter/Inter-SemiBold.ttf";
+import "../fonts/space-grotesk/SpaceGrotesk-Medium.ttf";
+import "../fonts/space-grotesk/SpaceGrotesk-Bold.ttf";
+import "../fonts/jetbrains-mono/JetBrainsMono-Regular.ttf";
+import "../fonts/jetbrains-mono/JetBrainsMono-Medium.ttf";
+import { DesktopUi } from "desktop.slint";
+import { Theme, ThemeMode } from "../theme.slint";
+import { Palette, ScrollView } from "std-widgets.slint";
+import { Focus } from "../focus.slint";
+import { Ui, Tone, MapTone, Seg, RowData, NavItem, Badge, Stat, LaneRow, FileRow, Detail, AddForm, ToastData, FormatRow, PageFind, EntryRow, LibItem, LibSection, SaveItem, FollowItem, FollowHead, SavingStrip, SaveCard, ToolCard } from "types.slint";
+import { FinishPicker, Pick } from "../finish.slint";
+import { Icon, Icons, IconButton, KindTile, Kbd } from "widgets.slint";
+import { Button } from "../controls.slint";
+import { Sidebar } from "sidebar.slint";
+import { DetailPanel } from "detail.slint";
+import { AddDialog } from "add.slint";
+import { LinkReview, ReviewUi } from "review.slint";
+import { LibraryView } from "library.slint";
+import { SavingView } from "saving.slint";
+import { ToolsView } from "tools.slint";
+import { SettingsPanel, SettingsUi } from "../settings/window.slint";
+
+export { Tone, MapTone, Seg, RowData, NavItem, Badge, Stat, LaneRow, FileRow, Detail, AddForm, ToastData, FormatRow, PageFind, EntryRow, LibItem, LibSection, SaveItem, FollowItem, FollowHead, SavingStrip, SaveCard, ToolCard, Theme, ThemeMode }
+
+// The box at the top: paste a link to save it, or type to search.
+component Omnibox inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <bool> is-macos;
+    in property <bool> link;
+    callback submit(string);
+    callback focus-actions();
+    callback edited(string);
+    callback done();
+    out property <bool> focused: input.has-focus;
+    height: 34px;
+    border-radius: 9px;
+    background: Theme.field;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.field-edge;
+
+    public function focus-input() {
+        input.focus();
+        input.select-all();
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 8px;
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { commands: root.link ? Icons.drop : Icons.search; color: root.link ? Theme.accent : Theme.muted; width: 14px; height: 14px; }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            Text {
+                x: 0;
+                width: parent.width;
+                visible: input.text == "";
+                text: @tr("Paste a link to save it, or search your library");
+                color: Theme.muted;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            input := TextInput {
+                color: Theme.text;
+                vertical-alignment: center;
+                single-line: true;
+                selection-background-color: Theme.selected;
+                selection-foreground-color: Theme.text;
+                accessible-label: @tr("Search downloads or paste a link");
+                edited => { root.edited(self.text); }
+                accepted => { root.submit(self.text); }
+                key-pressed(event) => {
+                    if root.link && event.text == Key.Tab && !event.modifiers.shift {
+                        root.focus-actions();
+                        return accept;
+                    }
+                    if event.text == Key.Escape {
+                        self.text = "";
+                        root.edited("");
+                        root.done();
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+        }
+        if input.text == "": VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            HorizontalLayout {
+                spacing: 3px;
+                Kbd { text: root.is-macos ? "⌘" : "Ctrl"; }
+                Kbd { text: "K"; }
+            }
+        }
+        if input.text != "": VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            IconButton {
+                size: 22px;
+                ghost: true;
+                icon: Icons.close;
+                tint: Theme.muted;
+                tip: @tr("Clear");
+                clicked => {
+                    input.text = "";
+                    root.edited("");
+                    root.done();
+                }
+            }
+        }
+    }
+}
+
+// What a pasted link becomes, under the box, before it's saved.
+component Card inherits Rectangle {
+    in property <SaveCard> card;
+    in property <bool> is-macos;
+    callback save();
+    callback options();
+    callback find();
+    callback back();
+    callback next-control();
+    callback dismiss();
+    callback left();
+    out property <bool> focused: quick.focused || more.focused;
+    changed focused => { if !self.focused { root.left(); } }
+    forward-focus: quick;
+    border-radius: 12px;
+    background: Theme.popover;
+    border-width: 1px;
+    border-color: Theme.edge;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-blur: 28px;
+    drop-shadow-offset-y: 10px;
+    height: body.preferred-height;
+    accessible-role: groupbox;
+    accessible-label: root.card.title;
+    // Swallows clicks so they don't reach what's underneath.
+    TouchArea { }
+    body := VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 12px;
+            KindTile { width: 72px; height: 50px; small: true; kind: root.card.kind; }
+            VerticalLayout {
+                alignment: center;
+                spacing: 3px;
+                Text { text: root.card.kind-text; color: Theme.muted; font-size: 11.5px; overflow: elide; }
+                Text { text: root.card.title; color: Theme.text; font-weight: 600; overflow: elide; }
+                if root.card.meta != "": Text { text: root.card.meta; color: Theme.muted; font-size: 12px; overflow: elide; }
+            }
+        }
+        if root.card.chips.length > 0: HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            for c in root.card.chips: Rectangle {
+                height: 22px;
+                width: chip.preferred-width + 16px;
+                border-radius: 6px;
+                background: Theme.elev;
+                border-width: 1px;
+                border-color: Theme.border;
+                chip := Text { text: c; color: Theme.soft-text; font-size: 11.5px; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+        if root.card.note != "": Text { text: root.card.note; color: Theme.warn-soft; font-size: 12px; wrap: word-wrap; }
+        Rectangle { height: 1px; background: Theme.border; }
+        FocusScope {
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            key-pressed(event) => {
+                if event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift) {
+                    if more.focused { quick.focus(); } else { root.back(); }
+                    return accept;
+                }
+                if event.text == Key.Tab {
+                    if quick.focused { more.focus(); } else { root.next-control(); }
+                    return accept;
+                }
+                if event.text == Key.Escape {
+                    root.dismiss();
+                    return accept;
+                }
+                return reject;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                quick := Button {
+                    primary: true;
+                    text: root.card.many ? @tr("Review links") : root.card.page ? @tr("Find video…") : @tr("Save");
+                    label: root.card.many ? @tr("Review links") : root.card.page ? @tr("Find video on this page") : @tr("Save this link");
+                    clicked => {
+                        if root.card.page { root.find(); } else { root.save(); }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                more := Button { text: @tr("Options…"); clicked => { root.options(); } }
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        spacing: 3px;
+                        Kbd { text: root.is-macos ? "⌘" : "Ctrl"; }
+                        Kbd { text: "↵"; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component ToastLink inherits Text {
+    callback clicked;
+    color: link.has-hover ? Theme.accent-soft : Theme.accent;
+    font-size: 13px;
+    vertical-alignment: center;
+    accessible-role: button;
+    accessible-label: self.text;
+    accessible-action-default => { self.clicked(); }
+    link := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Focus {
+        radius: 4px;
+        outset: 3px;
+        activate => { root.clicked(); }
+    }
+}
+
+component ToastCard inherits Rectangle {
+    in property <ToastData> data;
+    callback action(int, int);
+    callback close(int);
+    height: 44px;
+    border-radius: 12px;
+    background: Theme.toast;
+    border-width: 1px;
+    border-color: Theme.toast-edge;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-blur: 24px;
+    drop-shadow-offset-y: 8px;
+    accessible-role: text;
+    accessible-label: self.data.text;
+    accessible-live-region: polite;
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 8px;
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            if root.data.tone == Tone.ok: Icon { commands: Icons.check; color: Theme.ok-soft; stroke-width: 2.4px; }
+            if root.data.tone == Tone.bad: Icon { commands: Icons.warn; color: Theme.bad-soft; }
+            if root.data.tone != Tone.ok && root.data.tone != Tone.bad: Rectangle {
+                width: 8px;
+                height: 8px;
+                border-radius: 4px;
+                background: Theme.accent;
+            }
+        }
+        Text {
+            text: root.data.text;
+            color: Theme.text;
+            font-size: 13px;
+            overflow: elide;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+        if root.data.action != "": ToastLink { text: root.data.action; clicked => { root.action(root.data.id, 0); } }
+        if root.data.second != "": ToastLink { text: root.data.second; clicked => { root.action(root.data.id, 1); } }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            IconButton {
+                size: 26px;
+                icon: Icons.close;
+                tip: @tr("Dismiss");
+                clicked => { root.close(root.data.id); }
+            }
+        }
+    }
+}
+
+// The speed chip's menu: a limit or a deadline.
+component SpeedMenu inherits Rectangle {
+    in property <[string]> limit-labels;
+    in property <int> limit-index;
+    in property <string> finish-text;
+    in-out property <int> day;
+    in-out property <int> hour;
+    in-out property <int> minute;
+    callback set-limit(int);
+    callback finish-by(int, int, int);
+    callback clear-finish();
+    width: 340px;
+    height: body.preferred-height;
+    border-radius: 14px;
+    background: Theme.menu;
+    border-width: 1px;
+    border-color: Theme.edge;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-blur: 32px;
+    drop-shadow-offset-y: 12px;
+    accessible-role: groupbox;
+    accessible-label: @tr("Speed and deadline");
+
+    // Keyboard users land on the first limit when the menu opens.
+    public function focus-first() {
+        if root.limit-labels.length > 0 { first.focus(); } else { picker.focus-first(); }
+    }
+    // Swallows clicks so they don't close the menu.
+    TouchArea { }
+    body := VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        Text { text: @tr("Speed limit"); font-family: Theme.heading-font; font-weight: 600; font-size: 16px; color: Theme.text; }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            first := Pick {
+                visible: root.limit-labels.length > 0;
+                text: root.limit-labels[0];
+                choice: true;
+                active: root.limit-index == 0;
+                clicked => { root.set-limit(0); }
+            }
+            for label[i] in root.limit-labels: Pick {
+                visible: i > 0;
+                text: label;
+                choice: true;
+                active: root.limit-index == i;
+                clicked => { root.set-limit(i); }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.divider; }
+        HorizontalLayout {
+            Text { text: @tr("Finish everything by…"); font-family: Theme.heading-font; font-weight: 600; font-size: 16px; color: Theme.text; horizontal-stretch: 1; }
+            Text { text: root.finish-text; color: Theme.accent-soft; font-size: 12.5px; vertical-alignment: center; }
+        }
+        Text {
+            text: @tr("Haul finds the gentlest speed that still makes it, so the rest of your network stays snappy.");
+            color: Theme.dim-text;
+            font-size: 12.5px;
+            wrap: word-wrap;
+        }
+        picker := FinishPicker {
+            day <=> root.day;
+            hour <=> root.hour;
+            minute <=> root.minute;
+            active: root.finish-text != "";
+            set(d, h, m) => { root.finish-by(d, h, m); }
+            clear => { root.clear-finish(); }
+        }
+    }
+}
+
+// Keep every control reachable when a magnified layout is larger than the window.
+component ZoomViewport inherits FocusScope {
+    in property <length> min-content-width;
+    in property <length> min-content-height;
+    out property <length> layout-width: scroll.content-width;
+    out property <length> layout-height: scroll.content-height;
+    scroll := ScrollView {
+        width: parent.width;
+        height: parent.height;
+        content-width: max(root.min-content-width, self.visible-width);
+        content-height: max(root.min-content-height, self.visible-height);
+        Rectangle {
+            width: scroll.content-width;
+            height: scroll.content-height;
+            @children
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Haul";
+    in property <int> zoom-step;
+    changed zoom-step => { DesktopUi.zoom-step = root.zoom-step; }
+    out property <bool> library-commands: !omnibox.focused && !SettingsUi.open && !root.adding && !ReviewUi.open && root.filter != "tools";
+    out property <bool> can-open-shortcuts: !root.adding && !ReviewUi.open;
+    out property <float> zoom-factor: 1 + 0.1 * root.zoom-step;
+    property <length> minimum-layout-width: 960px;
+    property <length> minimum-layout-height: 560px;
+    preferred-width: 1440px / root.zoom-factor;
+    preferred-height: 900px / root.zoom-factor;
+    min-width: root.minimum-layout-width / root.zoom-factor;
+    min-height: root.minimum-layout-height / root.zoom-factor;
+    background: Theme.bg;
+    // The desktop can repaint its decorations when its own scheme changes, even with a fixed Haul theme.
+    property <{background: color, system: ColorScheme}> title-bar-style: {
+        background: Theme.header,
+        system: Palette.color-scheme,
+    };
+    changed title-bar-style => { root.title-bar-changed(); }
+    callback title-bar-changed();
+    default-font-family: Theme.body-font;
+    default-font-size: 13px;
+    forward-focus: keys;
+
+    // The view shown: "library", "new", "saving", "tools" or a followed playlist's "group:<id>".
+    in property <string> filter: "library";
+    // Platform-native shortcut modifier (Cmd on macOS, Ctrl elsewhere) and file manager label.
+    in property <bool> is-macos;
+    in property <string> reveal-label: @tr("Show in folder");
+    // Files can be dropped on the window (not on Wayland, where winit doesn't receive drops).
+    in property <bool> drops: true;
+    in property <string> selected;
+    in property <bool> has-detail;
+    in property <Detail> detail;
+    // A wide window can keep details beside the list. In a narrow one they open on request.
+    in-out property <bool> inspector: true;
+    property <bool> narrow: keys.layout-width < 1240px;
+    property <bool> narrow-details;
+    out property <bool> details-visible: root.has-detail && (root.narrow ? root.narrow-details : root.inspector);
+    changed narrow => { root.narrow-details = false; }
+    changed filter => { root.narrow-details = false; }
+    changed has-detail => { if !root.has-detail { root.narrow-details = false; } }
+    public function toggle-inspector() {
+        if root.has-detail {
+            if root.narrow { root.narrow-details = !root.narrow-details; }
+            else { root.inspector = !root.inspector; }
+        }
+    }
+    function show-inspector() {
+        if root.narrow { root.narrow-details = true; }
+        else { root.inspector = true; }
+    }
+    // The library shows a list instead of a grid.
+    in-out property <bool> compact;
+    in-out property <string> query;
+    in property <[ToastData]> toasts;
+
+    // Sidebar.
+    in property <int> library-count;
+    in property <int> new-count;
+    in property <int> saving-count;
+    in property <string> saving-rate;
+    in property <int> needs;
+    in property <[FollowItem]> follows;
+    // What went wrong with the media tools; empty while they're fine.
+    in property <string> tools-trouble;
+    // There is a community to link to.
+    in property <bool> community;
+
+    // Library, New and followed playlists.
+    in property <string> lib-title;
+    in property <string> lib-note;
+    in property <[NavItem]> chips;
+    in property <string> chip;
+    in property <[LibSection]> sections;
+    in property <bool> show-strip;
+    in property <SavingStrip> strip;
+    in property <FollowHead> follow;
+    in property <bool> welcome;
+    // The browser extension has been in touch, so nothing invites setting it up.
+    in property <bool> browser-ready;
+    in property <string> empty-text;
+    in property <bool> can-mark;
+
+    // Saving.
+    in property <[SaveItem]> save-items;
+    in property <string> total-rate: "—";
+    in property <string> saving-summary;
+    in property <string> pulse;
+    in property <string> limit-text;
+    in property <bool> all-paused;
+
+    // Tools.
+    in property <[ToolCard]> media-tools;
+    in property <bool> tools-on;
+
+    // What the search field's link becomes.
+    in property <SaveCard> card;
+    property <bool> in-preview;
+
+    // Speed menu: limit presets, the one in effect, and the deadline.
+    in property <[string]> limit-labels;
+    in property <int> limit-index: -1;
+    in property <string> finish-text;
+    in property <int> finish-day: 1;
+    in property <int> finish-hour: 8;
+    in property <int> finish-minute;
+    // The add dialog, whether its advanced part is open, what's wrong with the last try, and
+    // the chosen .torrent's name.
+    in-out property <bool> adding;
+    in-out property <bool> add-many;
+    property <int> focus-form;
+    public function restore-review-focus() {
+        if root.adding { root.focus-form += 1; } else { keys.focus(); }
+    }
+    in-out property <bool> add-advanced;
+    in property <string> add-error;
+    in property <string> add-torrent;
+    // How many links the add dialog's text comes to, e.g. "120 links · file001.zip … file120.zip".
+    in property <string> add-count;
+    // What "Find video on this page" found.
+    in property <PageFind> add-page;
+    in property <bool> add-can-find;
+    // Named queues besides the main one.
+    in property <[string]> queues;
+    property <bool> speed-menu;
+    property <bool> menu-from-keys;
+    property <int> pick-day: 1;
+    property <int> pick-hour: 8;
+    property <int> pick-minute;
+
+    // Adds every URL in the text, one per line.
+    callback add-urls(string);
+    callback search(string);
+    // Shows a view: "library", "new", "saving", "tools" or "group:<id>".
+    callback pick-filter(string);
+    // A library filter chip: "all" or a category's key.
+    callback pick-chip(string);
+    callback select(string);
+    callback toggle(string);
+    callback remove(string);
+    callback open-folder(string);
+    // Opens a finished file in its app.
+    callback open-file(string);
+    callback open-settings();
+    // The maker's website and the community, each in the browser.
+    callback open-website();
+    callback open-community();
+    // Settings on the Browser page.
+    callback open-browser();
+    callback hide-window();
+    callback quit();
+    // Moves a task one place earlier (-1) or later (1) in the queue.
+    callback toast-action(int, int);
+    callback toast-close(int);
+    callback compact-changed(bool);
+    callback adjust-zoom(int);
+    callback zoom-changed(int);
+    callback set-limit(int);
+    callback finish-by(int, int, int);
+    callback clear-finish();
+    callback pause-all();
+    callback resume-all();
+    // New items are looked at.
+    callback mark-seen();
+    // A tool's button: its key and what to do (install, update, remove, open).
+    callback tool-act(string, string);
+    callback submit-add(AddForm);
+    callback pick-torrent();
+    callback clear-torrent();
+    // id, user, password, remember for the site.
+    callback login(string, string, string, bool);
+    // id, the new link.
+    callback refresh-link(string, string);
+    // id and what: top, up, down, bottom, prio 0-2, queue:<name>, play, limit, folder, remove,
+    // unpack, open-baler, open-unpacked, get-baler, no-baler.
+    callback act(string, string);
+    // id and a limit in MB/s as typed; empty lifts it.
+    callback set-task-limit(string, string);
+    callback passphrase(string, string, bool);
+    callback allow-duplicate(string);
+    callback play(string);
+    callback stop-stream(string);
+    // The add dialog's links as typed, to count them.
+    callback add-links-changed(string);
+    // Asks yt-dlp about the page link; clears the answer.
+    callback find-video(string);
+    callback clear-video();
+    // Downloads Haul's own copy of yt-dlp.
+    callback get-ytdlp();
+    // id, an archive's password, remember it for the site.
+    callback unpack-password(string, string, bool);
+    // The playlist picker: one video chosen or not (by its place in the list), all or none
+    // of those shown, the filters (only new, from, to, at most) and the quality for all.
+    callback playlist-toggle(int);
+    callback playlist-all(bool);
+    callback playlist-filter(bool, string, string, string);
+    callback playlist-quality(int);
+    // Watch the playlist for new videos (on, how often: 0 every 6 h, 1 daily, 2 weekly).
+    callback playlist-watch(bool, int);
+    // The shown playlist's watch, from its page; and checking it now.
+    callback set-watch(bool, int);
+    callback check-playlist();
+    // Adds every waiting video of the shown playlist now, "at most" or not.
+    callback catch-up-playlist();
+
+    public function open-add() {
+        root.open-add-with(root.card.shown ? root.query : "");
+    }
+
+    // Opens the add dialog with its links field filled in.
+    public function open-add-with(links: string) {
+        if ReviewUi.open { return; }
+        root.add-for-follow = false;
+        root.add-start-links = links;
+        root.add-links-changed(links);
+        root.speed-menu = false;
+        root.adding = true;
+    }
+    out property <string> add-start-links;
+    // The dialog was opened to follow a playlist.
+    property <bool> add-for-follow;
+    function follow-new() {
+        root.open-add();
+        root.add-for-follow = root.adding;
+    }
+    function cancel-add() {
+        root.adding = false;
+        root.clear-torrent();
+        root.clear-video();
+        keys.focus();
+    }
+    // A row asked for a fresh link: the inspector opens its form for this id.
+    property <string> refresh-request;
+
+    changed compact => { root.compact-changed(self.compact); }
+
+    // Types into the search field, as the user would.
+    public function type-in(text: string) {
+        root.query = text;
+        omnibox.focus-input();
+        root.search(text);
+    }
+
+    // Puts the cursor in the search field (⌘F, Edit › Find).
+    public function focus-search() {
+        omnibox.focus-input();
+    }
+
+    public function paste-clipboard() {
+        clip.text = "";
+        clip.paste();
+        root.add-urls(clip.text);
+        clip.text = "";
+    }
+
+    function mod(event: KeyEvent) -> bool {
+        return event.modifiers.control;
+    }
+
+    function act-on(id: string, what: string) {
+        if what == "refresh" {
+            root.select(id);
+            root.show-inspector();
+            root.refresh-request = "";
+            root.refresh-request = id;
+            return;
+        }
+        if what == "login" || what == "passphrase" || what == "unpack-password" || what == "allow" || what == "limit" {
+            root.select(id);
+            root.show-inspector();
+            return;
+        }
+        root.act(id, what);
+    }
+
+    // Closes Settings and gives the keys back to the window.
+    function close-settings() {
+        SettingsUi.open = false;
+        SettingsUi.close-window();
+        keys.focus();
+    }
+
+    keys := ZoomViewport {
+        width: root.width;
+        height: root.height;
+        min-content-width: root.zoom-step > 0 ? root.minimum-layout-width : 0px;
+        min-content-height: root.zoom-step > 0 ? root.minimum-layout-height : 0px;
+        capture-key-pressed(event) => {
+            if root.can-open-shortcuts &&
+                (event.text == Key.F1 || (root.is-macos && root.mod(event) && !event.modifiers.alt &&
+                    !event.modifiers.meta && (event.text == "/" || event.text == "?"))) {
+                DesktopUi.shortcuts();
+                return accept;
+            }
+            if root.mod(event) && !event.modifiers.alt && !(event.modifiers.meta && event.modifiers.control) {
+                if event.text == "+" || event.text == "=" { root.adjust-zoom(1); return accept; }
+                if event.text == "-" { root.adjust-zoom(-1); return accept; }
+                if event.text == "0" { root.adjust-zoom(0); return accept; }
+            }
+            if link-preview.visible && root.mod(event) && event.text == Key.Return {
+                root.open-add();
+                return accept;
+            }
+            return reject;
+        }
+        key-pressed(event) => {
+            // A modal handles its own keys; quit and close still apply to the window.
+            if SettingsUi.open || root.adding || ReviewUi.open {
+                if root.mod(event) && (event.text == "q" || event.text == "Q") {
+                    root.quit();
+                    return accept;
+                }
+                if root.mod(event) && (event.text == "w" || event.text == "W") {
+                    root.hide-window();
+                    return accept;
+                }
+                return reject;
+            }
+            if root.library-commands {
+                if root.mod(event) && !event.modifiers.alt {
+                    if (event.text == "a" || event.text == "A") { DesktopUi.select-all(); return accept; }
+                    if (event.text == "c" || event.text == "C") { DesktopUi.copy-files(); return accept; }
+                    if (event.text == "z" || event.text == "Z") {
+                        if event.modifiers.shift { DesktopUi.redo(); } else { DesktopUi.undo(); }
+                        return accept;
+                    }
+                    if !root.is-macos && (event.text == "y" || event.text == "Y") { DesktopUi.redo(); return accept; }
+                }
+                if !event.modifiers.control && !event.modifiers.meta && !event.modifiers.alt {
+                    if event.text == Key.UpArrow { DesktopUi.navigate("up", event.modifiers.shift); return accept; }
+                    if event.text == Key.DownArrow { DesktopUi.navigate("down", event.modifiers.shift); return accept; }
+                    if event.text == Key.LeftArrow { DesktopUi.navigate("left", event.modifiers.shift); return accept; }
+                    if event.text == Key.RightArrow { DesktopUi.navigate("right", event.modifiers.shift); return accept; }
+                    if event.text == Key.Home { DesktopUi.navigate("first", event.modifiers.shift); return accept; }
+                    if event.text == Key.End { DesktopUi.navigate("last", event.modifiers.shift); return accept; }
+                    if root.is-macos && event.text == " " && root.filter != "saving" && root.selected != "" {
+                        DesktopUi.preview(); return accept;
+                    }
+                }
+            }
+            if root.mod(event) && (event.text == "v" || event.text == "V") {
+                root.paste-clipboard();
+                return accept;
+            }
+            if root.mod(event) && (event.text == "q" || event.text == "Q") {
+                root.quit();
+                return accept;
+            }
+            if root.mod(event) && (event.text == "w" || event.text == "W") {
+                root.hide-window();
+                return accept;
+            }
+            if root.mod(event) && event.text == "," {
+                root.open-settings();
+                return accept;
+            }
+            if root.mod(event) && (event.text == "f" || event.text == "F" || event.text == "k" || event.text == "K") {
+                omnibox.focus-input();
+                return accept;
+            }
+            if root.mod(event) && (event.text == "n" || event.text == "N") {
+                root.open-add();
+                return accept;
+            }
+            if root.mod(event) && (event.text == "i" || event.text == "I") {
+                root.toggle-inspector();
+                return accept;
+            }
+            if root.mod(event) && event.text == "1" { root.pick-filter("library"); return accept; }
+            if root.mod(event) && event.text == "2" { root.pick-filter("new"); return accept; }
+            if root.mod(event) && event.text == "3" { root.pick-filter("saving"); return accept; }
+            if root.mod(event) && event.text == "4" { root.pick-filter("tools"); return accept; }
+            if root.is-macos && root.mod(event) && event.text == Key.Backspace && root.selected != "" {
+                root.remove(root.selected);
+                return accept;
+            }
+            if event.text == Key.Escape && root.speed-menu {
+                root.speed-menu = false;
+                return accept;
+            }
+            if event.text == Key.Escape && root.narrow && root.details-visible {
+                root.toggle-inspector();
+                details-toggle.focus();
+                return accept;
+            }
+            if event.modifiers.alt && root.selected != "" {
+                if event.text == Key.UpArrow { root.act(root.selected, "up"); return accept; }
+                if event.text == Key.DownArrow { root.act(root.selected, "down"); return accept; }
+                if event.text == Key.Home { root.act(root.selected, "top"); return accept; }
+                if event.text == Key.End { root.act(root.selected, "bottom"); return accept; }
+            }
+            if event.modifiers.control || event.modifiers.meta || event.modifiers.alt || root.selected == "" {
+                return reject;
+            }
+            if event.text == Key.Delete {
+                root.remove(root.selected);
+                return accept;
+            }
+            if event.text == " " {
+                root.toggle(root.selected);
+                return accept;
+            }
+            return reject;
+        }
+
+        clip := TextInput {
+            visible: false;
+            single-line: false;
+            width: 0;
+            height: 0;
+        }
+
+        HorizontalLayout {
+            x: 0px;
+            width: keys.layout-width - (root.details-visible && !root.narrow ? 360px : 0px);
+            sidebar := Sidebar {
+                active: root.filter;
+                library-count: root.library-count;
+                new-count: root.new-count;
+                saving-count: root.saving-count;
+                saving-rate: root.saving-rate;
+                needs: root.needs;
+                follows: root.follows;
+                tools-trouble: root.tools-trouble;
+                community: root.community;
+                open-website => { root.open-website(); }
+                open-community => { root.open-community(); }
+                pick(key) => { root.narrow-details = false; root.pick-filter(key); }
+                follow-new => { root.follow-new(); }
+                open-settings => { root.open-settings(); }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                toolbar := Rectangle {
+                    height: 54px;
+                    HorizontalLayout {
+                        padding-left: 20px;
+                        padding-right: 16px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            max-width: 640px;
+                            horizontal-stretch: 1;
+                            omnibox := Omnibox {
+                                text <=> root.query;
+                                is-macos: root.is-macos;
+                                link: root.card.shown;
+                                submit(text) => {
+                                    if root.card.page {
+                                        root.open-add-with(text);
+                                        root.find-video(text);
+                                    } else {
+                                        // The controller also accepts local .torrent paths and ignores search terms.
+                                        root.add-urls(text);
+                                        if !ReviewUi.open { keys.focus(); }
+                                    }
+                                }
+                                focus-actions => { root.in-preview = true; link-preview.focus(); }
+                                edited(text) => { root.search(text); }
+                                done => { keys.focus(); }
+                            }
+                        }
+                        Rectangle { horizontal-stretch: 0.0001; }
+                        VerticalLayout {
+                            alignment: center;
+                            details-toggle := IconButton {
+                                size: 30px;
+                                visible: root.has-detail;
+                                ghost: true;
+                                on: root.details-visible;
+                                icon: Icons.panel;
+                                tint: Theme.muted;
+                                tip: root.details-visible ? @tr("Hide details") : @tr("Show details");
+                                clicked => { root.toggle-inspector(); }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            new-download := Button {
+                                text: @tr("Add download");
+                                label: @tr("Add download with options");
+                                clicked => { root.open-add(); }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    visible: !(root.narrow && root.details-visible);
+                    if root.filter == "saving": saving := SavingView {
+                        count: root.saving-count;
+                        total-rate: root.total-rate;
+                        summary: root.saving-summary;
+                        pulse: root.pulse;
+                        items: root.save-items;
+                        selected: root.selected;
+                        queues: root.queues;
+                        reveal-label: root.reveal-label;
+                        limit-text: root.limit-text;
+                        limit-open: root.speed-menu;
+                        all-paused: root.all-paused;
+                        empty-text: root.query == "" || root.card.shown ? @tr("Nothing saving right now.") : @tr("No matches");
+                        open-limit => {
+                            root.pick-day = root.finish-day;
+                            root.pick-hour = root.finish-hour;
+                            root.pick-minute = root.finish-minute;
+                            root.menu-from-keys = self.limit-focused;
+                            root.speed-menu = !root.speed-menu;
+                        }
+                        pause-all => { root.pause-all(); }
+                        resume-all => { root.resume-all(); }
+                        select(id) => { keys.focus(); root.select(id); }
+                        focused(id) => { root.select(id); }
+                        toggle(id) => { root.toggle(id); }
+                        act(id, what) => { root.act-on(id, what); }
+                    }
+                    if root.filter == "tools": ToolsView {
+                        media: root.media-tools;
+                        community: root.community;
+                        act(key, what) => { root.tool-act(key, what); }
+                        ask-community => { root.open-community(); }
+                    }
+                    if root.filter != "saving" && root.filter != "tools": LibraryView {
+                        title: root.lib-title;
+                        note: root.lib-note;
+                        chips: root.chips;
+                        chip: root.chip;
+                        list <=> root.compact;
+                        sections: root.sections;
+                        selected: root.selected;
+                        reveal-label: root.reveal-label;
+                        show-strip: root.show-strip;
+                        strip: root.strip;
+                        following: root.follow.key != "";
+                        head: root.follow;
+                        welcome: root.welcome;
+                        tools-on: root.tools-on;
+                        is-macos: root.is-macos;
+                        empty-text: root.empty-text;
+                        can-mark: root.can-mark;
+                        pick-chip(key) => { root.pick-chip(key); }
+                        select(id) => { keys.focus(); root.select(id); }
+                        focused(id) => { root.select(id); }
+                        open(id) => { root.open-file(id); }
+                        act(id, what) => { root.act-on(id, what); }
+                        open-saving => { root.pick-filter("saving"); }
+                        set-watch(on, every) => { root.set-watch(on, every); }
+                        check-now => { root.check-playlist(); }
+                        get-all => { root.catch-up-playlist(); }
+                        mark-seen => { root.mark-seen(); }
+                        paste => { root.paste-clipboard(); }
+                        open-browser => { root.open-browser(); }
+                        open-tools => { root.pick-filter("tools"); }
+                        follow-new => { root.follow-new(); }
+                        browser-ready: root.browser-ready;
+                        has-follows: root.follows.length > 0;
+                    }
+                }
+                // Room for the toasts, so they sit under the view and never on top of its last rows.
+                if root.toasts.length > 0: Rectangle { height: toasts.height + 34px; }
+            }
+
+        }
+
+        if root.details-visible: DetailPanel {
+            community: root.community;
+            ask-community => { root.open-community(); }
+            x: root.narrow ? sidebar.width : keys.layout-width - self.width;
+            y: root.narrow ? toolbar.height : 0px;
+            width: root.narrow ? keys.layout-width - sidebar.width : 360px;
+            height: keys.layout-height - self.y;
+            d: root.detail;
+            refresh-request: root.refresh-request;
+            queues: root.queues;
+            reveal-label: root.reveal-label;
+            act(id, what) => { root.act(id, what); }
+            set-limit(id, text) => { root.set-task-limit(id, text); }
+            passphrase(id, secret, remember) => { root.passphrase(id, secret, remember); }
+            unpack-password(id, secret, remember) => { root.unpack-password(id, secret, remember); }
+            allow-duplicate(id) => { root.allow-duplicate(id); }
+            show-task(id) => { root.select(id); }
+            play(id) => { root.play(id); }
+            stop-stream(id) => { root.stop-stream(id); }
+            toggle(id) => { root.toggle(id); }
+            remove(id) => { root.remove(id); }
+            open-folder(id) => { root.open-folder(id); }
+            open-file(id) => { root.open-file(id); }
+            login(id, user, password, remember) => { root.login(id, user, password, remember); }
+            refresh-link(id, url) => { root.refresh-link(id, url); }
+            close => { root.toggle-inspector(); details-toggle.focus(); }
+        }
+
+        link-preview := Card {
+            visible: root.card.shown && (omnibox.focused || root.in-preview || self.focused) && !root.adding && !SettingsUi.open && !ReviewUi.open;
+            x: sidebar.width + 20px;
+            y: 50px;
+            width: omnibox.width;
+            card: root.card;
+            is-macos: root.is-macos;
+            back => { root.in-preview = false; omnibox.focus-input(); }
+            next-control => {
+                root.in-preview = false;
+                if root.has-detail { details-toggle.focus(); } else { new-download.focus(); }
+            }
+            dismiss => { root.in-preview = false; keys.focus(); }
+            left => { root.in-preview = false; }
+            save => { root.add-urls(root.query); }
+            options => { root.open-add(); }
+            find => {
+                root.open-add-with(root.query);
+                root.find-video(root.query);
+            }
+        }
+
+        if root.speed-menu: TouchArea {
+            clicked => { root.speed-menu = false; }
+        }
+        if root.speed-menu: SpeedMenu {
+            x: max(16px, keys.layout-width - self.width - (root.details-visible && !root.narrow ? 360px : 0px) - 130px);
+            y: 100px;
+            init => {
+                if root.menu-from-keys { self.focus-first(); }
+            }
+            limit-labels: root.limit-labels;
+            limit-index: root.limit-index;
+            finish-text: root.finish-text;
+            day <=> root.pick-day;
+            hour <=> root.pick-hour;
+            minute <=> root.pick-minute;
+            set-limit(i) => { root.set-limit(i); }
+            finish-by(d, h, m) => {
+                root.speed-menu = false;
+                root.finish-by(d, h, m);
+            }
+            clear-finish => {
+                root.speed-menu = false;
+                root.clear-finish();
+            }
+        }
+
+        toasts := VerticalLayout {
+            // Centred under the main view, between the sidebar and the detail panel.
+            property <length> room: keys.layout-width - sidebar.width - (root.details-visible && !root.narrow ? 360px : 0px);
+            width: min(560px, self.room - 32px);
+            height: self.preferred-height;
+            x: sidebar.width + (self.room - self.width) / 2;
+            y: keys.layout-height - self.height - 18px;
+            spacing: 8px;
+            for t in root.toasts: ToastCard {
+                data: t;
+                action(id, which) => { root.toast-action(id, which); }
+                close(id) => { root.toast-close(id); }
+            }
+        }
+
+        if root.adding: Rectangle {
+            background: Theme.scrim;
+            TouchArea {
+                clicked => { root.cancel-add(); }
+            }
+            dialog := AddDialog {
+                focus-request: root.focus-form;
+                many: root.add-many;
+                available-height: parent.height - 48px;
+                x: (parent.width - self.width) / 2;
+                y: max(24px, (parent.height - self.height) / 3);
+                init => { self.focus-first(); }
+                start-links: root.add-start-links;
+                for-follow: root.add-for-follow;
+                torrent: root.add-torrent;
+                error: root.add-error;
+                count: root.add-count;
+                page: root.add-page;
+                can-find: root.add-can-find;
+                queues: root.queues;
+                links-changed(text) => { root.add-links-changed(text); }
+                find-video(url) => { root.find-video(url); }
+                clear-video => { root.clear-video(); }
+                get-ytdlp => { root.get-ytdlp(); }
+                playlist-toggle(i) => { root.playlist-toggle(i); }
+                playlist-all(on) => { root.playlist-all(on); }
+                playlist-filter(new, from, to, max) => { root.playlist-filter(new, from, to, max); }
+                playlist-quality(q) => { root.playlist-quality(q); }
+                playlist-watch(on, every) => { root.playlist-watch(on, every); }
+                advanced: root.add-advanced;
+                advanced-changed(on) => { root.add-advanced = on; }
+                submit(form) => { root.submit-add(form); }
+                pick-torrent => { root.pick-torrent(); }
+                clear-torrent => { root.clear-torrent(); }
+                cancel => { root.cancel-add(); }
+            }
+        }
+
+        if SettingsUi.open: Rectangle {
+            background: Theme.scrim;
+            TouchArea {
+                clicked => { root.close-settings(); }
+            }
+            SettingsPanel {
+                width: min(1080px, parent.width - 48px);
+                // Most of the window's height, at least 680px where the window has room.
+                height: max(min(680px, parent.height - 32px), parent.height * 0.86);
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                init => { self.take-focus(); }
+                cancel => { root.close-settings(); }
+            }
+        }
+        if ReviewUi.open: Rectangle {
+            background: Theme.scrim;
+            TouchArea { clicked => { ReviewUi.dismiss(); } }
+            LinkReview {
+                width: min(740px, parent.width - 32px);
+                height: min(610px, parent.height - 40px);
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                init => { self.focus-first(); }
+            }
+        }
+    }
+}

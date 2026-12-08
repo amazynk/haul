@@ -1,0 +1,398 @@
+// Settings → Menu bar & mini mode, plus its live preview.
+
+import { Theme } from "../theme.slint";
+import { MiniItem, MiniPrefs, MiniText, MiniTotals } from "model.slint";
+import { Chip, Lane, HaulMark } from "widgets.slint";
+import { PopoverCard } from "popover.slint";
+import { PillCard, StripCard } from "floating.slint";
+import { Focus } from "../focus.slint";
+
+export component Segmented inherits VerticalLayout {
+    in property <string> label;
+    in property <string> hint;
+    in property <[string]> options;
+    in property <int> selected;
+    callback picked(int);
+    spacing: 7px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        Text { text: root.label; font-weight: 600; color: Theme.text; font-size: 13px; horizontal-stretch: 1; }
+        Text { text: root.hint; color: Theme.muted; font-size: 12px; }
+    }
+    Rectangle {
+        border-radius: 10px;
+        background: Theme.chip;
+        border-width: 1px;
+        border-color: Theme.divider;
+        accessible-role: radio-group;
+        accessible-label: root.label;
+        HorizontalLayout {
+            padding: 3px;
+            for option[i] in root.options: Rectangle {
+                horizontal-stretch: 1;
+                height: 30px;
+                border-radius: 7px;
+                background: i == root.selected ? Theme.selected : touch.has-hover ? Theme.hover-soft : transparent;
+                accessible-role: radio-button;
+                accessible-label: option;
+                accessible-checkable: true;
+                accessible-checked: i == root.selected;
+                accessible-item-index: i;
+                accessible-item-count: root.options.length;
+                accessible-action-default => { root.picked(i); }
+                Text {
+                    text: option;
+                    font-size: 12.5px;
+                    color: i == root.selected ? Theme.strong : Theme.dim-text;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.picked(i); }
+                }
+                Focus {
+                    radius: 7px;
+                    outset: 1px;
+                    activate => { root.picked(i); }
+                }
+            }
+        }
+    }
+}
+
+export component Toggle inherits Rectangle {
+    in property <string> label;
+    in property <string> hint;
+    in property <bool> on;
+    callback flipped();
+    height: row.preferred-height;
+    accessible-role: switch;
+    accessible-label: self.label;
+    accessible-description: self.hint;
+    accessible-checkable: true;
+    accessible-checked: self.on;
+    accessible-action-default => { root.flipped(); }
+
+    row := HorizontalLayout {
+        padding-top: 7px;
+        padding-bottom: 7px;
+        spacing: 12px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 1px;
+            Text { text: root.label; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+            Text { text: root.hint; color: Theme.muted; font-size: 11.5px; wrap: word-wrap; }
+        }
+        Rectangle {
+            width: 36px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 10px;
+            background: root.on ? Theme.accent : Theme.edge;
+            animate background { duration: Theme.reduce-motion ? 0ms : 120ms; }
+            Rectangle {
+                x: root.on ? 18px : 2px;
+                animate x { duration: Theme.reduce-motion ? 0ms : 120ms; easing: ease-out; }
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: Theme.knob;
+            }
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.flipped(); }
+    }
+    Focus {
+        radius: 8px;
+        outset: 2px;
+        activate => { root.flipped(); }
+    }
+}
+
+/// The settings page; the Settings panel embeds it.
+export component MiniModeSettings inherits Rectangle {
+    in-out property <MiniPrefs> prefs;
+    // A Flatpak not given logind can't put the computer to sleep.
+    in property <bool> sleep-unavailable;
+    callback changed(MiniPrefs);
+
+    background: Theme.header;
+
+    VerticalLayout {
+        padding-top: 24px;
+        padding-bottom: 24px;
+        padding-left: 26px;
+        padding-right: 26px;
+        spacing: 18px;
+        alignment: start;
+
+        VerticalLayout {
+            spacing: 4px;
+            Text { text: @tr("Menu bar & mini mode"); font-family: Theme.heading-font; font-size: 22px; font-weight: 700; color: Theme.text; }
+            Text { text: @tr("Changes apply live — watch the preview."); color: Theme.dim-text; font-size: 13px; wrap: word-wrap; }
+        }
+
+        Segmented {
+            label: @tr("Menu bar icon");
+            hint: "";
+            options: [@tr("Lanes"), @tr("Speed"), @tr("Lanes + speed"), @tr("Icon only")];
+            selected: root.prefs.icon;
+            picked(i) => { root.prefs.icon = i; root.changed(root.prefs); }
+        }
+        Segmented {
+            label: @tr("Icon colour");
+            hint: "";
+            options: [@tr("Monochrome"), @tr("Lane colours")];
+            selected: root.prefs.lane-colours ? 1 : 0;
+            picked(i) => { root.prefs.lane-colours = i == 1; root.changed(root.prefs); }
+        }
+        Segmented {
+            label: @tr("Downloads listed");
+            hint: "";
+            options: ["3", "5", @tr("All active")];
+            selected: root.prefs.count;
+            picked(i) => { root.prefs.count = i; root.changed(root.prefs); }
+        }
+        Segmented {
+            label: @tr("Clicking the icon");
+            hint: @tr("the tray menu does the other");
+            options: [@tr("Opens popover"), @tr("Opens Haul")];
+            selected: root.prefs.click;
+            picked(i) => { root.prefs.click = i; root.changed(root.prefs); }
+        }
+        Segmented {
+            label: @tr("Floating mini window");
+            hint: @tr("optional, always on top");
+            options: [@tr("Off"), @tr("Strip"), @tr("Pill")];
+            selected: root.prefs.floating;
+            picked(i) => { root.prefs.floating = i; root.changed(root.prefs); }
+        }
+
+        VerticalLayout {
+            spacing: 2px;
+            Text { text: @tr("In the popover"); font-weight: 600; color: Theme.text; font-size: 13px; }
+            Rectangle { height: 4px; }
+            Toggle {
+                label: @tr("Total speed and time left");
+                hint: "";
+                on: root.prefs.show-total;
+                flipped => { root.prefs.show-total = !root.prefs.show-total; root.changed(root.prefs); }
+            }
+            Toggle {
+                label: @tr("Pause until…");
+                hint: @tr("Quick pauses that resume on their own");
+                on: root.prefs.show-until;
+                flipped => { root.prefs.show-until = !root.prefs.show-until; root.changed(root.prefs); }
+            }
+            Toggle {
+                label: @tr("Finish everything by…");
+                hint: @tr("Deadline instead of a speed limit");
+                on: root.prefs.show-finish;
+                flipped => { root.prefs.show-finish = !root.prefs.show-finish; root.changed(root.prefs); }
+            }
+            Toggle {
+                label: @tr("Speed limit");
+                hint: "";
+                on: root.prefs.show-limit;
+                flipped => { root.prefs.show-limit = !root.prefs.show-limit; root.changed(root.prefs); }
+            }
+            Toggle {
+                label: @tr("Sleep when done");
+                hint: root.sleep-unavailable
+                    ? @tr("Not allowed for Haul's Flatpak yet, so it isn't shown")
+                    : @tr("Puts the computer to sleep after the queue");
+                on: root.prefs.show-sleep;
+                flipped => { root.prefs.show-sleep = !root.prefs.show-sleep; root.changed(root.prefs); }
+            }
+            if root.sleep-unavailable: Text {
+                text: @tr("The sandbox can't put the computer to sleep unless you allow it, in a terminal: {}", "flatpak override --user --system-talk-name=org.freedesktop.login1 com.amazynk.Haul");
+                wrap: word-wrap;
+                color: Theme.muted;
+                font-size: 11.5px;
+            }
+        }
+
+        if root.prefs.show-until: VerticalLayout {
+            spacing: 7px;
+            HorizontalLayout {
+                Text { text: @tr("“Pause until” choices"); font-weight: 600; color: Theme.text; font-size: 13px; horizontal-stretch: 1; }
+                Text { text: @tr("pick any"); color: Theme.muted; font-size: 12px; }
+            }
+            for row in [[0, 1, 2], [3, 4, 5]]: HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                for i in row: Chip {
+                    choice: true;
+                    text: MiniText.until-labels[i];
+                    active: MiniText.bit(root.prefs.until-mask, i);
+                    clicked => {
+                        root.prefs.until-mask = MiniText.flip(root.prefs.until-mask, i);
+                        root.changed(root.prefs);
+                    }
+                }
+            }
+        }
+    }
+}
+
+component IconBar inherits Rectangle {
+    in property <float> fraction;
+    in property <color> fill;
+    height: 2px;
+    border-radius: 1px;
+    background: Theme.desk-track;
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.fraction, 0, 1);
+        border-radius: 1px;
+        background: root.fill;
+    }
+}
+
+/// A fake desktop: menu bar with Haul's icon, the popover, the floating window.
+export component MiniModePreview inherits Rectangle {
+    in property <[MiniItem]> items;
+    in property <MiniTotals> totals;
+    in property <MiniPrefs> prefs;
+    in property <[[int]]> until-rows;
+    in-out property <bool> popover-open: true;
+
+    callback pause-all();
+    callback resume-all();
+    callback pause-until(int);
+    callback finish-by(int, int, int);
+    callback clear-finish();
+    callback set-limit(int);
+    callback toggle-sleep();
+    callback open-main();
+
+    background: Theme.desk;
+    clip: true;
+    accessible-role: groupbox;
+    accessible-label: @tr("Preview");
+
+    VerticalLayout {
+        alignment: start;
+        Rectangle {
+            height: 30px;
+            background: Theme.desk-bar;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.desk-edge; }
+            HorizontalLayout {
+                alignment: end;
+                padding-left: 18px;
+                padding-right: 18px;
+                spacing: 16px;
+                Text { text: @tr("Wi-Fi"); color: Theme.desk-text; font-size: 12px; vertical-alignment: center; }
+                Text { text: "100%"; color: Theme.desk-text; font-size: 12px; vertical-alignment: center; }
+                icon := Rectangle {
+                    y: 3px;
+                    height: 24px;
+                    border-radius: 6px;
+                    background: root.popover-open ? Theme.desk-active : transparent;
+                    accessible-role: button;
+                    accessible-label: @tr("Haul in the menu bar");
+                    accessible-expandable: true;
+                    accessible-expanded: root.popover-open;
+                    accessible-action-default => { root.popover-open = !root.popover-open; }
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        spacing: 6px;
+                        if (root.prefs.icon == 0 || root.prefs.icon == 2) && root.items.length > 0: VerticalLayout {
+                            width: 18px;
+                            alignment: start;
+                            padding-top: 7px;
+                            spacing: 2px;
+                            for item[i] in root.items: IconBar {
+                                visible: i < 3;
+                                height: i < 3 ? 2px : 0;
+                                fraction: item.fraction;
+                                fill: root.prefs.lane-colours ? Lane.colour(item.lane) : Theme.desk-ink;
+                            }
+                        }
+                        // The icon whenever there are no lanes or speed to show.
+                        if root.prefs.icon == 3 || (root.prefs.icon != 1 && root.items.length == 0): HaulMark {
+                            y: 4px;
+                            ink: Theme.desk-ink;
+                        }
+                        if root.prefs.icon == 1 || root.prefs.icon == 2: Text {
+                            text: root.totals.paused ? @tr("paused") : root.totals.speed;
+                            font-family: Theme.mono-font;
+                            font-size: 11.5px;
+                            color: Theme.desk-ink;
+                            vertical-alignment: center;
+                        }
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.popover-open = !root.popover-open; }
+                    }
+                    Focus {
+                        radius: 6px;
+                        outset: -1px;
+                        activate => { root.popover-open = !root.popover-open; }
+                    }
+                }
+                Text { text: @tr("Wed 21:14"); color: Theme.desk-text; font-size: 12px; vertical-alignment: center; }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+    }
+
+    if root.popover-open: PopoverCard {
+        x: max(16px, root.width - self.width - 28px);
+        y: 38px;
+        height: self.preferred-height;
+        items: root.items;
+        totals: root.totals;
+        prefs: root.prefs;
+        until-rows: root.until-rows;
+        pause-all => { root.pause-all(); }
+        resume-all => { root.resume-all(); }
+        pause-until(i) => { root.pause-until(i); }
+        finish-by(d, h, m) => { root.finish-by(d, h, m); }
+        clear-finish => { root.clear-finish(); }
+        set-limit(i) => { root.set-limit(i); }
+        toggle-sleep => { root.toggle-sleep(); }
+        open-main => { root.open-main(); }
+    }
+
+    if root.prefs.floating == 0: VerticalLayout {
+        x: 24px;
+        y: root.height - self.height - 22px;
+        width: root.width - 48px;
+        height: self.preferred-height;
+        spacing: 4px;
+        alignment: start;
+        Text { text: @tr("Preview"); font-family: Theme.heading-font; font-weight: 700; font-size: 14px; color: Theme.desk-ink; }
+        Text {
+            wrap: word-wrap;
+            color: Theme.desk-text;
+            font-size: 12.5px;
+            text: root.prefs.click == 0
+                ? @tr("Click the Haul icon in the menu bar to open or close the popover. Its menu has Open Haul, Pause all and Quit.")
+                : @tr("Clicking the icon opens the Haul window; the popover is in the icon's menu.");
+        }
+    }
+
+    if root.prefs.floating == 1: StripCard {
+        x: root.width - self.width - 24px;
+        y: root.height - self.height - 24px;
+        width: 300px;
+        height: self.preferred-height;
+        items: root.items;
+        totals: root.totals;
+    }
+
+    if root.prefs.floating == 2: PillCard {
+        x: root.width - self.width - 24px;
+        y: root.height - self.height - 24px;
+        items: root.items;
+        totals: root.totals;
+    }
+}

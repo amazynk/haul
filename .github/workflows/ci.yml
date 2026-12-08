@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_WARNINGS: deny
+
+jobs:
+  check:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # No DRM handling, site-specific code, platform names or real video IDs; rules in the script.
+      - run: .github/scripts/content-guard.sh
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - name: Check translation catalogs against the current UI
+        run: |
+          sudo apt-get update && sudo apt-get install -y gettext
+          python3 crates/haul-ui-markup/tools/extract.py
+          git diff --exit-code -- crates/haul-ui-markup/translations
+      - run: cargo fmt --all --check
+      - run: cargo lint
+      - name: Third-party licences are current
+        run: |
+          python3 packaging/third-party.py "$RUNNER_TEMP/third-party.md"
+          diff -u THIRD-PARTY-LICENSES.md "$RUNNER_TEMP/third-party.md"
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - run: cargo nextest run --workspace --no-fail-fast
+
+  features:
+    name: feature combinations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-hack
+      # Every crate alone with each of its features (e.g. `haul` headless without `gui`), so
+      # no crate relies on a feature another workspace member happens to enable.
+      - run: cargo hack check --workspace --each-feature --no-dev-deps
+
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: a11y
+      # Slint's element queries need its debug info, which normal builds leave out.
+      - run: cargo test -p haul-ui --test accessibility
+        env:
+          SLINT_EMIT_DEBUG_INFO: '1'
+
+  bench:
+    name: benchmark gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: bench-gate
+      # Release code without fat LTO: same optimisation level, a fraction of the link time.
+      - run: >-
+          cargo build --locked --profile bench-gate -p haul-app --no-default-features
+          -p haul-testkit --bin haul --example serve
+          --config 'profile.bench-gate.inherits="release"'
+          --config 'profile.bench-gate.lto="thin"'
+          --config 'profile.bench-gate.codegen-units=16'
+      - run: python3 bench/gate.py --out bench-gate.json
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: bench-gate
+          path: bench-gate.json
+          if-no-files-found: ignore
+
+  crash:
+    name: kill -9 resume
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release -p haul-app --test crash -- --nocapture
+        env:
+          HAUL_CRASH_ROUNDS: 60
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci && npm run typecheck && npm test && ./build all
+        working-directory: extension
+
+  packaging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y desktop-file-utils appstream
+      - run: desktop-file-validate packaging/linux/com.amazynk.Haul.desktop
+      - run: appstreamcli validate --no-net packaging/linux/com.amazynk.Haul.metainfo.xml
+      - run: python3 -m unittest discover -s packaging/tests
+      - run: shellcheck packaging/*.sh packaging/macos/*.sh
+      - run: python3 -c "import plistlib, sys; [plistlib.load(open(f, 'rb')) for f in sys.argv[1:]]" packaging/macos/*.plist
+      - uses: raven-actions/actionlint@v2

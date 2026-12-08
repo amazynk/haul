@@ -1,0 +1,163 @@
+import { ComboBox, ListView } from "std-widgets.slint";
+import { Button } from "../controls.slint";
+import { Pick } from "../finish.slint";
+import { Focus } from "../focus.slint";
+import { Modal } from "../modal.slint";
+import { Theme } from "../theme.slint";
+import { Icon, Icons, KindTile } from "widgets.slint";
+
+export struct ReviewRow {
+    index: int,
+    name: string,
+    source: string,
+    kind: int,
+    status: string,
+    size: string,
+    available: bool,
+    checked: bool,
+}
+
+export global ReviewUi {
+    in-out property <bool> open;
+    in-out property <[ReviewRow]> rows;
+    in-out property <[string]> types;
+    in-out property <int> scope;
+    in-out property <string> summary;
+    in-out property <string> total;
+    in-out property <string> folder;
+    in-out property <string> submit-label;
+    in-out property <bool> can-submit;
+    in-out property <bool> can-select;
+    in-out property <bool> all-checked;
+    callback filter(int);
+    callback toggle(int);
+    callback select-all();
+    callback choose-folder();
+    callback dismiss();
+    callback confirm();
+}
+
+component FileChoice inherits Rectangle {
+    in property <ReviewRow> data;
+    height: 52px;
+    background: touch.has-hover && root.data.available ? Theme.elev-hover : transparent;
+    accessible-role: checkbox;
+    accessible-label: root.data.name + ", " + root.data.source + ", " + root.data.status + ", " + root.data.size;
+    accessible-checked: root.data.checked;
+    accessible-checkable: true;
+    accessible-enabled: root.data.available;
+    accessible-action-default => { if root.data.available { ReviewUi.toggle(root.data.index); } }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 16px; height: 16px; border-radius: 4px;
+                border-width: root.data.checked ? 0px : 1px;
+                border-color: root.data.available ? Theme.muted : Theme.line-strong;
+                background: root.data.checked ? Theme.accent : Theme.field;
+                if root.data.checked: Icon {
+                    x: 2px; y: 2px; width: 12px; height: 12px;
+                    commands: Icons.check; color: Theme.on-accent;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            KindTile { width: 30px; height: 30px; small: true; kind: root.data.kind; }
+        }
+        VerticalLayout {
+            alignment: center; spacing: 2px; horizontal-stretch: 1; min-width: 0px;
+            Text { text: root.data.name; font-weight: 600; font-size: 13px; color: Theme.text; overflow: elide; }
+            Text { text: root.data.source; font-size: 11px; color: Theme.muted; overflow: elide; }
+        }
+        Text {
+            text: root.data.status; color: Theme.soft-text; font-size: 12px;
+            vertical-alignment: center; horizontal-stretch: 0;
+        }
+        Text {
+            width: 86px; text: root.data.size; color: Theme.muted; font-size: 12px;
+            vertical-alignment: center; horizontal-alignment: right; overflow: elide;
+        }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.edge; }
+    touch := TouchArea {
+        enabled: root.data.available; mouse-cursor: pointer;
+        clicked => { ReviewUi.toggle(root.data.index); }
+    }
+    Focus {
+        enabled: root.data.available; outset: -2px;
+        activate => { ReviewUi.toggle(root.data.index); }
+    }
+}
+
+export component LinkReview inherits Modal {
+    accessible-label: @tr("Review links");
+    focus-first => { all.focus(); }
+    focus-last => { if ReviewUi.can-submit { confirm.focus(); } else { cancel.focus(); } }
+    cancel => { ReviewUi.dismiss(); }
+    VerticalLayout {
+        padding: 22px; spacing: 12px;
+        Text {
+            text: @tr("Review links"); color: Theme.text; font-family: Theme.heading-font;
+            font-size: 23px; font-weight: 600; horizontal-stretch: 1;
+        }
+        HorizontalLayout {
+            height: 30px; spacing: 6px;
+            all := Pick {
+                text: ReviewUi.types[0]; active: ReviewUi.scope == 0; choice: true;
+                clicked => { self.focus(); ReviewUi.filter(0); }
+            }
+            for i in (ReviewUi.types.length <= 4 ? max(0, ReviewUi.types.length - 1) : 0): Pick {
+                text: ReviewUi.types[i + 1]; active: i + 1 == ReviewUi.scope; choice: true;
+                clicked => { self.focus(); ReviewUi.filter(i + 1); }
+            }
+            if ReviewUi.types.length > 4: ComboBox {
+                accessible-label: @tr("File type");
+                model: ReviewUi.types; current-index: ReviewUi.scope;
+                selected(_) => { ReviewUi.filter(self.current-index); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                text: ReviewUi.all-checked ? @tr("Select none") : @tr("Select all");
+                enabled: ReviewUi.can-select;
+                clicked => { ReviewUi.select-all(); }
+            }
+        }
+        Text { text: ReviewUi.summary; color: Theme.soft-text; font-size: 13px; accessible-live-region: polite; }
+        Rectangle {
+            vertical-stretch: 1; min-height: 50px;
+            background: Theme.surface; border-width: 1px; border-color: Theme.edge; border-radius: 8px; clip: true;
+            ListView {
+                x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px;
+                accessible-label: @tr("Files to review");
+                for file in ReviewUi.rows: FileChoice { data: file; }
+            }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            VerticalLayout { alignment: center; Icon { commands: Icons.folder; } }
+            VerticalLayout {
+                alignment: center; horizontal-stretch: 1; min-width: 0px;
+                Text { text: @tr("Save to"); color: Theme.muted; font-size: 11px; }
+                Text { text: ReviewUi.folder; color: Theme.text; overflow: elide; font-size: 13px; }
+            }
+            Button { text: @tr("Choose folder…"); clicked => { ReviewUi.choose-folder(); } }
+        }
+        Rectangle { height: 1px; background: Theme.edge; }
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: ReviewUi.total; color: Theme.soft-text; font-size: 12px;
+                vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
+            }
+            cancel := Button { text: @tr("Cancel"); clicked => { ReviewUi.dismiss(); } }
+            confirm := Button {
+                text: ReviewUi.submit-label; primary: true; enabled: ReviewUi.can-submit;
+                clicked => { ReviewUi.confirm(); }
+            }
+        }
+    }
+}

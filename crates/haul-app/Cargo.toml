@@ -1,0 +1,70 @@
+[package]
+name = "haul-app"
+description = "The `haul` binary: engine host, main window and tray in one process, plus the CLI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "haul"
+path = "src/main.rs"
+
+[features]
+default = ["gui"]
+# Without it, `haul` runs headless only (servers, NAS boxes).
+gui = ["dep:haul-ui", "dep:slint"]
+
+[dependencies]
+haul-cli.workspace = true
+haul-host.workspace = true
+haul-ipc.workspace = true
+haul-lan.workspace = true
+haul-native.workspace = true
+haul-native-host.workspace = true
+haul-platform.workspace = true
+haul-rpc.workspace = true
+haul-store.workspace = true
+haul-types.workspace = true
+haul-ui = { workspace = true, optional = true }
+anyhow.workspace = true
+clap.workspace = true
+directories.workspace = true
+slint = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "signal", "sync", "time"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+velopack.workspace = true
+
+[dev-dependencies]
+haul-testkit.workspace = true
+# The demo recorder (`examples/record.rs`): a local torrent swarm, PNG frames, the checksum.
+haul-torrent = { workspace = true, features = ["testing"] }
+png = "0.18.1"
+sha2.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
+
+[[example]]
+name = "record"
+required-features = ["gui"]
+
+[lints]
+workspace = true
+
+# `cargo deb -p haul-app --no-build` after `cargo build --release -p haul-app -p haul-native-host`.
+[package.metadata.deb]
+name = "haul"
+maintainer = "Amazynk <help@amazynk.com>"
+copyright = "Haul contributors"
+extended-description = "Haul downloads files over multiple connections and resumes interrupted transfers. The Saving view tracks active downloads and torrents. Finished files appear in your library."
+section = "net"
+priority = "optional"
+depends = "$auto"
+assets = [
+    ["target/release/haul", "usr/bin/", "755"],
+    ["target/release/haul-native-host", "usr/bin/", "755"],
+    ["../../packaging/linux/com.amazynk.Haul.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/com.amazynk.Haul.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/linux/com.amazynk.Haul.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+]

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Haul
+GenericName=Download Manager
+Comment=Fast multi-connection downloads and torrents
+Exec=haul --gui %U
+Icon=com.amazynk.Haul
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=download;torrent;magnet;accelerator;
+MimeType=x-scheme-handler/magnet;application/x-bittorrent;
+StartupWMClass=haul
+SingleMainWindow=true
+Actions=background;
+
+[Desktop Action background]
+Name=Start in the background
+Exec=haul --background

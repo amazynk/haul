@@ -1,0 +1,87 @@
+// Data the Rust side feeds to every mini-mode surface.
+
+/// One filled stretch of a download's lane map, as fractions of the file.
+export struct MiniSeg {
+    start: float,
+    width: float,
+    // Index into `Theme.lanes`; -1 idle, -2 torrent, -3 finished.
+    lane: int,
+}
+
+export struct MiniItem {
+    name: string,
+    rate: string,
+    fraction: float,
+    // Index into `Theme.lanes`; -1 idle, -2 torrent.
+    lane: int,
+    torrent: bool,
+    paused: bool,
+    // The server is holding us back.
+    warn: bool,
+    segs: [MiniSeg],
+}
+
+export struct MiniTotals {
+    speed: string,
+    // "3 downloading", "paused until 23:00", …
+    label: string,
+    eta: string,
+    hidden: int,
+    paused: bool,
+    limit: string,
+    // Which `limit-labels` entry is in effect; -1 when none matches.
+    limit-index: int,
+    // Which `until-labels` entry is in effect; -1 when not paused until.
+    until-index: int,
+    sleep-when-done: bool,
+    // A Flatpak not given logind can't put the computer to sleep.
+    sleep-unavailable: bool,
+    // The link capacity is known, so "Half link" means something.
+    half-link: bool,
+    // "08:00 tomorrow" while a deadline is set, else empty.
+    finish: string,
+    // Where the deadline picker starts: the deadline, or tomorrow 08:00.
+    finish-day: int,
+    finish-hour: int,
+    finish-minute: int,
+}
+
+/// Mirrors `haul_ui::MiniModeSettings`; enums travel as option indices.
+export struct MiniPrefs {
+    // Lanes, Speed, Lanes + speed, Icon only.
+    icon: int,
+    lane-colours: bool,
+    // 3, 5, all.
+    count: int,
+    // Opens popover, opens Haul.
+    click: int,
+    // Off, Strip, Pill.
+    floating: int,
+    show-total: bool,
+    show-until: bool,
+    show-finish: bool,
+    show-limit: bool,
+    show-sleep: bool,
+    // Bit i set: `until-labels[i]` is offered in the popover.
+    until-mask: int,
+}
+
+export global MiniText {
+    out property <[string]> until-labels: [
+        @tr("1 hour"),
+        @tr("Tonight 23:00"),
+        @tr("Tomorrow 08:00"),
+        @tr("On trusted Wi-Fi"),
+        @tr("On AC power"),
+        @tr("Next restart"),
+    ];
+    out property <[string]> limit-labels: [@tr("Off"), @tr("Half link"), @tr("{} MB/s", 10), @tr("{} MB/s", 2)];
+
+    public pure function bit(mask: int, i: int) -> bool {
+        Math.mod(Math.floor(mask / Math.pow(2, i)), 2) == 1
+    }
+
+    public pure function flip(mask: int, i: int) -> int {
+        bit(mask, i) ? mask - Math.pow(2, i) : mask + Math.pow(2, i)
+    }
+}

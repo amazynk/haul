@@ -1,0 +1,438 @@
+import { Theme } from "../theme.slint";
+
+export enum Tone { normal, muted, accent, warn, bad, ok, torrent, violet }
+
+// Colour of a segment map: lane colours while live, flat otherwise.
+export enum MapTone { live, done, idle }
+
+// One lane of the segment map, as fractions of the file.
+export struct Seg {
+    x: float,
+    w: float,
+    conn: int,
+    glow: bool,
+}
+
+export struct RowData {
+    id: string,
+    name: string,
+    torrent: bool,
+    video: bool,
+    // The file matched its checksum.
+    verified: bool,
+    size-text: string,
+    size-short: string,
+    speed: string,
+    eta: string,
+    status: string,
+    short: string,
+    tone: Tone,
+    warn: bool,
+    map-tone: MapTone,
+    segs: [Seg],
+    pieces: [float],
+    spark: string,
+    can-toggle: bool,
+    paused: bool,
+    has-folder: bool,
+    // Queued and can move earlier or later in the queue.
+    can-up: bool,
+    can-down: bool,
+    // Priority and named queue when they aren't the defaults, e.g. "High · Overnight".
+    tag: string,
+    // Still waiting in the queue, so it can move to the top or bottom.
+    can-reorder: bool,
+    // HTTP or torrent, not failed: it can play while downloading.
+    can-play: bool,
+    // The kind of file, for its tile: 0 video, 1 audio, 2 image, 3 archive, 4 document,
+    // 5 program, 6 disc image, 7 torrent, anything else other.
+    kind: int,
+    // Where it comes from and how far along: "media.example.org · 517 MB of 812 MB · 63%".
+    sub: string,
+    // It needs the user: the button's words and what it does ("login", "refresh",
+    // "passphrase", "unpack-password", "allow"); empty when nothing is needed.
+    need: string,
+    need-act: string,
+    // Moving bytes now (or seeding): the rate column shows.
+    live: bool,
+}
+
+export struct NavItem {
+    key: string,
+    label: string,
+    count: int,
+    tone: Tone,
+}
+
+export struct Badge {
+    text: string,
+    tone: Tone,
+}
+
+export struct Stat {
+    label: string,
+    value: string,
+    copy-label: string,
+}
+
+export struct LaneRow {
+    label: string,
+    conn: int,
+    text: string,
+    rate: string,
+    fill: float,
+    dim: bool,
+}
+
+// One file of a torrent.
+export struct FileRow {
+    name: string,
+    size: string,
+    fill: float,
+}
+
+export struct Detail {
+    id: string,
+    name: string,
+    host: string,
+    url: string,
+    path: string,
+    torrent: bool,
+    badges: [Badge],
+    map-tone: MapTone,
+    segs: [Seg],
+    pieces: [float],
+    stats: [Stat],
+    // What the stats are about: "Sharing back", "Recording".
+    stats-title: string,
+    // A finished torrent still uploading: the file is usable, like any finished one.
+    seeding: bool,
+    graph-line: string,
+    graph-area: string,
+    peak: string,
+    lanes-title: string,
+    lanes: [LaneRow],
+    files: [FileRow],
+    files-title: string,
+    note-title: string,
+    note: string,
+    warn: bool,
+    // The note is a failure the community may be able to help with.
+    ask-help: bool,
+    can-toggle: bool,
+    paused: bool,
+    has-folder: bool,
+    // Paused or failed over HTTP, so a fresh link can replace the old one.
+    can-refresh: bool,
+    // The site wants a login; `login-failed` when it refused the last one.
+    login: bool,
+    login-failed: bool,
+    login-host: string,
+    // "Finished at 14:03 · took 3 min", once done.
+    finished: string,
+    // An SFTP key wants its passphrase.
+    passphrase: bool,
+    // Queue place and priority: 0 low, 1 normal, 2 high; the named queue, empty for the main one.
+    priority: int,
+    queue: string,
+    can-reorder: bool,
+    can-up: bool,
+    can-down: bool,
+    // The task's own limit in MB/s as typed, empty for none.
+    limit: string,
+    // "Rules: Videos, Big files", empty when none applied.
+    rules: string,
+    // Why it isn't faster: a translated verdict, and the numbers behind it.
+    verdict: string,
+    verdict-details: string,
+    // Dropped slow connections and endgame races, one short line each.
+    conn-notes: [string],
+    // Why it looks like another download, and that one's id (empty when gone).
+    duplicate: string,
+    duplicate-of: string,
+    // Stopped as a duplicate: "Download anyway" applies.
+    can-allow: bool,
+    // What the safety checks found, empty when nothing to say.
+    safety: string,
+    safety-warn: bool,
+    // Post-download commands and how they went, one per line.
+    hooks: string,
+    can-play: bool,
+    // The local URL players can open, once streaming.
+    stream-url: string,
+    // Unpacking with baler: 0 nothing to say, 1 can unpack, 2 waiting for other parts,
+    // 3 waiting to unpack, 4 unpacking, 5 needs a password, 6 wrong password, 7 unpacked,
+    // 8 couldn't unpack, 9 baler isn't installed (the one-time suggestion), 10 only baler's
+    // window can open it.
+    unpack: int,
+    // What to say about it, in words.
+    unpack-text: string,
+    // Unpacked into this file or folder: "Open" shows it.
+    unpack-into: string,
+    // baler's window is installed: "Open in Baler".
+    can-open-baler: bool,
+    // Getting baler: what's happening, or why it failed.
+    baler-note: string,
+    // Post-download Zynk action status, warning flag, and any created web-share URL.
+    zynk-text: string,
+    zynk-warn: bool,
+    zynk-link: string,
+    // The panel's header and preview: "ARCHIVE · HTTP/2", the kind of file and its extension.
+    caption: string,
+    kind: int,
+    ext: string,
+    // Finished: the panel leads with where it came from instead of progress.
+    done: bool,
+    // Progress for the header: "37", "6.12 GB of 16.4 GB", the rate and the time left.
+    percent: string,
+    of-text: string,
+    rate: string,
+    left: string,
+    // "How Haul saves it", step by step.
+    // "Where it came from" and "File": label and value pairs.
+    origin: [Stat],
+    file-info: [Stat],
+    // The preview's picture, once finished: see `LibItem.thumb`.
+    thumb: image,
+}
+
+// A finished item in the library, or something saving on a followed playlist's page.
+export struct LibItem {
+    marked: bool,
+    id: string,
+    title: string,
+    // Where it came from: the site, the playlist, or the torrent.
+    source: string,
+    // "34 min ago", "yesterday", "Nov 30".
+    when: string,
+    size: string,
+    // The kind of file, for its tile: 0 video, 1 audio, 2 image, 3 archive, 4 document,
+    // 5 program, 6 disc image, 7 torrent, anything else other.
+    kind: int,
+    // Upper-case extension shown over the item's picture, e.g. "MP4".
+    ext: string,
+    verified: bool,
+    // Not looked at yet.
+    fresh: bool,
+    has-folder: bool,
+    can-play: bool,
+    // Still saving, this far along.
+    saving: bool,
+    fraction: float,
+    // Made from the finished file: a video's frame, a cover, a picture. Empty until then.
+    thumb: image,
+}
+
+// Items finished on the same day, or one group of a followed playlist's page.
+export struct LibSection {
+    title: string,
+    // "970 MB", or "All new · 970 MB", on the right.
+    note: string,
+    // Every item is new: the note says so once, and the items drop their dots.
+    all-fresh: bool,
+    items: [LibItem],
+}
+
+// One line of the Saving view: a group's header, or a download.
+export struct SaveItem {
+    marked: bool,
+    header: bool,
+    // The group: its title, how many, a note on the right and its tone ("Needs you" warns).
+    title: string,
+    count: int,
+    note: string,
+    tone: Tone,
+    row: RowData,
+}
+
+// A followed playlist in the sidebar.
+export struct FollowItem {
+    key: string,
+    title: string,
+    // The avatar: a letter on one of the lane colours.
+    letter: string,
+    hue: int,
+    // New items not looked at yet.
+    count: int,
+    checking: bool,
+    failed: bool,
+}
+
+// The page of a followed playlist: what it is and how it's checked.
+export struct FollowHead {
+    key: string,
+    title: string,
+    url: string,
+    letter: string,
+    hue: int,
+    // "38 saved · 21.6 GB · Checked 52 min ago · Next check in 23 h"
+    stats: string,
+    on: bool,
+    // How often, as in `PageFind.watch-every`.
+    every: int,
+    checking: bool,
+    // What the last check found, or why it couldn't run.
+    note: string,
+    failed: bool,
+    // New videos held back by "at most".
+    pending: int,
+}
+
+// The Library heading's link to what is still saving.
+export struct SavingStrip {
+    count: int,
+    // Downloads that need the user.
+    needs: int,
+}
+
+// What a link in the search field becomes, shown before it's saved.
+export struct SaveCard {
+    shown: bool,
+    // "File · HTTPS", "Torrent · Magnet link", "Web page · yt-dlp".
+    kind-text: string,
+    title: string,
+    meta: string,
+    kind: int,
+    // How Haul saves it and where it lands: "Haul", "Resumable", "~/Downloads".
+    chips: [string],
+    // Why it can't be saved as it is, e.g. yt-dlp isn't there.
+    note: string,
+    // A page that yt-dlp reads: "Find video…" opens the Save sheet on it.
+    page: bool,
+    many: bool,
+}
+
+// A program Haul works with, on the Tools page.
+export struct ToolCard {
+    key: string,
+    name: string,
+    version: string,
+    about: string,
+    // "Official release, checksum matches", "Found on your PATH", "Not installed".
+    source: string,
+    ok: bool,
+    // "Updating…", an error, or when it last changed.
+    status: string,
+    warn: bool,
+    busy: bool,
+    // Buttons: the first does `act`, the second `act2`; empty hides them.
+    act: string,
+    act-label: string,
+    act2: string,
+    act2-label: string,
+}
+
+// One video of a playlist in the picker.
+export struct EntryRow {
+    title: string,
+    // Duration, size and date, where known.
+    info: string,
+    selected: bool,
+    // Downloaded before.
+    seen: bool,
+}
+
+// One format yt-dlp found on a page.
+export struct FormatRow {
+    id: string,
+    label: string,
+    detail: string,
+}
+
+// "Find video on this page" in the add dialog.
+export struct PageFind {
+    // 0 not asked, 1 looking, 2 found, 3 failed.
+    state: int,
+    url: string,
+    title: string,
+    // Duration and format count.
+    info: string,
+    error: string,
+    formats: [FormatRow],
+    // The format picked by default (yt-dlp's best).
+    best: string,
+    // Failed because yt-dlp isn't installed: offer to get it.
+    ytdlp-missing: bool,
+    // Getting yt-dlp: what's happening, empty when nothing is.
+    ytdlp-job: string,
+    // A live stream: it records until stopped, or for as long as asked.
+    live: bool,
+    // The link is a playlist or channel.
+    playlist: bool,
+    // Its site allows whole playlists; otherwise `policy-note` says why not.
+    bulk: bool,
+    policy-note: string,
+    // The terms page the note comes from, empty if none.
+    policy-source: string,
+    // The videos that pass the filters, and how many are chosen ("12 of 40 chosen").
+    entries: [EntryRow],
+    chosen: string,
+    // Filters, as typed.
+    only-new: bool,
+    from-date: string,
+    to-date: string,
+    max-count: string,
+    // 0 best, 1 up to 1080p, 2 up to 720p, 3 up to 480p, 4 audio only.
+    quality: int,
+    // Also check it for new videos from now on, and how often: 0 every 6 hours, 1 daily,
+    // 2 weekly.
+    watch: bool,
+    watch-every: int,
+}
+
+// What the add dialog collects; Rust checks it.
+export struct AddForm {
+    links: string,
+    mirrors: string,
+    checksum: string,
+    user: string,
+    password: string,
+    // 0 low, 1 normal, 2 high.
+    priority: int,
+    // Named queue, empty for the main one.
+    queue: string,
+    // A format found on the page; empty adds the link as it is.
+    format-id: string,
+    // A video was found and is to be used (format-id then picks among what was found).
+    found: bool,
+    // A live stream stops recording after this many minutes; 0 records until stopped.
+    record-mins: int,
+    // Post-download Zynk action: 0 none, 1 send picker, 2 share link form, 3 send to target, 4 CLI web link.
+    zynk-mode: int,
+    zynk-target: string,
+}
+
+// A note at the bottom of the window with up to two actions.
+export struct ToastData {
+    id: int,
+    text: string,
+    // ok: a check, bad: a warning, anything else: a dot.
+    tone: Tone,
+    action: string,
+    second: string,
+}
+
+// Status tones and lane colours for the main window.
+export global Ui {
+    pure public function tone(t: Tone) -> color {
+        if t == Tone.muted { return Theme.muted; }
+        if t == Tone.accent { return Theme.accent; }
+        if t == Tone.warn { return Theme.warn-soft; }
+        if t == Tone.bad { return Theme.bad-soft; }
+        if t == Tone.ok { return Theme.ok-soft; }
+        if t == Tone.torrent { return Theme.torrent-soft; }
+        if t == Tone.violet { return Theme.violet; }
+        return Theme.soft-text;
+    }
+
+    pure public function hue(i: int) -> color {
+        return Theme.lanes[Math.mod(i, Theme.lanes.length)];
+    }
+
+    pure public function lane(conn: int, map: MapTone) -> color {
+        if map == MapTone.done { return Theme.done-lane; }
+        if map == MapTone.idle { return Theme.idle-lane; }
+        if conn < 0 { return Theme.done-lane; }
+        return Theme.lanes[Math.mod(conn, Theme.lanes.length)];
+    }
+}
