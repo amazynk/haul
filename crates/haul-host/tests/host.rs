@@ -146,8 +146,12 @@ async fn remove_deletes_files() {
     add(&client, url(&fast, "done.bin"), false);
     add(&client, url(&slow, "partial.bin"), false);
 
+    // Once the finished one has been checked, nothing else touches its file.
     let snap = wait(&mut client, |s| {
-        s.tasks.len() == 2 && s.tasks[0].state == State::Done && s.tasks[1].state == State::Running
+        s.tasks.len() == 2
+            && s.tasks[0].state == State::Done
+            && s.tasks[0].safety.is_some()
+            && s.tasks[1].state == State::Running
     })
     .await;
     let done = setup.downloads().join("done.bin");

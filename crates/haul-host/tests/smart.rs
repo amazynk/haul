@@ -172,7 +172,8 @@ async fn reviewed_batch_restores_a_deleted_file_in_the_selected_folder() {
     let (mut client, host) = setup.start(3);
     let link = url(&srv, "workbook.pdf");
     add(&client, link.clone(), false);
-    let snap = wait(&mut client, |s| all_done(s, 1)).await;
+    // Checked as well as done, so the host has let go of the file.
+    let snap = wait(&mut client, |s| all_done(s, 1) && s.tasks[0].safety.is_some()).await;
     std::fs::remove_file(snap.tasks[0].path.as_ref().unwrap()).unwrap();
     let dir = setup.dir.path().join("Workshop");
     configure(&mut client, |s| s.categorise = true).await;

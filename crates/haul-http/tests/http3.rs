@@ -114,6 +114,7 @@ async fn race(tcp_rate: u64, quic_rate: u64) -> Option<&'static str> {
     Download::new(source, Target::File(dest.clone())).options(options()).progress(tx).run().await.unwrap();
     assert_pattern(&dest, 48 * MIB);
     assert!(h3.stats().connections >= 1, "HTTP/3 was tried: {:?}", h3.stats());
+    eprintln!("race {quic_rate} {tcp_rate}: h3 {:?}, tcp {:?}, {:?}", h3.stats(), tcp.stats(), *rx.borrow());
     rx.borrow().protocol
 }
 

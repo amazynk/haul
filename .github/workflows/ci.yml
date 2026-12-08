@@ -24,5 +24,5 @@ jobs:
         with:
           tool: cargo-nextest
       - run: >-
-          cargo nextest run -p haul-host -p haul-http --no-fail-fast
-          -E "test(remove_deletes_files) | test(reviewed_batch_restores) | test(pac_fails_over) | test(auto_keeps_http3) | test(auto_drops_http3)"
+          cargo nextest run -p haul-host -p haul-http -p haul-platform --no-fail-fast
+          -E "test(remove_deletes_files) | test(reviewed_batch_restores) | test(pac_fails_over) | test(auto_keeps_http3) | test(auto_drops_http3) | test(marking_never) | package(haul-platform)"

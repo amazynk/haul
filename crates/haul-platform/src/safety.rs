@@ -33,6 +33,16 @@ pub fn zone_identifier(url: &str, referrer: Option<&str>) -> String {
 
 #[cfg(windows)]
 fn mark(path: &Path, url: &str, referrer: Option<&str>) -> io::Result<bool> {
+    use std::os::windows::fs::OpenOptionsExt as _;
+    // Writing a stream creates its file when that is gone, which would bring back a download
+    // deleted a moment ago. Holding the file, or folder, without sharing deletion rules that out.
+    const SHARE_READ_WRITE: u32 = 0x1 | 0x2;
+    const BACKUP_SEMANTICS: u32 = 0x0200_0000;
+    let _held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(SHARE_READ_WRITE)
+        .custom_flags(BACKUP_SEMANTICS)
+        .open(path)?;
     let mut stream = path.as_os_str().to_owned();
     stream.push(":Zone.Identifier");
     match std::fs::write(&stream, zone_identifier(url, referrer)) {
@@ -268,6 +278,23 @@ mod tests {
                 assert_eq!(mark, "https://x.org/a.bin");
             }
         }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn marking_never_brings_a_deleted_file_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a.bin");
+        std::fs::write(&file, b"x").unwrap();
+        assert!(mark_origin(&file, "https://me:pw@x.org/a.bin", None).unwrap());
+        let mut stream = file.clone().into_os_string();
+        stream.push(":Zone.Identifier");
+        assert_eq!(std::fs::read_to_string(&stream).unwrap(), zone_identifier("https://x.org/a.bin", None));
+        assert!(mark_origin(dir.path(), "https://x.org/", None).unwrap());
+
+        std::fs::remove_file(&file).unwrap();
+        assert!(mark_origin(&file, "https://x.org/a.bin", None).is_err());
+        assert!(!file.exists());
     }
 
     #[cfg(unix)]
