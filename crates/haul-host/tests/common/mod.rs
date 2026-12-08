@@ -285,7 +285,10 @@ pub async fn until(
         }
     };
     // Generous: a busy machine only makes the host slower, and a wait that holds returns at once.
-    tokio::time::timeout(Duration::from_mins(3), wait).await.expect("timed out waiting for host")
+    match tokio::time::timeout(Duration::from_mins(3), wait).await {
+        Ok(snap) => snap,
+        Err(_) => panic!("timed out waiting for host; its tasks: {:#?}", client.latest().tasks),
+    }
 }
 
 pub async fn wait(client: &mut Client, ok: impl Fn(&Snapshot) -> bool) -> Snapshot {
