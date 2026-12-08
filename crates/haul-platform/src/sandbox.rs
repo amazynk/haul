@@ -184,6 +184,7 @@ mod tests {
         xdg-config/chromium/NativeMessagingHosts:create;/media/disk:ro;!home;\n";
 
     #[test]
+    #[cfg_attr(windows, ignore = "Flatpak paths are Unix paths")]
     fn shares_only_what_it_was_granted() {
         let sandbox = Sandbox::parse(INFO, &Fake);
         assert_eq!(sandbox.app, "com.amazynk.Haul");

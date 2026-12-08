@@ -10,7 +10,7 @@ use bytes::Bytes;
 use http::Response;
 use http_body_util::BodyExt;
 use quinn::{Endpoint, crypto::rustls::QuicServerConfig};
-use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
+use rcgen::{BasicConstraints, CertificateParams, DnType, IsCa, Issuer, KeyPair};
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 
 use crate::server::{Counters, File, handle};
@@ -28,6 +28,8 @@ pub(crate) fn certified() -> io::Result<(Vec<u8>, rustls::ServerConfig)> {
     let ca_key = KeyPair::generate().map_err(io::Error::other)?;
     let mut ca_params = CertificateParams::new(Vec::new()).map_err(io::Error::other)?;
     ca_params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+    // Windows finds an issuer by name, so the CA must not share the leaf's default one.
+    ca_params.distinguished_name.push(DnType::CommonName, "Haul test CA");
     let ca = ca_params.self_signed(&ca_key).map_err(io::Error::other)?;
     let issuer = Issuer::new(ca_params, ca_key);
 

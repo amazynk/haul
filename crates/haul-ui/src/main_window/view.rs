@@ -1616,6 +1616,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(windows, ignore = "the pasted paths are Unix paths")]
     fn pasted_torrent_files() {
         let text =
             "file:///home/me/My%20Files/a.torrent\n/tmp/b.TORRENT\nrelative.torrent\nmagnet:?xt=urn:btih:abc";

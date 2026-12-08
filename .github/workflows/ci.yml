@@ -21,7 +21,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Check translation catalogs against the current UI
         run: |
-          sudo apt-get update && sudo apt-get install -y gettext
+          sudo apt-get update && sudo apt-get install -y gettext libxkbcommon-dev libfontconfig-dev libdbus-1-dev
           python3 crates/haul-ui-markup/tools/extract.py
           git diff --exit-code -- crates/haul-ui-markup/translations
       - run: cargo fmt --all --check
@@ -45,6 +45,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libdbus-1-dev
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
@@ -57,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libdbus-1-dev
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
@@ -70,6 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libdbus-1-dev
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
         with:
@@ -112,6 +116,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libdbus-1-dev
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --release -p haul-app --test crash -- --nocapture

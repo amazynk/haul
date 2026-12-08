@@ -260,6 +260,7 @@ async fn a_video_plays_before_it_is_saved() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(windows, ignore = "the stand-in yt-dlp is a shell script")]
 async fn resolving_a_page_reports_formats_or_a_missing_ytdlp() {
     let setup = Setup::new();
     let mut config = setup.config(3);

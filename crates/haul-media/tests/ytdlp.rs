@@ -72,6 +72,7 @@ fn page_job(dir: &Path, ytdlp: &Path, format: Option<&str>) -> haul_media::Job {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(windows, ignore = "the stand-in yt-dlp is a shell script")]
 async fn resolves_formats_and_downloads_natively_or_through_ytdlp() {
     let audio: Vec<u8> = (0..300_000u32).map(|i| (i % 249) as u8).collect();
     let mut files = HashMap::new();
@@ -145,6 +146,7 @@ async fn says_when_ytdlp_is_missing() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(windows, ignore = "the stand-in yt-dlp is a shell script")]
 async fn ytdlp_errors_are_reported() {
     let tools = scratch();
     let script = tools.path().join("yt-dlp");
@@ -159,6 +161,7 @@ async fn ytdlp_errors_are_reported() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[cfg_attr(windows, ignore = "the stand-in yt-dlp is a shell script")]
 async fn a_playlist_link_is_never_fetched_as_one_video() {
     let tools = scratch();
     let json = r#"{"_type":"playlist","id":"c","title":"Channel","extractor_key":"YoutubeTab","entries":[]}"#;

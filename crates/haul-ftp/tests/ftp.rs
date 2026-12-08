@@ -14,7 +14,7 @@ use haul_ftp::{FtpConfig, FtpSource};
 use haul_testkit::pattern;
 use haul_types::{ByteRange, Credentials, Rate, Tunnel, TunnelKind};
 use libunftp::ServerBuilder;
-use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
+use rcgen::{BasicConstraints, CertificateParams, DnType, IsCa, Issuer, KeyPair};
 use tokio::{net::TcpListener, sync::watch};
 use unftp_core::auth::{AuthenticationError, Authenticator, Principal};
 use unftp_sbe_fs::Filesystem;
@@ -246,6 +246,8 @@ fn certificates(dir: &Path) -> (Vec<u8>, PathBuf, PathBuf) {
     let ca_key = KeyPair::generate().unwrap();
     let mut ca_params = CertificateParams::new(Vec::new()).unwrap();
     ca_params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+    // Windows finds an issuer by name, so the CA must not share the leaf's default one.
+    ca_params.distinguished_name.push(DnType::CommonName, "Haul test CA");
     let ca = ca_params.self_signed(&ca_key).unwrap();
     let issuer = Issuer::new(ca_params, ca_key);
     let key = KeyPair::generate().unwrap();

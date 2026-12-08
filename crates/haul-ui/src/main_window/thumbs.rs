@@ -417,7 +417,9 @@ mod tests {
         let (_, missing) = paths(dir.path(), 3);
         for (i, path) in [&old, &recent, &missing].into_iter().enumerate() {
             std::fs::write(path, if i == 2 { &b""[..] } else { &b"jpeg"[..] }).unwrap();
-            std::fs::File::open(path)
+            std::fs::File::options()
+                .write(true)
+                .open(path)
                 .unwrap()
                 .set_modified(std::time::UNIX_EPOCH + Duration::from_secs(60 + i as u64))
                 .unwrap();
