@@ -1,0 +1,1094 @@
+// Settings, as a panel over the main window: a page list on the left, one page at a time on the
+// right. Rust drives it through the `SettingsUi` and `More` globals.
+
+import { AboutSlint, Palette } from "std-widgets.slint";
+import { DesktopUi } from "../main/desktop.slint";
+import { Theme } from "../theme.slint";
+import { MiniItem, MiniPrefs, MiniTotals } from "../tray/model.slint";
+import { Chip } from "../tray/widgets.slint";
+import { MiniModePreview, MiniModeSettings, Segmented, Toggle } from "../tray/settings.slint";
+import { Focus } from "../focus.slint";
+import { Modal } from "../modal.slint";
+import { Icon, Icons, IconButton } from "../main/widgets.slint";
+import { Button, Field, Check } from "../controls.slint";
+import { PageHead, Section, Counter, Note, Page, ErrorText, AppRow } from "parts.slint";
+import {
+    More, QueueRow, SiteRow, RuleForm, RuleRow, LanPeerRow, LanFoundRow, ImportRow,
+    QueuesPage, SitesPage, RulesPage, NearbyPage, SafetyPage, AfterPage, SchedulePage, RemotePage, ImportPreview,
+} from "pages.slint";
+
+export { More, QueueRow, SiteRow, RuleForm, RuleRow, LanPeerRow, LanFoundRow, ImportRow }
+
+/// What the host does, as Settings edits it.
+export struct HostPrefs {
+    download-dir: string,
+    max-active: int,
+    max-connections: int,
+    categorise: bool,
+    keep-awake: bool,
+    // Haul picks downloads at once / connections per file by measuring.
+    auto-active: bool,
+    auto-connections: bool,
+}
+
+/// A per-host proxy as Settings lists it.
+export struct HostProxyRow {
+    host: string,
+    proxy: string,
+}
+export enum BrowserSetup { unavailable, checking, ready, no-browser, isolated, missing-host, failed }
+
+/// What Settings shows and does. Rust sets it on the main window, where the panel opens.
+export global SettingsUi {
+    // The panel is open over the main window.
+    in-out property <bool> open;
+    // General, Speed, Menu bar & mini mode, Browser, About, Network, Queues, Sites, Rules,
+    // Nearby computers, Safety, Scheduled starts, Remote control, Keyboard Shortcuts, Appearance,
+    // After a download.
+    in-out property <int> page;
+    callback page-changed(int);
+
+    in property <HostPrefs> host;
+    // "Auto · 4 now": what Auto chose for downloads at once.
+    in property <string> active-now;
+    // What the folder field shows; Rust resets it when the host's folder changes.
+    in-out property <string> folder-text;
+    callback configure(HostPrefs);
+    callback pick-folder();
+    callback open-folder();
+
+    // Preset labels for the speed limit, and which one is in effect (-1: a custom limit).
+    in property <[string]> limit-labels;
+    in property <int> limit-index;
+    in property <string> limit-text;
+    // The measured link speed, empty while unknown.
+    in property <string> capacity;
+    callback set-limit(int);
+    // Megabytes per second, as typed.
+    callback set-custom-limit(string);
+
+    in-out property <MiniPrefs> prefs;
+    in property <[MiniItem]> items;
+    in property <MiniTotals> totals;
+    in property <[[int]]> until-rows;
+    callback mini-changed(MiniPrefs);
+    callback pause-all();
+    callback resume-all();
+    callback pause-until(int);
+    callback finish-by(int, int, int);
+    callback clear-finish();
+    callback set-preview-limit(int);
+    callback toggle-sleep();
+    callback open-main();
+
+    // Store listings, hidden while empty.
+    in property <string> chrome-url;
+    in property <string> firefox-url;
+    in property <string> release-page;
+    in property <BrowserSetup> browser-setup;
+    in property <string> browser-error;
+    in property <string> browser-contact;
+    callback check-browser();
+    in property <string> install-command: "haul native-host install";
+
+    // Look and language: 0 follows the system; then Dark, Light / the bundled languages.
+    in-out property <int> theme-choice;
+    in-out property <int> language-choice;
+    in property <[string]> language-names;
+    callback look-changed(int, int);
+    // Downloads from another manager's export file.
+    callback import();
+    in property <string> import-status;
+
+    // Seeding: 0 until paused, 1 not at all, 2 up to a ratio.
+    in property <int> seed-mode;
+    in-out property <string> seed-ratio;
+    in property <string> seed-error;
+    callback set-seeding(int, string);
+
+    // Proxy: 0 none, 1 the system's, 2 the URL in `proxy-url`.
+    in property <int> proxy-mode;
+    in-out property <string> proxy-url;
+    in property <string> proxy-error;
+    callback set-proxy(int, string);
+    in property <[HostProxyRow]> host-proxies;
+    in property <string> host-proxy-error;
+    // host, proxy as typed.
+    callback add-host-proxy(string, string);
+    callback remove-host-proxy(int);
+    // Hosts with a saved login.
+    in property <[string]> logins;
+    callback forget-login(string);
+
+    // Desktop notifications, and links offered from the clipboard with the file types to offer.
+    in property <bool> notifications;
+    callback set-notifications(bool);
+    in property <bool> watch-clipboard;
+    callback set-watch-clipboard(bool);
+    in-out property <string> clipboard-types;
+    callback set-clipboard-types(string);
+
+    // Start at login and self-update, when the app provides them.
+    in property <bool> has-system;
+    in property <bool> autostart;
+    in property <string> autostart-error;
+    callback set-autostart(bool);
+    in property <string> update-text;
+    // The update button's label; hidden while empty.
+    in property <string> update-action;
+    // False where Haul can't update itself; hides the automatic switch.
+    in property <bool> can-update;
+    in property <bool> auto-update;
+    callback run-update();
+    callback set-auto-update(bool);
+
+    in property <string> version;
+    in property <string> project-url;
+    in property <bool> community;
+    // Nearby computers is offered. While it isn't, its page has no entry in the navigation.
+    in property <bool> nearby;
+    in property <bool> is-macos;
+    callback open-url(string);
+    callback open-community();
+    callback close-window();
+}
+
+// A page's link in the panel's list, styled as the main window's sidebar.
+component NavLink inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <int> page;
+    property <bool> active: SettingsUi.page == root.page;
+    height: 30px;
+    border-radius: 7px;
+    background: self.active ? Theme.nav-active : touch.has-hover ? Theme.side-hover : transparent;
+    accessible-role: tab;
+    accessible-label: self.text;
+    accessible-checkable: true;
+    accessible-checked: self.active;
+    accessible-item-selectable: true;
+    accessible-item-selected: self.active;
+    accessible-action-default => { self.pick(); }
+    forward-focus: ring;
+
+    function pick() {
+        SettingsUi.page = root.page;
+        SettingsUi.page-changed(root.page);
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pick(); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { commands: root.icon; color: root.active ? Theme.accent : Theme.muted; width: 15px; height: 15px; }
+        }
+        Text {
+            text: root.text;
+            color: root.active ? Theme.strong : Theme.soft-text;
+            font-weight: root.active ? 500 : 400;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    ring := Focus {
+        radius: root.border-radius;
+        outset: 1px;
+        activate => { root.pick(); }
+    }
+}
+
+
+component ShortcutLine inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> keys;
+    spacing: 12px;
+    Text { text: root.name; color: Theme.text; horizontal-stretch: 1; wrap: word-wrap; }
+    Text { text: root.keys; color: Theme.muted; font-family: Theme.mono-font; horizontal-alignment: right; }
+}
+
+component GroupLabel inherits HorizontalLayout {
+    in property <string> text;
+    padding-left: 10px;
+    padding-top: 16px;
+    padding-bottom: 4px;
+    Text { text: root.text; color: Theme.muted; font-size: 11.5px; font-weight: 500; }
+}
+
+// Settings over the main window: the pages on the left, one page at a time, a close button.
+// Escape, the close button and a click outside close it.
+export component SettingsPanel inherits Modal {
+    background: Theme.header;
+    accessible-label: @tr("Haul Settings");
+    focus-first => { general.focus(); }
+    focus-last => { close.focus(); }
+
+    property <bool> copied;
+
+    function set-auto(active: bool, connections: bool) {
+        SettingsUi.configure({
+            download-dir: SettingsUi.host.download-dir,
+            max-active: SettingsUi.host.max-active,
+            max-connections: SettingsUi.host.max-connections,
+            categorise: SettingsUi.host.categorise,
+            keep-awake: SettingsUi.host.keep-awake,
+            auto-active: active,
+            auto-connections: connections,
+        });
+    }
+
+    // Takes focus as the panel opens: Escape works, and nothing shows a focus ring yet.
+    first-keys := FocusScope {
+        width: 0;
+        height: 0;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+    }
+    clipboard := TextInput { visible: false; width: 0; height: 0; }
+
+    // As the panel opens: keys go to it, with no focus ring until Tab.
+    public function take-focus() {
+        first-keys.focus();
+    }
+
+    // Keeps long pages inside the panel's rounded corners.
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        border-radius: root.border-radius;
+        clip: true;
+        HorizontalLayout {
+            Rectangle {
+                width: 240px;
+                background: Theme.sidebar;
+                accessible-role: tab-list;
+                accessible-label: @tr("Settings pages");
+                Flickable {
+                    content-width: self.width;
+                    content-height: nav.preferred-height;
+                    nav := VerticalLayout {
+                        padding: 10px;
+                        padding-top: 16px;
+                        spacing: 1px;
+                        alignment: start;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-bottom: 2px;
+                            Text { text: @tr("Settings"); color: Theme.strong; font-size: 15px; font-weight: 600; }
+                        }
+                        GroupLabel { text: @tr("Basics"); }
+                        general := NavLink { text: @tr("General"); icon: Icons.settings; page: 0; }
+                        NavLink { text: @tr("Appearance"); icon: Icons.sun; page: 14; }
+                        NavLink { text: @tr("Menu bar & mini mode"); icon: Icons.panel; page: 2; }
+                        NavLink { text: @tr("Browser"); icon: Icons.browser; page: 3; }
+                        NavLink { text: @tr("Keyboard Shortcuts"); icon: Icons.keyboard; page: 13; }
+                        GroupLabel { text: @tr("Downloads"); }
+                        NavLink { text: @tr("Speed"); icon: Icons.bolt; page: 1; }
+                        NavLink { text: @tr("Queues"); icon: Icons.list; page: 6; }
+                        NavLink { text: @tr("Sites"); icon: Icons.link; page: 7; }
+                        NavLink { text: @tr("Rules"); icon: Icons.sparkle; page: 8; }
+                        NavLink { text: @tr("Scheduled starts"); icon: Icons.clock; page: 11; }
+                        NavLink { text: @tr("After a download"); icon: Icons.check; page: 15; }
+                        GroupLabel { text: @tr("Network and safety"); }
+                        NavLink { text: @tr("Network"); icon: Icons.share; page: 5; }
+                        if SettingsUi.nearby: NavLink { text: @tr("Nearby computers"); icon: Icons.people; page: 9; }
+                        NavLink { text: @tr("Safety"); icon: Icons.shield; page: 10; }
+                        NavLink { text: @tr("Remote control"); icon: Icons.code; page: 12; }
+                        Rectangle { height: 12px; }
+                        NavLink { text: @tr("About"); icon: Icons.doc; page: 4; }
+                    }
+                }
+                Rectangle { x: parent.width - 1px; width: 1px; background: Theme.border; }
+            }
+
+            if SettingsUi.page == 0: Page {
+                PageHead { title: @tr("General"); blurb: @tr("Where files go, how much runs at once, and how Haul behaves on this computer."); }
+                // A file to import shows first, where it can't be missed.
+                if More.import-open: Section {
+                    label: @tr("Import downloads");
+                    hint: "";
+                    ImportPreview { }
+                }
+                Section {
+                    label: @tr("Download folder");
+                    hint: @tr("Enter applies a typed path");
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Field {
+                            horizontal-stretch: 1;
+                            mono: true;
+                            placeholder: @tr("Download folder");
+                            text <=> SettingsUi.folder-text;
+                            accepted(text) => {
+                                SettingsUi.configure({
+                                    download-dir: text,
+                                    max-active: SettingsUi.host.max-active,
+                                    max-connections: SettingsUi.host.max-connections,
+                                    categorise: SettingsUi.host.categorise,
+                                    keep-awake: SettingsUi.host.keep-awake,
+                                    auto-active: SettingsUi.host.auto-active,
+                                    auto-connections: SettingsUi.host.auto-connections,
+                                });
+                            }
+                        }
+                        Button { text: @tr("Choose…"); label: @tr("Choose the download folder"); clicked => { SettingsUi.pick-folder(); } }
+                        Button { text: @tr("Open"); label: @tr("Open the download folder"); clicked => { SettingsUi.open-folder(); } }
+                    }
+                }
+                Section {
+                    label: @tr("Downloads at once");
+                    hint: SettingsUi.host.auto-active && SettingsUi.active-now != "" ? SettingsUi.active-now : @tr("the rest wait in the queue");
+                    HorizontalLayout {
+                        spacing: 16px;
+                        alignment: start;
+                        Counter {
+                            enabled: !SettingsUi.host.auto-active;
+                            label: @tr("Downloads at once");
+                            value: SettingsUi.host.max-active;
+                            maximum: 20;
+                            changed(n) => {
+                                SettingsUi.configure({
+                                    download-dir: SettingsUi.host.download-dir,
+                                    max-active: n,
+                                    max-connections: SettingsUi.host.max-connections,
+                                    categorise: SettingsUi.host.categorise,
+                                    keep-awake: SettingsUi.host.keep-awake,
+                                    auto-active: SettingsUi.host.auto-active,
+                                    auto-connections: SettingsUi.host.auto-connections,
+                                });
+                            }
+                        }
+                        Check {
+                            text: @tr("Auto");
+                            accessible-label: @tr("Choose downloads at once automatically");
+                            controlled: true;
+                            checked: SettingsUi.host.auto-active;
+                            toggled(on) => { root.set-auto(on, SettingsUi.host.auto-connections); }
+                        }
+                    }
+                }
+                Section {
+                    label: @tr("Connections per file");
+                    hint: SettingsUi.host.auto-connections ? @tr("Auto: as many as helpful, up to 32") : @tr("Haul finds the best number up to this");
+                    HorizontalLayout {
+                        spacing: 16px;
+                        alignment: start;
+                        Counter {
+                            enabled: !SettingsUi.host.auto-connections;
+                            label: @tr("Connections per file");
+                            value: SettingsUi.host.max-connections;
+                            maximum: 32;
+                            changed(n) => {
+                                SettingsUi.configure({
+                                    download-dir: SettingsUi.host.download-dir,
+                                    max-active: SettingsUi.host.max-active,
+                                    max-connections: n,
+                                    categorise: SettingsUi.host.categorise,
+                                    keep-awake: SettingsUi.host.keep-awake,
+                                    auto-active: SettingsUi.host.auto-active,
+                                    auto-connections: SettingsUi.host.auto-connections,
+                                });
+                            }
+                        }
+                        Check {
+                            text: @tr("Auto");
+                            accessible-label: @tr("Choose connections per file automatically");
+                            controlled: true;
+                            checked: SettingsUi.host.auto-connections;
+                            toggled(on) => { root.set-auto(SettingsUi.host.auto-active, on); }
+                        }
+                    }
+                }
+                Segmented {
+                    label: @tr("When a download is already there");
+                    hint: "";
+                    options: [@tr("Warn me"), @tr("Skip it"), @tr("Save a copy")];
+                    selected: More.duplicates;
+                    picked(i) => { More.set-duplicates(i); }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    Toggle {
+                        label: @tr("Sort into category folders");
+                        hint: @tr("Video, Music, Documents… inside the download folder");
+                        on: SettingsUi.host.categorise;
+                        flipped => {
+                            SettingsUi.configure({
+                                download-dir: SettingsUi.host.download-dir,
+                                max-active: SettingsUi.host.max-active,
+                                max-connections: SettingsUi.host.max-connections,
+                                categorise: !SettingsUi.host.categorise,
+                                keep-awake: SettingsUi.host.keep-awake,
+                                auto-active: SettingsUi.host.auto-active,
+                                auto-connections: SettingsUi.host.auto-connections,
+                            });
+                        }
+                    }
+                    if SettingsUi.has-system: Toggle {
+                        label: @tr("Start Haul at login");
+                        hint: SettingsUi.autostart-error != "" ? SettingsUi.autostart-error
+                            : SettingsUi.is-macos ? @tr("It waits in the menu bar, ready for links")
+                            : @tr("It waits in the tray, ready for links");
+                        on: SettingsUi.autostart;
+                        flipped => { SettingsUi.set-autostart(!SettingsUi.autostart); }
+                    }
+                    Toggle {
+                        label: @tr("Keep the computer awake");
+                        hint: @tr("Only while something is downloading");
+                        on: SettingsUi.host.keep-awake;
+                        flipped => {
+                            SettingsUi.configure({
+                                download-dir: SettingsUi.host.download-dir,
+                                max-active: SettingsUi.host.max-active,
+                                max-connections: SettingsUi.host.max-connections,
+                                categorise: SettingsUi.host.categorise,
+                                keep-awake: !SettingsUi.host.keep-awake,
+                                auto-active: SettingsUi.host.auto-active,
+                                auto-connections: SettingsUi.host.auto-connections,
+                            });
+                        }
+                    }
+                    Toggle {
+                        label: @tr("Desktop notifications");
+                        hint: @tr("When a download finishes, fails or needs a login while Haul isn't in front");
+                        on: SettingsUi.notifications;
+                        flipped => { SettingsUi.set-notifications(!SettingsUi.notifications); }
+                    }
+                    Toggle {
+                        label: @tr("Offer copied download links");
+                        hint: @tr("Haul asks before downloading; text marked secret is never read");
+                        on: SettingsUi.watch-clipboard;
+                        flipped => { SettingsUi.set-watch-clipboard(!SettingsUi.watch-clipboard); }
+                    }
+                }
+                if SettingsUi.watch-clipboard: Section {
+                    label: @tr("File types to offer");
+                    hint: @tr("Enter applies · empty offers every link · magnet links always");
+                    Field {
+                        mono: true;
+                        label: @tr("File types to offer");
+                        placeholder: "zip iso mp4 …";
+                        text <=> SettingsUi.clipboard-types;
+                        accepted(text) => { SettingsUi.set-clipboard-types(text); }
+                    }
+                }
+                Section {
+                    label: @tr("Import downloads");
+                    hint: @tr("IDM, Free Download Manager, aria2, JDownloader or a list of links");
+                    if !More.import-open: HorizontalLayout {
+                        spacing: 12px;
+                        alignment: start;
+                        Button { text: @tr("Import a file…"); label: @tr("Import downloads from a file"); clicked => { SettingsUi.import(); } }
+                        Button { text: @tr("IDM folder…"); label: @tr("Import Internet Download Manager's DwnlData folder"); clicked => { More.import-folder(); } }
+                        Text {
+                            text: SettingsUi.import-status;
+                            color: Theme.dim-text;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                            accessible-live-region: polite;
+                        }
+                    }
+                }
+            }
+
+            if SettingsUi.page == 1: Page {
+                PageHead { title: @tr("Speed"); blurb: @tr("Leave room for everyone else on your network."); }
+                Section {
+                    label: @tr("Speed limit");
+                    hint: SettingsUi.limit-text;
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        for label[i] in SettingsUi.limit-labels: Chip {
+                            choice: true;
+                            text: label;
+                            font-size: 12.5px;
+                            active: SettingsUi.limit-index == i;
+                            active-edge: Theme.accent;
+                            active-fill: Theme.accent-deep;
+                            clicked => { SettingsUi.set-limit(i); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        custom := Field {
+                            width: 160px;
+                            mono: true;
+                            placeholder: @tr("Custom, MB/s");
+                            label: @tr("Custom speed limit in megabytes per second");
+                            accepted(text) => { SettingsUi.set-custom-limit(text); }
+                        }
+                        Button { text: @tr("Set limit"); clicked => { SettingsUi.set-custom-limit(custom.text); } }
+                        Rectangle { }
+                    }
+                }
+                Section {
+                    label: @tr("Your connection");
+                    hint: @tr("measured by the speed test");
+                    Text {
+                        text: SettingsUi.capacity != "" ? SettingsUi.capacity
+                            : @tr("Not measured on this network yet. Run “haul speedtest” and Haul remembers it.");
+                        color: SettingsUi.capacity != "" ? Theme.text : Theme.dim-text;
+                        font-family: SettingsUi.capacity != "" ? Theme.mono-font : Theme.body-font;
+                        font-size: SettingsUi.capacity != "" ? 18px : 13px;
+                        wrap: word-wrap;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 8px;
+                    Segmented {
+                        label: @tr("Seeding");
+                        hint: @tr("Finished torrents upload to others");
+                        options: [@tr("Until I pause"), @tr("Don't seed"), @tr("Up to a ratio")];
+                        selected: SettingsUi.seed-mode;
+                        picked(i) => { SettingsUi.set-seeding(i, SettingsUi.seed-ratio); }
+                    }
+                    if SettingsUi.seed-mode == 2: HorizontalLayout {
+                        spacing: 8px;
+                        ratio := Field {
+                            width: 120px;
+                            mono: true;
+                            placeholder: "1.0";
+                            label: @tr("Ratio to seed up to");
+                            text <=> SettingsUi.seed-ratio;
+                            accepted(text) => { SettingsUi.set-seeding(2, text); }
+                        }
+                        Button { text: @tr("Set ratio"); clicked => { SettingsUi.set-seeding(2, SettingsUi.seed-ratio); } }
+                        Text {
+                            text: SettingsUi.seed-error != "" ? SettingsUi.seed-error : @tr("1.0 uploads as much as was downloaded");
+                            color: SettingsUi.seed-error != "" ? Theme.bad-soft : Theme.muted;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 8px;
+                    Toggle {
+                        label: @tr("Polite mode");
+                        hint: @tr("Backs off when other apps on your network need the connection");
+                        on: More.polite-on;
+                        flipped => { More.set-polite(!More.polite-on, More.polite-rise, More.polite-max, More.polite-active, More.polite-idle); }
+                    }
+                    if More.polite-state != "": Text { text: More.polite-state; color: Theme.accent-soft; font-family: Theme.mono-font; font-size: 12px; wrap: word-wrap; }
+                    if More.polite-on: HorizontalLayout {
+                        spacing: 10px;
+                        VerticalLayout {
+                            spacing: 5px;
+                            Text { text: @tr("Back off when latency rises by (ms)"); color: Theme.soft-text; font-size: 12.5px; }
+                            Field { mono: true; label: @tr("Latency rise in milliseconds that means someone else needs the link"); text <=> More.polite-rise; accepted => { More.set-polite(true, More.polite-rise, More.polite-max, More.polite-active, More.polite-idle); } }
+                        }
+                        VerticalLayout {
+                            spacing: 5px;
+                            Text { text: @tr("Connections per site, at most"); color: Theme.soft-text; font-size: 12.5px; }
+                            Field { mono: true; label: @tr("Most connections to any one site"); placeholder: @tr("no limit"); text <=> More.polite-max; accepted => { More.set-polite(true, More.polite-rise, More.polite-max, More.polite-active, More.polite-idle); } }
+                        }
+                        VerticalLayout {
+                            alignment: end;
+                            Button { text: @tr("Apply"); label: @tr("Apply polite mode settings"); clicked => { More.set-polite(true, More.polite-rise, More.polite-max, More.polite-active, More.polite-idle); } }
+                        }
+                    }
+                    if More.polite-on: Toggle {
+                        label: @tr("Also back off while I'm using the computer");
+                        hint: @tr("Keeps to half speed until you've been away from the keyboard and mouse for a while");
+                        on: More.polite-active;
+                        flipped => { More.set-polite(true, More.polite-rise, More.polite-max, !More.polite-active, More.polite-idle); }
+                    }
+                    if More.polite-on && More.polite-active: HorizontalLayout {
+                        spacing: 10px;
+                        VerticalLayout {
+                            spacing: 5px;
+                            max-width: 200px;
+                            Text { text: @tr("Away after (seconds)"); color: Theme.soft-text; font-size: 12.5px; }
+                            Field { mono: true; label: @tr("Seconds without keyboard or mouse use before you count as away"); text <=> More.polite-idle; accepted => { More.set-polite(true, More.polite-rise, More.polite-max, More.polite-active, More.polite-idle); } }
+                        }
+                        VerticalLayout {
+                            alignment: end;
+                            Button { text: @tr("Apply"); label: @tr("Apply the away time"); clicked => { More.set-polite(true, More.polite-rise, More.polite-max, More.polite-active, More.polite-idle); } }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    if More.polite-error != "": ErrorText { text: More.polite-error; }
+                }
+                Note { text: @tr("Need everything by a certain time instead? “Finish everything by…” in the speed menu and the tray paces downloads to just make it."); }
+            }
+
+            if SettingsUi.page == 2: mini-page := Flickable {
+                content-height: max(self.height, 860px);
+                HorizontalLayout {
+                    width: mini-page.width;
+                    height: max(mini-page.height, 860px);
+                    MiniModeSettings {
+                        // The preview keeps at least 320px of the page, the panel less its page list.
+                        width: min(460px, max(360px, root.width - 217px - 320px));
+                        prefs <=> SettingsUi.prefs;
+                        sleep-unavailable: SettingsUi.totals.sleep-unavailable;
+                        changed(p) => { SettingsUi.mini-changed(p); }
+                    }
+                    Rectangle { width: 1px; background: Theme.border; }
+                    // Starts below the panel's close button.
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        padding-top: 54px;
+                        MiniModePreview {
+                            prefs: SettingsUi.prefs;
+                            items: SettingsUi.items;
+                            totals: SettingsUi.totals;
+                            until-rows: SettingsUi.until-rows;
+                            pause-all => { SettingsUi.pause-all(); }
+                            resume-all => { SettingsUi.resume-all(); }
+                            pause-until(i) => { SettingsUi.pause-until(i); }
+                            finish-by(d, h, m) => { SettingsUi.finish-by(d, h, m); }
+                            clear-finish => { SettingsUi.clear-finish(); }
+                            set-limit(i) => { SettingsUi.set-preview-limit(i); }
+                            toggle-sleep => { SettingsUi.toggle-sleep(); }
+                            open-main => { SettingsUi.open-main(); }
+                        }
+                    }
+                }
+            }
+
+            if SettingsUi.page == 3: browser := Page {
+                init => { SettingsUi.check-browser(); }
+                property <bool> show-steps;
+                PageHead { title: @tr("Browser"); blurb: @tr("Send downloads from your browser straight to Haul."); }
+                Section {
+                    label: @tr("Browser connection");
+                    Text {
+                        text: SettingsUi.browser-setup == BrowserSetup.ready ?
+                                (SettingsUi.browser-contact == "" ? @tr("Ready. Open the Haul extension in your browser to test the connection.") : @tr("Haul is ready for your browser.")) :
+                            SettingsUi.browser-setup == BrowserSetup.checking ? @tr("Checking browser setup…") :
+                            SettingsUi.browser-setup == BrowserSetup.no-browser ? @tr("Open a supported browser once, then check again.") :
+                            SettingsUi.browser-setup == BrowserSetup.isolated ? @tr("This copy uses an isolated profile. Open your installed copy of Haul to set up your browser.") :
+                            SettingsUi.browser-setup == BrowserSetup.missing-host ? @tr("The browser helper is missing. Reinstall Haul to restore it.") :
+                            SettingsUi.browser-setup == BrowserSetup.failed ? @tr("Haul couldn't set up the browser connection.") :
+                            @tr("Open the installed Haul app to set up your browser.");
+                        color: Theme.text; wrap: word-wrap; accessible-live-region: polite;
+                    }
+                    if SettingsUi.browser-error != "": ErrorText { text: SettingsUi.browser-error; wrap: word-wrap; }
+                    if SettingsUi.browser-contact != "": Text {
+                        text: @tr("Last browser contact: {}", SettingsUi.browser-contact);
+                        color: Theme.soft-text; wrap: word-wrap; accessible-live-region: polite;
+                    }
+                    if SettingsUi.browser-setup != BrowserSetup.isolated && SettingsUi.browser-setup != BrowserSetup.unavailable: HorizontalLayout {
+                        alignment: start;
+                        Button {
+                            text: SettingsUi.browser-setup == BrowserSetup.failed ? @tr("Retry setup") : @tr("Check again");
+                            enabled: SettingsUi.browser-setup != BrowserSetup.checking;
+                            clicked => { SettingsUi.check-browser(); }
+                        }
+                    }
+                }
+                if SettingsUi.chrome-url != "" || SettingsUi.firefox-url != "": HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    if SettingsUi.chrome-url != "": Button { primary: true; text: @tr("Get it for Chrome"); clicked => { SettingsUi.open-url(SettingsUi.chrome-url); } }
+                    if SettingsUi.firefox-url != "": Button { primary: true; text: @tr("Get it for Firefox"); clicked => { SettingsUi.open-url(SettingsUi.firefox-url); } }
+                }
+                if SettingsUi.chrome-url == "" || SettingsUi.firefox-url == "": VerticalLayout {
+                    spacing: 8px;
+                    if SettingsUi.release-page != "": HorizontalLayout {
+                        alignment: start;
+                        Button { primary: true; text: @tr("Download extension files"); clicked => { SettingsUi.open-url(SettingsUi.release-page); } }
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        Button {
+                            text: @tr("Installation instructions");
+                            accessible-expandable: true;
+                            accessible-expanded: browser.show-steps;
+                            clicked => { browser.show-steps = !browser.show-steps; }
+                            accessible-action-expand => { browser.show-steps = !browser.show-steps; }
+                        }
+                    }
+                    if browser.show-steps && SettingsUi.release-page == "": Text {
+                        text: @tr("From the Haul source folder, run ./extension/build all. The browser folders are in extension/dist.");
+                        wrap: word-wrap; color: Theme.soft-text; font-size: 13px;
+                    }
+                    if browser.show-steps && SettingsUi.chrome-url == "": Text {
+                        text: @tr("In Chrome or Edge, extract the chrome-unpacked ZIP or use the built chrome folder. On the extensions page, enable Developer mode and choose Load unpacked.");
+                        wrap: word-wrap; color: Theme.soft-text; font-size: 13px;
+                    }
+                    if browser.show-steps && SettingsUi.firefox-url == "": Text {
+                        text: @tr("For Firefox, extract the firefox ZIP or use the built firefox folder. Open about:debugging, choose This Firefox, then Load Temporary Add-on and select manifest.json. Load it again after restarting Firefox.");
+                        wrap: word-wrap; color: Theme.soft-text; font-size: 13px;
+                    }
+                }
+                if SettingsUi.browser-setup == BrowserSetup.failed: Section {
+                    label: @tr("Manual setup");
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            height: 38px;
+                            border-radius: 9px;
+                            background: Theme.well;
+                            border-width: 1px;
+                            border-color: Theme.field-edge;
+                            Text {
+                                x: 12px;
+                                text: "$ " + SettingsUi.install-command;
+                                font-family: Theme.mono-font;
+                                font-size: 13px;
+                                color: Theme.accent-soft;
+                                vertical-alignment: center;
+                            }
+                        }
+                        Button {
+                            text: root.copied ? @tr("Copied") : @tr("Copy");
+                            label: @tr("Copy the command");
+                            clicked => {
+                                clipboard.text = SettingsUi.install-command;
+                                clipboard.select-all();
+                                clipboard.copy();
+                                clipboard.text = "";
+                                root.copied = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if SettingsUi.page == 5: Page {
+                PageHead { title: @tr("Network"); blurb: @tr("How Haul reaches the internet, and the sites it logs in to."); }
+                VerticalLayout {
+                    spacing: 8px;
+                    Segmented {
+                        label: @tr("Proxy");
+                        hint: @tr("for HTTP and HTTPS downloads");
+                        options: [@tr("None"), @tr("System"), @tr("Custom")];
+                        selected: SettingsUi.proxy-mode;
+                        picked(i) => { SettingsUi.set-proxy(i, SettingsUi.proxy-url); }
+                    }
+                    if SettingsUi.proxy-mode == 2: HorizontalLayout {
+                        spacing: 8px;
+                        proxy := Field {
+                            horizontal-stretch: 1;
+                            mono: true;
+                            placeholder: "socks5h://127.0.0.1:9050";
+                            label: @tr("Proxy address");
+                            text <=> SettingsUi.proxy-url;
+                            accepted(text) => { SettingsUi.set-proxy(2, text); }
+                        }
+                        Button { text: @tr("Apply"); label: @tr("Use this proxy"); clicked => { SettingsUi.set-proxy(2, SettingsUi.proxy-url); } }
+                    }
+                    Text {
+                        text: SettingsUi.proxy-error != "" ? SettingsUi.proxy-error
+                            : SettingsUi.proxy-mode == 1 ? @tr("Uses HTTPS_PROXY, HTTP_PROXY, ALL_PROXY and NO_PROXY, then your system's settings.")
+                            : SettingsUi.proxy-mode == 2 ? @tr("http://, https://, socks5:// or socks5h:// (the proxy looks up names), with user:password@ if it needs a login.")
+                            : @tr("Haul connects directly.");
+                        color: SettingsUi.proxy-error != "" ? Theme.bad-soft : Theme.muted;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+                Section {
+                    label: @tr("Proxy auto-config (PAC) URL or file");
+                    hint: @tr("Enter applies · when set, it picks the proxy for each link");
+                    Field {
+                        mono: true;
+                        label: @tr("Proxy auto-config (PAC) URL or file");
+                        placeholder: "http://wpad.example.com/proxy.pac";
+                        text <=> More.pac;
+                        accepted(text) => { More.set-pac(text); }
+                    }
+                    if More.pac-error != "": ErrorText { text: More.pac-error; }
+                }
+                Section {
+                    label: @tr("Per-site proxies");
+                    hint: @tr("a site's subdomains follow it");
+                    for row[i] in SettingsUi.host-proxies: HorizontalLayout {
+                        spacing: 10px;
+                        Text { text: row.host; width: 260px; color: Theme.text; font-family: Theme.mono-font; font-size: 13px; vertical-alignment: center; overflow: elide; }
+                        Text { text: row.proxy; color: Theme.dim-text; font-family: Theme.mono-font; font-size: 12.5px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                        Button {
+                            text: @tr("Remove");
+                            label: @tr("Remove the proxy for {}", row.host);
+                            clicked => { SettingsUi.remove-host-proxy(i); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        site := Field {
+                            horizontal-stretch: 1;
+                            mono: true;
+                            placeholder: "example.com";
+                            label: @tr("Site");
+                        }
+                        via := Field {
+                            horizontal-stretch: 1;
+                            mono: true;
+                            placeholder: @tr("direct, system or a proxy address");
+                            label: @tr("Proxy for the site");
+                            accepted(text) => { SettingsUi.add-host-proxy(site.text, text); }
+                        }
+                        Button {
+                            text: @tr("Add");
+                            label: @tr("Add a per-site proxy");
+                            clicked => { SettingsUi.add-host-proxy(site.text, via.text); }
+                        }
+                    }
+                    if SettingsUi.host-proxy-error != "": Text { text: SettingsUi.host-proxy-error; color: Theme.bad-soft; font-size: 12px; wrap: word-wrap; }
+                }
+                Section {
+                    label: @tr("Saved logins");
+                    hint: @tr("stored in Haul's own database");
+                    if SettingsUi.logins.length == 0: Text {
+                        text: @tr("None yet. When a site asks for a login, Haul can remember it for that site.");
+                        color: Theme.dim-text;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                    for host in SettingsUi.logins: HorizontalLayout {
+                        spacing: 10px;
+                        Text { text: host; color: Theme.text; font-family: Theme.mono-font; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                        Button {
+                            text: @tr("Forget");
+                            label: @tr("Forget the login for {}", host);
+                            clicked => { SettingsUi.forget-login(host); }
+                        }
+                    }
+                }
+            }
+
+            if SettingsUi.page == 6: QueuesPage { }
+            if SettingsUi.page == 7: SitesPage { }
+            if SettingsUi.page == 8: RulesPage { }
+            if SettingsUi.page == 9 && SettingsUi.nearby: NearbyPage { }
+            if SettingsUi.page == 10: SafetyPage { }
+            if SettingsUi.page == 15: AfterPage { }
+            if SettingsUi.page == 14: Page {
+                PageHead { title: @tr("Appearance"); blurb: @tr("How Haul looks and which language it speaks."); }
+                Segmented {
+                    label: @tr("Theme");
+                    hint: "";
+                    options: [@tr("System"), @tr("Dark"), @tr("Light")];
+                    selected: SettingsUi.theme-choice;
+                    picked(i) => {
+                        SettingsUi.theme-choice = i;
+                        SettingsUi.look-changed(SettingsUi.theme-choice, SettingsUi.language-choice);
+                    }
+                }
+                Section {
+                    label: @tr("Interface zoom");
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Button { text: "−"; label: @tr("Zoom Out"); enabled: DesktopUi.zoom-step > -2; clicked => { DesktopUi.adjust-zoom(-1); } }
+                        Button { text: (100 + 10 * DesktopUi.zoom-step) + "%"; label: @tr("Actual Size"); clicked => { DesktopUi.adjust-zoom(0); } }
+                        Button { text: "+"; label: @tr("Zoom In"); enabled: DesktopUi.zoom-step < 5; clicked => { DesktopUi.adjust-zoom(1); } }
+                    }
+                }
+                Segmented {
+                    label: @tr("Language");
+                    hint: "";
+                    options: SettingsUi.language-names;
+                    selected: SettingsUi.language-choice;
+                    picked(i) => {
+                        SettingsUi.language-choice = i;
+                        SettingsUi.look-changed(SettingsUi.theme-choice, SettingsUi.language-choice);
+                    }
+                }
+            }
+            if SettingsUi.page == 11: SchedulePage { }
+            if SettingsUi.page == 12: RemotePage { }
+
+            if SettingsUi.page == 13: shortcuts := Page {
+                property <string> key-prefix: SettingsUi.is-macos ? "⌘" : "Ctrl+";
+                PageHead { title: @tr("Keyboard Shortcuts"); }
+                Section {
+                    label: @tr("Library");
+                    ShortcutLine { name: @tr("Find"); keys: shortcuts.key-prefix + "F"; }
+                    ShortcutLine { name: @tr("Add download"); keys: shortcuts.key-prefix + "N"; }
+                    ShortcutLine { name: @tr("Switch views"); keys: shortcuts.key-prefix + "1–4"; }
+                    ShortcutLine { name: @tr("Show Details"); keys: shortcuts.key-prefix + "I"; }
+                    ShortcutLine { name: @tr("Move selection"); keys: "↑ ↓ ← →"; }
+                    ShortcutLine { name: @tr("Extend selection"); keys: "Shift + ↑ ↓ ← →"; }
+                    ShortcutLine { name: @tr("Select All"); keys: shortcuts.key-prefix + "A"; }
+                    ShortcutLine { name: @tr("Copy Files"); keys: shortcuts.key-prefix + "C"; }
+                    ShortcutLine { name: @tr("Open"); keys: "↵"; }
+                    if SettingsUi.is-macos: ShortcutLine { name: @tr("Quick Look"); keys: "Space"; }
+                    ShortcutLine { name: @tr("Remove"); keys: SettingsUi.is-macos ? "⌘⌫" : "Delete"; }
+                }
+                Section {
+                    label: @tr("Saving");
+                    ShortcutLine { name: @tr("Pause or resume"); keys: "Space"; }
+                    ShortcutLine { name: @tr("Move up or down"); keys: SettingsUi.is-macos ? "⌥↑ ↓" : "Alt + ↑ ↓"; }
+                    ShortcutLine { name: @tr("Undo"); keys: shortcuts.key-prefix + "Z"; }
+                    ShortcutLine { name: @tr("Redo"); keys: SettingsUi.is-macos ? "⇧⌘Z" : "Ctrl+Shift+Z"; }
+                }
+                Section {
+                    label: @tr("Window");
+                    ShortcutLine { name: @tr("Zoom In"); keys: shortcuts.key-prefix + "+"; }
+                    ShortcutLine { name: @tr("Zoom Out"); keys: shortcuts.key-prefix + "−"; }
+                    ShortcutLine { name: @tr("Actual Size"); keys: shortcuts.key-prefix + "0"; }
+                    ShortcutLine { name: @tr("Settings"); keys: shortcuts.key-prefix + ","; }
+                    ShortcutLine { name: @tr("Close"); keys: shortcuts.key-prefix + "W"; }
+                    ShortcutLine { name: @tr("Keyboard Shortcuts"); keys: SettingsUi.is-macos ? "⌘/" : "F1"; }
+                }
+            }
+            if SettingsUi.page == 4: Page {
+                PageHead { title: @tr("About"); blurb: ""; }
+                // What Haul is, who makes it and where to talk to them.
+                Rectangle {
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: Theme.card-edge;
+                    background: Theme.card;
+                    HorizontalLayout {
+                        padding: 16px;
+                        spacing: 14px;
+                        VerticalLayout {
+                            alignment: center;
+                            Image {
+                                width: 56px;
+                                height: 56px;
+                                source: @image-url("../../../../packaging/linux/com.amazynk.Haul.svg");
+                                accessible-role: none;
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 4px;
+                            HorizontalLayout {
+                                spacing: 10px;
+                                alignment: start;
+                                Text { text: "Haul"; font-family: Theme.heading-font; font-weight: 700; font-size: 22px; color: Theme.text; vertical-alignment: center; }
+                                Text { text: @tr("Version {}", SettingsUi.version); font-family: Theme.mono-font; font-size: 12.5px; color: Theme.muted; vertical-alignment: center; }
+                            }
+                            Text {
+                                text: @tr("A download manager for large files.");
+                                color: Theme.soft-text;
+                                font-size: 13.5px;
+                                wrap: word-wrap;
+                            }
+                            HorizontalLayout {
+                                padding-top: 6px;
+                                spacing: 8px;
+                                alignment: start;
+                                Button { text: "Amazynk!"; label: "Amazynk! (amazynk.com)"; clicked => { SettingsUi.open-url("https://amazynk.com/"); } }
+                                if SettingsUi.community: Button { text: @tr("Discord"); label: @tr("Join the Amazynk! community on Discord"); clicked => { SettingsUi.open-community(); } }
+                                if SettingsUi.project-url != "": Button { text: @tr("Project page"); clicked => { SettingsUi.open-url(SettingsUi.project-url); } }
+                            }
+                        }
+                    }
+                }
+                if SettingsUi.has-system: Section {
+                    label: @tr("Updates");
+                    hint: "";
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Text {
+                            text: SettingsUi.update-text;
+                            color: Theme.soft-text;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                            accessible-live-region: polite;
+                        }
+                        if SettingsUi.update-action != "": Button {
+                            primary: true;
+                            text: SettingsUi.update-action;
+                            clicked => { SettingsUi.run-update(); }
+                        }
+                    }
+                    if SettingsUi.can-update: Toggle {
+                        label: @tr("Automatic updates");
+                        hint: @tr("Downloads updates in the background and installs them when Haul quits");
+                        on: SettingsUi.auto-update;
+                        flipped => { SettingsUi.set-auto-update(!SettingsUi.auto-update); }
+                    }
+                }
+                Section {
+                    label: @tr("More from Amazynk");
+                    hint: "";
+                    Rectangle {
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: Theme.card-edge;
+                        background: Theme.card;
+                        clip: true;
+                        VerticalLayout {
+                            AppRow {
+                                first: true;
+                                name: "Zynk";
+                                platforms: "macOS · Windows · Linux · iPhone · Android";
+                                about: @tr("Sends files straight between your devices, at any size, end-to-end encrypted.");
+                                icon: @image-url("../icons/apps/zynk.png");
+                                clicked => { SettingsUi.open-url("https://zynk.it/"); }
+                            }
+                            AppRow {
+                                name: "Baler";
+                                platforms: "macOS · Windows · Linux";
+                                about: @tr("A fast, safe archive manager for everyone. Your files stay on your device.");
+                                icon: @image-url("../icons/apps/baler.png");
+                                clicked => { SettingsUi.open-url("https://amazynk.com/baler/"); }
+                            }
+                            AppRow {
+                                name: "Specular";
+                                platforms: "macOS · Windows · Linux";
+                                about: @tr("A fast viewer for photos, camera RAW, HDR, video and audio.");
+                                icon: @image-url("../icons/apps/specular.png");
+                                clicked => { SettingsUi.open-url("https://amazynk.com/specular/"); }
+                            }
+                            AppRow {
+                                name: "Pagebara";
+                                platforms: "macOS · Windows · Linux";
+                                about: @tr("A fast PDF viewer and editor for everyone. Your documents stay on your device.");
+                                icon: @image-url("../icons/apps/pagebara.png");
+                                clicked => { SettingsUi.open-url("https://amazynk.com/pagebara/"); }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    text: @tr("Free and open source under the MIT License. Fonts: Inter, Space Grotesk and JetBrains Mono under the SIL Open Font License.");
+                    color: Theme.dim-text;
+                    font-size: 12.5px;
+                    wrap: word-wrap;
+                }
+                // Slint's licence for applications asks for its attribution in About. The plate
+                // takes Slint's own background, which the mark and its text are drawn for,
+                // whichever theme Haul is in.
+                HorizontalLayout {
+                    alignment: start;
+                    Rectangle {
+                        width: 150px;
+                        background: Palette.background;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.line;
+                        VerticalLayout {
+                            AboutSlint { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    close := IconButton {
+        x: parent.width - self.width - 12px;
+        y: 12px;
+        size: 30px;
+        ghost: true;
+        icon: Icons.close;
+        tint: Theme.muted;
+        tip: @tr("Close");
+        clicked => { root.cancel(); }
+    }
+}

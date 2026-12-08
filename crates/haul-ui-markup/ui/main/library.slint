@@ -1,0 +1,661 @@
+import { DesktopUi, ItemTouch } from "desktop.slint";
+import { Theme } from "../theme.slint";
+import { Ui, NavItem, LibItem, LibSection, SavingStrip, FollowHead } from "types.slint";
+import { Icon, Icons, IconButton, KindTile, Avatar, TextLink } from "widgets.slint";
+import { Button } from "../controls.slint";
+import { Pick } from "../finish.slint";
+import { Focus } from "../focus.slint";
+import { RowFocus } from "rows.slint";
+
+// A filter chip: "All", "Video". No counts: the heading has the total.
+component Chip inherits Rectangle {
+    in property <NavItem> item;
+    in property <bool> active;
+    callback pick(string);
+    height: 26px;
+    width: row.preferred-width + 20px;
+    border-radius: 13px;
+    border-width: root.active ? 0 : 1px;
+    border-color: Theme.line-strong;
+    background: root.active ? Theme.primary : touch.has-hover ? Theme.main-hover : transparent;
+    accessible-role: radio-button;
+    accessible-label: root.item.label;
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => { root.pick(root.item.key); }
+    row := HorizontalLayout {
+        x: 10px;
+        width: self.preferred-width;
+        Text {
+            text: root.item.label;
+            color: root.active ? Theme.on-primary : Theme.soft-text;
+            font-size: 12.5px;
+            font-weight: root.active ? 500 : 400;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pick(root.item.key); }
+    }
+    Focus {
+        radius: 13px;
+        outset: 2px;
+        activate => { root.pick(root.item.key); }
+    }
+}
+
+// Grid or list.
+component Segmented inherits Rectangle {
+    in-out property <bool> list;
+    height: 28px;
+    width: 58px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    HorizontalLayout {
+        padding: 2px;
+        spacing: 2px;
+        IconButton {
+            size: 24px;
+            ghost: true;
+            on: !root.list;
+            icon: Icons.grid;
+            tint: Theme.muted;
+            tip: @tr("Show as a grid");
+            clicked => { root.list = false; }
+        }
+        IconButton {
+            size: 24px;
+            ghost: true;
+            on: root.list;
+            icon: Icons.list;
+            tint: Theme.muted;
+            tip: @tr("Show as a list");
+            clicked => { root.list = true; }
+        }
+    }
+}
+
+// What is still saving, as one quiet link in the Library's heading. The sidebar's Saving row
+// has the rate; this is here so a link pasted while looking at the Library shows it landed.
+component SavingLink inherits Rectangle {
+    in property <SavingStrip> strip;
+    callback open();
+    height: 26px;
+    width: row.preferred-width + 16px;
+    border-radius: 7px;
+    background: touch.has-hover ? Theme.main-hover : transparent;
+    accessible-role: button;
+    accessible-label: root.strip.needs > 0
+        ? @tr("Saving {}", root.strip.count) + ", " + @tr("{n} need you" | "{n} need you" % root.strip.needs)
+        : @tr("Saving {}", root.strip.count);
+    accessible-action-default => { root.open(); }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.open(); }
+    }
+    row := HorizontalLayout {
+        x: 8px;
+        width: self.preferred-width;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Icon { commands: Icons.down; color: Theme.muted; width: 12px; height: 12px; }
+        }
+        Text { text: @tr("Saving {}", root.strip.count); color: Theme.soft-text; font-size: 12.5px; vertical-alignment: center; }
+        if root.strip.needs > 0: Text { text: "·"; color: Theme.muted; font-size: 12.5px; vertical-alignment: center; }
+        if root.strip.needs > 0: Text {
+            text: @tr("{n} need you" | "{n} need you" % root.strip.needs);
+            color: Theme.warn-soft;
+            font-size: 12.5px;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon { commands: Icons.right-chevron; color: Theme.muted; width: 11px; height: 11px; }
+        }
+    }
+    Focus {
+        radius: 7px;
+        activate => { root.open(); }
+    }
+}
+
+// One item of the grid: its tile, title and where it came from.
+component Card inherits Rectangle {
+    in property <LibItem> item;
+    in property <bool> selected;
+    // Its section already says everything in it is new.
+    in property <bool> quiet-fresh;
+    in property <length> tile-height;
+    callback select(string);
+    callback focused(string);
+    callback open(string);
+    callback act(string, string);
+    in property <string> reveal-label;
+    accessible-role: list-item;
+    accessible-label: root.item.title;
+    accessible-description: root.item.source + " · " + root.item.when;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.select(root.item.id); }
+    RowFocus {
+        radius: 10px;
+        current: root.selected;
+        item-id: root.item.id;
+        select => { root.focused(root.item.id); }
+        open => { root.open(root.item.id); }
+    }
+    ContextMenuArea {
+        Menu {
+            MenuItem { title: @tr("Open"); enabled: root.item.has-folder; activated => { root.open(root.item.id); } }
+            MenuItem { title: @tr("Copy Files"); enabled: root.item.has-folder && !root.item.saving; activated => { root.act(root.item.id, "copy-files"); } }
+            MenuItem { title: root.reveal-label; enabled: root.item.has-folder; activated => { root.act(root.item.id, "folder"); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Send with Zynk…"); enabled: root.item.has-folder; activated => { root.act(root.item.id, "zynk-send"); } }
+            MenuItem { title: @tr("Share link with Zynk…"); enabled: root.item.has-folder; activated => { root.act(root.item.id, "zynk-share"); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Remove from library"); activated => { root.act(root.item.id, "remove"); } }
+        }
+        touch := ItemTouch {
+            can-drag: root.item.has-folder && !root.item.saving;
+            item-id: root.item.id;
+            mouse-cursor: pointer;
+            choose => { root.select(root.item.id); }
+            double-clicked => { root.open(root.item.id); }
+        }
+    }
+    tile := KindTile {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: root.tile-height;
+        kind: root.item.kind;
+        ext: root.item.ext;
+        thumb: root.item.thumb;
+    }
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: root.tile-height;
+        border-radius: 10px;
+        border-width: root.selected ? 2px : 1px;
+        border-color: root.selected ? Theme.accent : touch.has-hover ? Theme.line-strong : Theme.border;
+    }
+    // On a dark label over a picture, so it reads on any frame; plain on the quiet tile.
+    if root.item.size != "": Rectangle {
+        x: parent.width - self.width - 8px;
+        y: root.tile-height - self.height - 8px;
+        height: 20px;
+        width: size.preferred-width + 12px;
+        border-radius: 5px;
+        background: root.item.thumb.width > 0 ? #000000A6 : transparent;
+        size := Text {
+            text: root.item.size;
+            color: root.item.thumb.width > 0 ? #FFFFFF : Theme.muted;
+            font-family: Theme.mono-font;
+            font-size: 11px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    if root.item.saving: Rectangle {
+        x: 10px;
+        y: root.tile-height - 10px;
+        width: parent.width - 20px;
+        height: 3px;
+        border-radius: 1.5px;
+        background: Theme.track;
+        Rectangle { x: 0; width: parent.width * root.item.fraction; border-radius: 1.5px; background: Theme.accent; }
+    }
+    VerticalLayout {
+        x: 2px;
+        y: root.tile-height + 8px;
+        width: parent.width - 4px;
+        height: parent.height - root.tile-height - 8px;
+        spacing: 3px;
+        HorizontalLayout {
+            spacing: 6px;
+            if root.item.fresh && !root.quiet-fresh: VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 0;
+                Rectangle { width: 6px; height: 6px; border-radius: 3px; background: Theme.accent; }
+            }
+            Text {
+                text: root.item.title;
+                color: Theme.text;
+                font-weight: 500;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+        }
+        Text {
+            text: root.item.source + "  ·  " + root.item.when;
+            color: Theme.muted;
+            font-size: 12px;
+            overflow: elide;
+        }
+    }
+}
+
+// One item of the list: a small tile, title, source, size and when.
+component Line inherits Rectangle {
+    in property <LibItem> item;
+    in property <bool> selected;
+    in property <bool> quiet-fresh;
+    in property <string> reveal-label;
+    callback select(string);
+    callback focused(string);
+    callback open(string);
+    callback act(string, string);
+    height: 44px;
+    border-radius: 8px;
+    background: root.selected ? Theme.card-selected : touch.has-hover ? Theme.main-hover : transparent;
+    accessible-role: list-item;
+    accessible-label: root.item.title;
+    accessible-description: root.item.source + " · " + root.item.when;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.select(root.item.id); }
+    RowFocus {
+        radius: 8px;
+        current: root.selected;
+        item-id: root.item.id;
+        select => { root.focused(root.item.id); }
+        open => { root.open(root.item.id); }
+    }
+    ContextMenuArea {
+        Menu {
+            MenuItem { title: @tr("Open"); enabled: root.item.has-folder; activated => { root.open(root.item.id); } }
+            MenuItem { title: @tr("Copy Files"); enabled: root.item.has-folder && !root.item.saving; activated => { root.act(root.item.id, "copy-files"); } }
+            MenuItem { title: root.reveal-label; enabled: root.item.has-folder; activated => { root.act(root.item.id, "folder"); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Send with Zynk…"); enabled: root.item.has-folder; activated => { root.act(root.item.id, "zynk-send"); } }
+            MenuItem { title: @tr("Share link with Zynk…"); enabled: root.item.has-folder; activated => { root.act(root.item.id, "zynk-share"); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("Remove from library"); activated => { root.act(root.item.id, "remove"); } }
+        }
+        touch := ItemTouch {
+            can-drag: root.item.has-folder && !root.item.saving;
+            item-id: root.item.id;
+            mouse-cursor: pointer;
+            choose => { root.select(root.item.id); }
+            double-clicked => { root.open(root.item.id); }
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 12px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    KindTile { width: 30px; height: 30px; small: true; kind: root.item.kind; thumb: root.item.thumb; }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    min-width: 120px;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        Rectangle {
+                            width: 6px;
+                            height: 6px;
+                            border-radius: 3px;
+                            background: Theme.accent;
+                            opacity: root.item.fresh && !root.quiet-fresh ? 1 : 0;
+                        }
+                    }
+                    Text { text: root.item.title; color: Theme.text; overflow: elide; vertical-alignment: center; }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                Text {
+                    text: root.item.source;
+                    width: min(200px, root.width * 0.22);
+                    color: Theme.muted;
+                    font-size: 12px;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+                Text { text: root.item.size; width: 80px; color: Theme.soft-text; font-family: Theme.mono-font; font-size: 11.5px; horizontal-alignment: right; vertical-alignment: center; }
+                Text { text: root.item.when; width: 96px; color: Theme.muted; font-size: 12px; horizontal-alignment: right; vertical-alignment: center; overflow: elide; }
+            }
+        }
+    }
+}
+
+// A followed playlist's header: what it is, how it's checked, and its rules.
+component FollowHeader inherits VerticalLayout {
+    in property <FollowHead> head;
+    callback set-watch(bool, int);
+    callback check-now();
+    callback get-all();
+    spacing: 14px;
+    accessible-role: groupbox;
+    accessible-label: @tr("New videos in {}", root.head.title);
+    HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            alignment: start;
+            horizontal-stretch: 0;
+            Avatar { letter: root.head.letter; hue: root.head.hue; size: 56px; }
+        }
+        VerticalLayout {
+            spacing: 4px;
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: @tr("Playlist"); color: Theme.muted; font-size: 11.5px; }
+            Text { text: root.head.title; color: Theme.text; font-size: 20px; font-weight: 600; overflow: elide; }
+            Text { text: root.head.url; color: Theme.muted; font-family: Theme.mono-font; font-size: 12px; overflow: elide; }
+            Text { text: root.head.stats; color: Theme.soft-text; font-size: 12px; overflow: elide; }
+        }
+        VerticalLayout {
+            alignment: start;
+            horizontal-stretch: 0;
+            HorizontalLayout {
+                spacing: 8px;
+                if root.head.on: Button {
+                    text: root.head.checking ? @tr("Checking…") : @tr("Check now");
+                    label: @tr("Check {} for new videos now", root.head.title);
+                    enabled: !root.head.checking;
+                    clicked => { root.check-now(); }
+                }
+                if root.head.on && root.head.pending > 0: Button {
+                    text: @tr("Get all now");
+                    label: @tr("Add all {} waiting videos from {} now", root.head.pending, root.head.title);
+                    enabled: !root.head.checking;
+                    clicked => { root.get-all(); }
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        Rectangle {
+            height: 30px;
+            width: watch.preferred-width + 20px;
+            border-radius: 7px;
+            border-width: 1px;
+            border-color: Theme.line-strong;
+            background: watch-touch.has-hover ? Theme.main-hover : transparent;
+            accessible-role: checkbox;
+            accessible-label: @tr("Watch for new videos");
+            accessible-checkable: true;
+            accessible-checked: root.head.on;
+            accessible-action-default => { root.set-watch(!root.head.on, root.head.every); }
+            watch-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.set-watch(!root.head.on, root.head.every); }
+            }
+            watch := HorizontalLayout {
+                x: 10px;
+                width: self.preferred-width;
+                spacing: 6px;
+                Text { text: @tr("Checks"); color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+                Text { text: root.head.on ? @tr("On") : @tr("Off"); color: Theme.text; font-size: 12px; vertical-alignment: center; }
+            }
+            Focus {
+                radius: 7px;
+                outset: 2px;
+                activate => { root.set-watch(!root.head.on, root.head.every); }
+            }
+        }
+        if root.head.on: HorizontalLayout {
+            spacing: 4px;
+            accessible-role: groupbox;
+            accessible-label: @tr("How often to check");
+            Pick { choice: true; text: @tr("6 h"); label: @tr("Every 6 hours"); active: root.head.every == 0; clicked => { root.set-watch(true, 0); } }
+            Pick { choice: true; text: @tr("Daily"); label: @tr("Every day"); active: root.head.every == 1; clicked => { root.set-watch(true, 1); } }
+            Pick { choice: true; text: @tr("Weekly"); label: @tr("Every week"); active: root.head.every == 2; clicked => { root.set-watch(true, 2); } }
+        }
+    }
+    if root.head.note != "": Text {
+        text: root.head.note;
+        color: root.head.failed ? Theme.warn-soft : Theme.muted;
+        font-size: 12px;
+        wrap: word-wrap;
+        accessible-live-region: polite;
+    }
+    Rectangle { height: 1px; background: Theme.border; }
+}
+
+// No downloads at all: where to start.
+// A way to save that isn't pasting; drawn as a link because it is one.
+// The empty library: one thing to do, and the other ways in as links that leave once used.
+component Welcome inherits VerticalLayout {
+    in property <bool> is-macos;
+    in property <bool> tools-on;
+    in property <bool> browser-ready;
+    in property <bool> has-follows;
+    callback paste();
+    callback open-browser();
+    callback open-tools();
+    callback follow-new();
+    alignment: center;
+    spacing: 18px;
+    HorizontalLayout {
+        alignment: center;
+        // Haul's own icon, from the file every package ships.
+        Image {
+            width: 84px;
+            height: 84px;
+            source: @image-url("../../../../packaging/linux/com.amazynk.Haul.svg");
+            accessible-role: none;
+        }
+    }
+    Text {
+        text: @tr("Paste a link. Haul saves it and keeps it in one library.");
+        color: Theme.text;
+        font-size: 22px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    Text {
+        text: @tr("Direct links, torrents, streams and playlists all work.");
+        color: Theme.muted;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: center;
+        Rectangle {
+            height: 40px;
+            width: paste-row.preferred-width + 36px;
+            border-radius: 10px;
+            background: paste-touch.has-hover ? Theme.primary-hover : Theme.primary;
+            accessible-role: button;
+            accessible-label: @tr("Paste a link");
+            accessible-action-default => { root.paste(); }
+            paste-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.paste(); }
+            }
+            paste-row := HorizontalLayout {
+                x: 18px;
+                width: self.preferred-width;
+                spacing: 10px;
+                Text { text: @tr("Paste a link"); color: Theme.on-primary; font-weight: 600; vertical-alignment: center; }
+                Text { text: root.is-macos ? "⌘V" : "Ctrl+V"; color: Theme.on-primary; opacity: 0.7; font-size: 12px; vertical-alignment: center; }
+            }
+            Focus {
+                radius: 10px;
+                outset: 2px;
+                activate => { root.paste(); }
+            }
+        }
+    }
+    if !root.browser-ready || !root.has-follows || !root.tools-on: HorizontalLayout {
+        alignment: center;
+        spacing: 6px;
+        padding-top: 6px;
+        Text { text: @tr("Other ways to save:"); color: Theme.muted; font-size: 12.5px; vertical-alignment: center; }
+        if !root.browser-ready: TextLink { text: @tr("Set up the browser extension"); clicked => { root.open-browser(); } }
+        if !root.has-follows: TextLink { text: @tr("Follow a playlist"); clicked => { root.follow-new(); } }
+        if !root.tools-on: TextLink { text: @tr("Add yt-dlp for web pages"); clicked => { root.open-tools(); } }
+    }
+}
+
+// Library, New and a followed playlist's page: items by day, as a grid or a list.
+export component LibraryView inherits Rectangle {
+    in property <string> title;
+    in property <string> note;
+    in property <[NavItem]> chips;
+    in property <string> chip;
+    in-out property <bool> list;
+    in property <[LibSection]> sections;
+    in property <string> selected;
+    in property <string> reveal-label;
+    // Something is still saving: the heading links to it.
+    in property <bool> show-strip;
+    in property <SavingStrip> strip;
+    in property <bool> following;
+    in property <FollowHead> head;
+    // Nothing downloaded at all: the welcome shows instead.
+    in property <bool> welcome;
+    in property <bool> tools-on;
+    in property <bool> browser-ready;
+    in property <bool> has-follows;
+    in property <bool> is-macos;
+    // Searching, and nothing matched.
+    in property <string> empty-text;
+    // "Mark all as seen" on New.
+    in property <bool> can-mark;
+    callback pick-chip(string);
+    callback select(string);
+    callback focused(string);
+    callback open(string);
+    callback act(string, string);
+    callback open-saving();
+    callback set-watch(bool, int);
+    callback check-now();
+    callback get-all();
+    callback mark-seen();
+    callback paste();
+    callback open-browser();
+    callback open-tools();
+    callback follow-new();
+
+    property <length> gap: 16px;
+    property <length> min-card: 210px;
+    property <length> inner: self.width - 56px;
+    property <int> cols: max(1, floor((root.inner + root.gap) / (root.min-card + root.gap)));
+    property <int> navigation-columns: root.list ? 1 : root.cols;
+    changed navigation-columns => { DesktopUi.columns = self.navigation-columns; }
+    init => { DesktopUi.columns = self.navigation-columns; }
+    property <length> card-width: (root.inner - (root.cols - 1) * root.gap) / root.cols;
+    property <length> tile-height: root.card-width * 0.6;
+    property <length> card-height: root.tile-height + 54px;
+
+    if root.welcome: Welcome {
+        x: 28px;
+        width: parent.width - 56px;
+        is-macos: root.is-macos;
+        tools-on: root.tools-on;
+        browser-ready: root.browser-ready;
+        has-follows: root.has-follows;
+        paste => { root.paste(); }
+        open-browser => { root.open-browser(); }
+        open-tools => { root.open-tools(); }
+        follow-new => { root.follow-new(); }
+    }
+
+    if !root.welcome: flick := Flickable {
+        content-width: self.width;
+        content-height: body.preferred-height;
+        body := VerticalLayout {
+            padding-left: 28px;
+            padding-right: 28px;
+            padding-top: 14px;
+            padding-bottom: 28px;
+            spacing: 12px;
+            alignment: start;
+
+            if root.following: FollowHeader {
+                head: root.head;
+                set-watch(on, every) => { root.set-watch(on, every); }
+                check-now => { root.check-now(); }
+                get-all => { root.get-all(); }
+            }
+
+            if !root.following: HorizontalLayout {
+                spacing: 10px;
+                height: 32px;
+                Text { text: root.title; color: Theme.text; font-size: 18px; font-weight: 600; vertical-alignment: center; }
+                Text { text: root.note; color: Theme.muted; font-size: 12.5px; vertical-alignment: center; }
+                Rectangle { horizontal-stretch: 1; }
+                if root.show-strip: VerticalLayout {
+                    alignment: center;
+                    SavingLink { strip: root.strip; open => { root.open-saving(); } }
+                }
+                if root.can-mark: VerticalLayout {
+                    alignment: center;
+                    Button { text: @tr("Mark all as seen"); clicked => { root.mark-seen(); } }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Segmented { list <=> root.list; }
+                }
+            }
+
+            if !root.following && root.chips.length > 0: FlexboxLayout {
+                spacing: 8px;
+                for c in root.chips: Chip { item: c; active: c.key == root.chip; pick(k) => { root.pick-chip(k); } }
+            }
+
+            if root.sections.length == 0 && root.empty-text != "": Text {
+                text: root.empty-text;
+                color: Theme.muted;
+                horizontal-alignment: center;
+                height: 120px;
+                vertical-alignment: center;
+            }
+
+            for section in root.sections: VerticalLayout {
+                accessible-role: AccessibleRole.list;
+                accessible-label: section.title;
+                spacing: 10px;
+                HorizontalLayout {
+                    padding-top: 8px;
+                    spacing: 8px;
+                    Text { text: section.title; color: Theme.text; font-weight: 600; vertical-alignment: center; }
+                    Text { text: section.items.length; color: Theme.muted; font-family: Theme.mono-font; font-size: 11.5px; vertical-alignment: center; horizontal-stretch: 1; }
+                    Text { text: section.note; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+                }
+                if !root.list: Rectangle {
+                    height: ceil(section.items.length / root.cols) * (root.card-height + root.gap) - root.gap;
+                    for item[i] in section.items: Card {
+                        x: Math.mod(i, root.cols) * (root.card-width + root.gap);
+                        y: floor(i / root.cols) * (root.card-height + root.gap);
+                        width: root.card-width;
+                        height: root.card-height;
+                        tile-height: root.tile-height;
+                        item: item;
+                        quiet-fresh: section.all-fresh;
+                        selected: item.marked || item.id == root.selected;
+                        reveal-label: root.reveal-label;
+                        select(id) => { root.select(id); }
+                        focused(id) => { root.focused(id); }
+                        open(id) => { root.open(id); }
+                        act(id, what) => { root.act(id, what); }
+                    }
+                }
+                if root.list: VerticalLayout {
+                    spacing: 2px;
+                    for item in section.items: Line {
+                        item: item;
+                        quiet-fresh: section.all-fresh;
+                        selected: item.marked || item.id == root.selected;
+                        reveal-label: root.reveal-label;
+                        select(id) => { root.select(id); }
+                        focused(id) => { root.focused(id); }
+                        open(id) => { root.open(id); }
+                        act(id, what) => { root.act(id, what); }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,156 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["third_party"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+haul-cli = { path = "crates/haul-cli" }
+haul-engine = { path = "crates/haul-engine" }
+haul-ftp = { path = "crates/haul-ftp" }
+haul-host = { path = "crates/haul-host" }
+haul-http = { path = "crates/haul-http" }
+haul-import = { path = "crates/haul-import" }
+haul-ipc = { path = "crates/haul-ipc" }
+haul-lan = { path = "crates/haul-lan" }
+haul-media = { path = "crates/haul-media" }
+haul-metalink = { path = "crates/haul-metalink" }
+haul-native = { path = "crates/haul-native" }
+haul-native-host = { path = "crates/haul-native-host" }
+haul-platform = { path = "crates/haul-platform" }
+haul-rules = { path = "crates/haul-rules" }
+haul-rpc = { path = "crates/haul-rpc" }
+haul-store = { path = "crates/haul-store" }
+haul-testkit = { path = "crates/haul-testkit" }
+haul-torrent = { path = "crates/haul-torrent" }
+haul-types = { path = "crates/haul-types" }
+haul-unpack = { path = "crates/haul-unpack" }
+haul-ui = { path = "crates/haul-ui" }
+haul-ui-markup = { path = "crates/haul-ui-markup" }
+haul-zynk = { path = "crates/haul-zynk" }
+
+anyhow = "1.0.104"
+async-trait = "0.1.92"
+base64 = "0.22"
+bytes = "1.12.1"
+# PAC scripts (proxy auto-config); pure Rust, no Intl/Temporal.
+boa_engine = { version = "0.22.0", default-features = false }
+clap = { version = "4.6.7", features = ["derive"] }
+digest = "0.11"
+directories = "6"
+fs4 = "1.1.0"
+futures-util = { version = "0.3.34", default-features = false }
+h3 = "0.0.8"
+hmac = "0.13"
+h3-quinn = "0.0.10"
+http = "1.5.0"
+httpdate = "1.0.3"
+http-body-util = "0.1.5"
+hyper = "1.12.0"
+hyper-rustls = { version = "0.27.10", default-features = false }
+hyper-util = "0.1.21"
+indicatif = "0.18.6"
+md-5 = "0.11"
+# Pure-Rust mDNS for finding other Haul instances on the LAN.
+mdns-sd = { version = "0.21.7", default-features = false }
+# OS keyring for saved logins: Secret Service (zbus), Keychain, Credential Manager.
+keyring = "4.2.0"
+keepawake = { version = "0.6.1", default-features = false }
+# No HTTP API, web UI or native-tls; rustls for fetching .torrent URLs.
+librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls"] }
+libunftp = { version = "0.24.0", default-features = false, features = ["aws_lc_rs"] }
+percent-encoding = "2"
+postcard = { version = "1.1.3", default-features = false, features = ["use-std"] }
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+proptest = "1.12.0"
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs"] }
+quick-xml = "0.42"
+redb = "4.5.0"
+# Reads FDM's database (read-only, on a copy); SQLite is public domain, the crate MIT.
+rusqlite = { version = "0.42", features = ["bundled"] }
+reqwest = { version = "0.13.5", default-features = false }
+rustix = { version = "1.1.6", default-features = false, features = ["std", "fs"] }
+rustls = { version = "0.23.46", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
+russh = { version = "0.65.1", default-features = false, features = ["aws-lc-rs"] }
+russh-sftp = "3.0.1"
+sha1 = "0.11"
+sha2 = "0.11"
+# Pairing LAN peers with a short code without exposing it to offline guessing.
+spake2 = { version = "=0.5.0-pre.0", features = ["getrandom"] }
+slint = { version = "1.18.1", default-features = false, features = ["std", "compat-1-18", "backend-winit", "renderer-femtovg-wgpu", "accessibility", "system-tray"] }
+slint-build = "1.18.1"
+starship-battery = { version = "0.12.0", default-features = false }
+suppaftp = { version = "12.2.1", default-features = false, features = ["tokio-rustls-aws-lc-rs"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tempfile = "3"
+thiserror = "2.0.21"
+tokio = "1.54.1"
+tokio-rustls = { version = "0.26.4", default-features = false }
+tower-service = "0.3.3"
+# The playlist site policy (haul-media/data/bulk-policy.toml).
+toml = { version = "1.2.1", default-features = false, features = ["std", "serde", "parse"] }
+# Deleting archives after unpacking moves them to the Trash / Recycle Bin, never deletes them.
+trash = "5.4.0"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+unftp-sbe-fs = "0.4.1"
+unftp-core = "0.1.1"
+url = "2.5.9"
+# 1.3 is published as a prerelease (velopack tags every build); it moves to zip 9 and drops `derivative`.
+velopack = { version = "=1.3.39-g8d2844f", default-features = false }
+winreg = "0.56.0"
+zbus = { version = "5.19.0", default-features = false, features = ["async-io", "blocking-api"] }
+
+# Lazy generic font families: ~100 ms less at startup on Linux. See third_party/README.md.
+[patch.crates-io]
+fontique = { path = "third_party/fontique" }
+# Slint's tray registers by unique bus name in a Flatpak (third_party/README.md).
+i-slint-core = { path = "third_party/i-slint-core" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+debug = "line-tables-only"
+split-debuginfo = "packed"
+
+# Dependencies are optimised even in dev builds: unoptimised wgpu, shader compilation and
+# text shaping make every new window take seconds. Our own crates stay quick to rebuild.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# Release code with symbols, for `perf` (bench/IO.md): `cargo build --profile profiling`.
+[profile.profiling]
+inherits = "release"
+strip = false
+split-debuginfo = "off"
+
+# Faster local builds: `cargo build --profile fast-dev`.
+[profile.fast-dev]
+inherits = "dev"
+codegen-backend = "cranelift"

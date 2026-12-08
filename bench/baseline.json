@@ -1,0 +1,14 @@
+{
+  "note": "Medians from bench/gate.py; lower is better. Regenerate with --write-baseline.",
+  "metrics": {
+    "ramp_128MiB_4MBps_per_conn": {
+      "value": 3.361
+    },
+    "capped_64MiB_4MBps_4_conns": {
+      "value": 4.808
+    },
+    "cpu_ratio_vs_curl_1GiB": {
+      "value": 2.112
+    }
+  }
+}

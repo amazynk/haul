@@ -1,0 +1,19 @@
+[package]
+name = "haul-ui-markup"
+description = "Haul's .slint markup, compiled to Rust bindings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+slint.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true
+
+# Slint emits unsafe vtables in the generated bindings. This crate uses local lint settings.
+# Its handwritten Rust exposes the bindings and catalogs. UI controllers live in haul-ui.
+[lints.rust]
+missing_debug_implementations = "allow"
+unreachable_pub = "allow"

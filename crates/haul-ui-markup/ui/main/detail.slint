@@ -1,0 +1,882 @@
+import { Theme } from "../theme.slint";
+import { Ui, Detail, Tone, MapTone, Stat } from "types.slint";
+import { Icon, Icons, IconButton, SegmentMap, KindTile, TextLink } from "widgets.slint";
+import { Button, Field as Input, Check } from "../controls.slint";
+import { Pick } from "../finish.slint";
+import { Focus } from "../focus.slint";
+import { Busy } from "add.slint";
+
+// A section's heading: sentence case, the same style as the sidebar's.
+component Caption inherits Text {
+    color: Theme.muted;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+// A section of the inspector: a caption over its rows, with a line above.
+component Section inherits VerticalLayout {
+    in property <string> title;
+    spacing: 10px;
+    Rectangle { height: 1px; background: Theme.border; }
+    HorizontalLayout {
+        padding-top: 4px;
+        Caption { text: root.title; horizontal-stretch: 1; }
+    }
+    @children
+}
+
+// Label and value, side by side: "Page  example.org/files/…".
+component Pair inherits HorizontalLayout {
+    in property <Stat> stat;
+    callback copy-value(string);
+    property <bool> copied;
+    changed stat => { root.copied = false; }
+    spacing: 12px;
+    Text { text: root.stat.label; width: 86px; color: Theme.muted; font-size: 12.5px; }
+    Text {
+        text: root.stat.value;
+        color: Theme.soft-text;
+        font-size: 12.5px;
+        wrap: char-wrap;
+        horizontal-stretch: 1;
+    }
+    if root.stat.copy-label != "": Button {
+        text: root.copied ? @tr("Copied") : @tr("Copy");
+        label: root.stat.copy-label;
+        clicked => { root.copy-value(root.stat.value); root.copied = true; }
+    }
+}
+
+component Card inherits Rectangle {
+    border-radius: 10px;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.border;
+}
+
+// A tinted box for news about the download: a warning, or neutral information.
+component Notice inherits Rectangle {
+    in property <bool> warn;
+    border-radius: 12px;
+    background: root.warn ? Theme.warn-deep : Theme.accent-deep;
+    border-width: 1px;
+    border-color: root.warn ? Theme.warn-edge : Theme.chip-edge;
+}
+
+// "Details" and the like: a link-coloured toggle that shows more.
+component Disclosure inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> open;
+    height: 22px;
+    accessible-role: button;
+    accessible-label: self.text;
+    accessible-expandable: true;
+    accessible-expanded: self.open;
+    accessible-action-default => { self.open = !self.open; }
+    accessible-action-expand => { self.open = !self.open; }
+    HorizontalLayout {
+        spacing: 4px;
+        Text {
+            text: (root.open ? "▾ " : "▸ ") + root.text;
+            color: touch.has-hover ? Theme.accent-soft : Theme.accent;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+        Rectangle { }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.open = !root.open; }
+    }
+    Focus {
+        radius: 4px;
+        outset: 2px;
+        activate => { root.open = !root.open; }
+    }
+}
+
+component Field inherits VerticalLayout {
+    in property <string> label;
+    in property <string> value;
+    spacing: 3px;
+    Caption { text: root.label; }
+    Text {
+        text: root.value;
+        color: Theme.soft-text;
+        font-family: Theme.mono-font;
+        font-size: 12px;
+        wrap: char-wrap;
+    }
+}
+
+export component DetailPanel inherits Rectangle {
+    in property <Detail> d;
+    callback toggle(string);
+    callback remove(string);
+    callback open-folder(string);
+    // id, user, password, remember for the site.
+    callback login(string, string, string, bool);
+    callback refresh-link(string, string);
+    // id, passphrase, remember it.
+    callback passphrase(string, string, bool);
+    // id, an archive's password, remember it for the site.
+    callback unpack-password(string, string, bool);
+    // id and what: top, up, down, bottom, prio 0-2, queue:<name>.
+    callback act(string, string);
+    // id and the limit in MB/s as typed; empty lifts it.
+    callback set-limit(string, string);
+    callback allow-duplicate(string);
+    callback show-task(string);
+    callback play(string);
+    callback stop-stream(string);
+    // Finished: opens the file in its app.
+    callback open-file(string);
+    // Hides the inspector.
+    callback close();
+    // There is a community to ask when a download goes wrong.
+    in property <bool> community;
+    callback ask-community();
+    // Named queues besides the main one.
+    in property <[string]> queues;
+    in property <string> reveal-label: @tr("Show in folder");
+    // The file is all here: finished, or a torrent still sharing back.
+    property <bool> finished: root.d.done || root.d.seeding;
+    property <bool> downloading: !root.finished;
+    // A card below asks for something and holds the pane's one solid button.
+    property <bool> asked: root.d.login || root.d.passphrase || (root.d.duplicate != "" && root.d.can-allow);
+    property <bool> refreshing;
+    property <bool> verdict-open;
+    property <string> key-passphrase;
+    property <string> archive-password;
+    property <bool> archive-remember;
+    property <bool> key-remember;
+    property <bool> copied;
+    property <bool> zynk-copied;
+    property <string> login-user;
+    property <string> login-password;
+    property <bool> login-remember;
+    // A row asked for a fresh link for this download: the form opens.
+    in property <string> refresh-request;
+    changed refresh-request => {
+        if root.refresh-request == root.d.id { root.refreshing = true; }
+    }
+    // Forms start empty for each download.
+    property <string> shown: root.d.id;
+    changed shown => {
+        root.refreshing = root.refresh-request != "" && root.refresh-request == root.d.id;
+        root.login-user = "";
+        root.login-password = "";
+        root.login-remember = false;
+        root.key-passphrase = "";
+        root.archive-password = "";
+        root.archive-remember = false;
+        root.key-remember = false;
+        root.verdict-open = false;
+        root.copied = false;
+        root.zynk-copied = false;
+    }
+    width: 360px;
+    background: Theme.bg;
+    clip := TextInput { visible: false; width: 0; height: 0; }
+    accessible-role: complementary;
+    accessible-label: @tr("Details: {}", root.d.name);
+    Flickable {
+        content-width: self.width;
+        content-height: body.preferred-height;
+        body := VerticalLayout {
+            padding: 20px;
+            padding-top: 18px;
+            spacing: 16px;
+            alignment: start;
+
+            HorizontalLayout {
+                Caption { text: root.d.caption; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                IconButton {
+                    size: 26px;
+                    ghost: true;
+                    icon: Icons.close;
+                    tint: Theme.muted;
+                    tip: @tr("Hide details");
+                    clicked => { root.close(); }
+                }
+            }
+
+            if root.d.thumb.width > 0: KindTile {
+                height: 172px;
+                kind: root.d.kind;
+                ext: root.d.ext;
+                thumb: root.d.thumb;
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                if root.d.thumb.width == 0: VerticalLayout {
+                    alignment: start;
+                    horizontal-stretch: 0;
+                    KindTile { width: 40px; height: 40px; small: true; kind: root.d.kind; }
+                }
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: root.d.name;
+                        color: Theme.text;
+                        font-size: 15px;
+                        font-weight: 600;
+                        wrap: char-wrap;
+                    }
+                    Text { text: root.d.host; color: Theme.muted; font-size: 12px; overflow: elide; }
+                    if root.d.badges.length > 0: HorizontalLayout {
+                        padding-top: 4px;
+                        spacing: 6px;
+                        alignment: start;
+                        for b in root.d.badges: Rectangle {
+                            height: 20px;
+                            border-radius: 6px;
+                            background: b.tone == Tone.torrent ? Theme.torrent-deep
+                                : b.tone == Tone.accent ? Theme.accent-deep
+                                : b.tone == Tone.warn ? Theme.warn-deep
+                                : b.tone == Tone.violet ? Theme.violet-deep
+                                : b.tone == Tone.ok ? Theme.ok-deep
+                                : Theme.raised;
+                            HorizontalLayout {
+                                padding-left: 8px;
+                                padding-right: 8px;
+                                Text {
+                                    text: b.text;
+                                    color: b.tone == Tone.accent ? Theme.accent-soft : Ui.tone(b.tone);
+                                    font-size: 11px;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            actions := ContextMenuArea {
+                height: 34px;
+                Menu {
+                    if !root.finished && root.d.has-folder: MenuItem { title: root.reveal-label; activated => { root.open-folder(root.d.id); } }
+                    MenuItem { title: @tr("Send with Zynk…"); enabled: root.d.has-folder; activated => { root.act(root.d.id, "zynk-send"); } }
+                    MenuItem { title: @tr("Share link with Zynk…"); enabled: root.d.has-folder; activated => { root.act(root.d.id, "zynk-share"); } }
+                    MenuSeparator { }
+                    MenuItem { title: root.d.done ? @tr("Remove from library") : @tr("Remove"); activated => { root.remove(root.d.id); } }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    if root.finished && root.d.has-folder: Button {
+                        primary: true;
+                        text: @tr("Open");
+                        label: @tr("Open the file");
+                        clicked => { root.open-file(root.d.id); }
+                    }
+                    if root.d.can-play: Button {
+                        primary: !root.finished && !root.asked;
+                        text: @tr("Play");
+                        label: @tr("Play in a video player");
+                        clicked => { root.play(root.d.id); }
+                    }
+                    if root.d.can-toggle: Button {
+                        primary: !root.d.can-play && !root.finished && !root.asked;
+                        text: root.d.paused ? @tr("Resume") : @tr("Pause");
+                        clicked => { root.toggle(root.d.id); }
+                    }
+                    if root.finished && root.d.has-folder: Button {
+                        text: root.reveal-label;
+                        clicked => { root.open-folder(root.d.id); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    more := IconButton {
+                        size: 30px;
+                        ghost: true;
+                        icon: Icons.more;
+                        filled: true;
+                        tint: Theme.muted;
+                        tip: @tr("More actions");
+                        clicked => { actions.show({ x: more.x, y: more.y + more.height }); }
+                    }
+                }
+            }
+
+            if root.d.note != "": Rectangle {
+                border-radius: 12px;
+                background: root.d.warn ? Theme.warn-deep : Theme.accent-deep;
+                border-width: 1px;
+                border-color: root.d.warn ? Theme.warn-edge : Theme.chip-edge;
+                VerticalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 4px;
+                    if root.d.note-title != "": Caption {
+                        text: root.d.note-title;
+                        color: root.d.warn ? Theme.warn-soft : Theme.accent-soft;
+                    }
+                    Text { text: root.d.note; color: Theme.text; wrap: word-wrap; }
+                    // Help is offered where it's needed: beside what went wrong.
+                    if root.d.ask-help && root.community: Rectangle {
+                        height: 26px;
+                        // Its words line up with the note's.
+                        TextLink {
+                            x: -6px;
+                            text: @tr("Ask on Discord");
+                            label: @tr("Ask about this on the Amazynk! Discord");
+                            hover: Theme.raised;
+                            clicked => { root.ask-community(); }
+                        }
+                    }
+                }
+            }
+
+            if root.d.login: login := Rectangle {
+                border-radius: 12px;
+                background: Theme.warn-deep;
+                border-width: 1px;
+                border-color: Theme.warn-edge;
+                accessible-role: groupbox;
+                accessible-label: @tr("Log in to {}", root.d.login-host);
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    Caption {
+                        text: root.d.login-failed ? @tr("Login refused") : @tr("Login needed");
+                        color: Theme.warn-soft;
+                    }
+                    Text {
+                        text: root.d.login-failed
+                            ? @tr("{} didn't accept that login. Check it and try again.", root.d.login-host)
+                            : @tr("{} wants a user name and password for this file.", root.d.login-host);
+                        color: Theme.text;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                    user := Input { placeholder: @tr("User name"); text <=> root.login-user; }
+                    password := Input {
+                        placeholder: @tr("Password");
+                        password: true;
+                        text <=> root.login-password;
+                        accepted => { go.clicked(); }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        remember := Check { text: @tr("Remember for this site"); checked <=> root.login-remember; }
+                        Rectangle { }
+                        go := Button {
+                            primary: true;
+                            text: @tr("Log in");
+                            clicked => {
+                                if user.text != "" {
+                                    root.login(root.d.id, user.text, password.text, remember.checked);
+                                    password.text = "";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.d.passphrase: Notice {
+                warn: true;
+                accessible-role: groupbox;
+                accessible-label: @tr("SSH key passphrase");
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    Caption { text: @tr("Key passphrase needed"); color: Theme.warn-soft; }
+                    Text {
+                        text: @tr("The SSH key for {} is locked. Enter its passphrase and the download carries on.", root.d.login-host);
+                        color: Theme.text;
+                        font-size: 13px;
+                        wrap: word-wrap;
+                    }
+                    secret := Input {
+                        label: @tr("Key passphrase");
+                        placeholder: @tr("Passphrase");
+                        password: true;
+                        text <=> root.key-passphrase;
+                        accepted => { unlock.clicked(); }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Check { text: @tr("Remember in Haul's vault"); checked <=> root.key-remember; }
+                        Rectangle { }
+                        unlock := Button {
+                            primary: true;
+                            text: @tr("Unlock");
+                            label: @tr("Unlock the key and resume");
+                            clicked => {
+                                if root.key-passphrase != "" {
+                                    root.passphrase(root.d.id, root.key-passphrase, root.key-remember);
+                                    root.key-passphrase = "";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.d.duplicate != "": Notice {
+                warn: true;
+                accessible-role: groupbox;
+                accessible-label: @tr("Already downloaded");
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    Caption { text: @tr("Duplicate"); color: Theme.warn-soft; }
+                    Text { text: root.d.duplicate; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+                    if root.d.can-allow || root.d.duplicate-of != "": HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        if root.d.duplicate-of != "": Button {
+                            text: @tr("Show it");
+                            label: @tr("Show the download it duplicates");
+                            clicked => { root.show-task(root.d.duplicate-of); }
+                        }
+                        if root.d.can-allow: Button {
+                            primary: true;
+                            text: @tr("Download anyway");
+                            clicked => { root.allow-duplicate(root.d.id); }
+                        }
+                    }
+                }
+            }
+
+            if root.d.can-refresh && !root.refreshing: HorizontalLayout {
+                alignment: start;
+                Button {
+                    text: @tr("Refresh link…");
+                    label: @tr("Give this download a fresh link");
+                    clicked => {
+                        root.refreshing = true;
+                    }
+                }
+            }
+
+            if root.d.can-refresh && root.refreshing: VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: @tr("Paste a new link to the same file, e.g. one the site just gave you. What's downloaded is kept if the file hasn't changed.");
+                    color: Theme.dim-text;
+                    font-size: 12.5px;
+                    wrap: word-wrap;
+                }
+                link := Input {
+                    mono: true;
+                    placeholder: @tr("New link");
+                    init => { self.focus-input(); }
+                    accepted => { use.clicked(); }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    Button { text: @tr("Cancel"); clicked => { root.refreshing = false; } }
+                    use := Button {
+                        primary: true;
+                        text: @tr("Use this link");
+                        clicked => {
+                            if link.text != "" {
+                                root.refresh-link(root.d.id, link.text);
+                                root.refreshing = false;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.downloading: VerticalLayout {
+                spacing: 8px;
+                HorizontalLayout {
+                    if root.d.percent != "": HorizontalLayout {
+                        horizontal-stretch: 1;
+                        alignment: start;
+                        spacing: 1px;
+                        Text { text: root.d.percent; color: Theme.text; font-size: 26px; font-weight: 600; vertical-alignment: bottom; }
+                        Text { text: "%"; color: Theme.muted; font-size: 14px; vertical-alignment: bottom; }
+                    }
+                    Text { text: root.d.of-text; color: Theme.muted; font-family: Theme.mono-font; font-size: 12px; vertical-alignment: bottom; }
+                }
+                SegmentMap {
+                    height: 6px;
+                    border-radius: 3px;
+                    segs: root.d.segs;
+                    pieces: root.d.pieces;
+                    tone: root.d.map-tone;
+                    torrent: root.d.torrent;
+                }
+                if root.d.rate != "" || root.d.left != "": HorizontalLayout {
+                    Text { text: root.d.rate; color: Theme.soft-text; font-family: Theme.mono-font; font-size: 12px; horizontal-stretch: 1; }
+                    Text { text: root.d.left; color: Theme.muted; font-size: 12px; }
+                }
+            }
+
+            if root.d.verdict != "": Notice {
+                accessible-role: groupbox;
+                accessible-label: @tr("Why this speed");
+                VerticalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 12px;
+                    padding-bottom: 10px;
+                    spacing: 4px;
+                    Caption { text: @tr("Why this speed"); color: Theme.accent-soft; }
+                    Text { text: root.d.verdict; color: Theme.text; wrap: word-wrap; accessible-live-region: polite; }
+                    if root.d.verdict-details != "": Disclosure { text: @tr("Details"); open <=> root.verdict-open; }
+                    if root.verdict-open && root.d.verdict-details != "": Text {
+                        text: root.d.verdict-details;
+                        color: Theme.soft-text;
+                        font-family: Theme.mono-font;
+                        font-size: 11.5px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            if root.d.stats.length > 0: Section {
+                title: root.d.stats-title;
+                GridLayout {
+                    spacing: 10px;
+                    for s[i] in root.d.stats: VerticalLayout {
+                        col: Math.mod(i, 2);
+                        row: i / 2;
+                        spacing: 3px;
+                        Text { text: s.label; color: Theme.muted; font-size: 11.5px; }
+                        Text {
+                            text: s.value;
+                            color: Theme.text;
+                            font-family: Theme.mono-font;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+
+            // Only while there has been some speed to draw in the last minute.
+            if root.downloading && root.d.graph-line != "": Card {
+                VerticalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        Caption { text: @tr("Speed, last 60 s"); horizontal-stretch: 1; }
+                        Text { text: root.d.peak; color: Theme.muted; font-family: Theme.mono-font; font-size: 11px; }
+                    }
+                    Rectangle {
+                        height: 70px;
+                        accessible-role: image;
+                        accessible-label: @tr("Speed over the last 60 seconds");
+                        accessible-description: root.d.peak;
+                        Path {
+                            viewbox-width: 300;
+                            viewbox-height: 70;
+                            commands: root.d.graph-area;
+                            fill: (root.d.torrent ? Theme.torrent : Theme.accent).with-alpha(0.12);
+                            stroke: transparent;
+                            visible: root.d.graph-area != "";
+                        }
+                        Path {
+                            viewbox-width: 300;
+                            viewbox-height: 70;
+                            commands: root.d.graph-line;
+                            stroke: root.d.torrent ? Theme.torrent : Theme.accent;
+                            stroke-width: 2px;
+                            fill: transparent;
+                            visible: root.d.graph-line != "";
+                        }
+                    }
+                }
+            }
+
+            if root.downloading && root.d.lanes.length > 0: VerticalLayout {
+                spacing: 8px;
+                Caption { text: root.d.lanes-title; }
+                for l in root.d.lanes: HorizontalLayout {
+                    spacing: 10px;
+                    // Finished lanes recede by colour, not opacity, so their text stays readable.
+                    Text {
+                        width: 26px;
+                        text: l.label;
+                        color: l.dim ? Theme.muted : Ui.lane(l.conn, MapTone.live);
+                        font-family: Theme.mono-font;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    VerticalLayout {
+                        spacing: 3px;
+                        horizontal-stretch: 1;
+                        Text { text: l.text; color: l.dim ? Theme.muted : Theme.soft-text; font-size: 12px; overflow: elide; }
+                        Rectangle {
+                            height: 4px;
+                            border-radius: 2px;
+                            background: Theme.raised;
+                            clip: true;
+                            Rectangle {
+                                x: 0;
+                                width: parent.width * l.fill;
+                                background: Ui.lane(l.conn, l.dim ? MapTone.done : MapTone.live);
+                            }
+                        }
+                    }
+                    Text {
+                        width: 84px;
+                        text: l.rate;
+                        color: l.dim ? Theme.muted : Theme.text;
+                        font-family: Theme.mono-font;
+                        font-size: 12px;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if root.d.conn-notes.length > 0: VerticalLayout {
+                spacing: 2px;
+                for n in root.d.conn-notes: Text { text: n; color: Theme.muted; font-size: 11.5px; wrap: word-wrap; }
+            }
+
+            if root.d.safety != "": Notice {
+                warn: root.d.safety-warn;
+                accessible-role: groupbox;
+                accessible-label: @tr("Safety");
+                VerticalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 4px;
+                    Caption { text: @tr("Safety"); color: root.d.safety-warn ? Theme.warn-soft : Theme.accent-soft; }
+                    Text { text: root.d.safety; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+                }
+            }
+
+            if root.d.unpack > 0: Notice {
+                warn: root.d.unpack == 5 || root.d.unpack == 6 || root.d.unpack == 8;
+                accessible-role: groupbox;
+                accessible-label: @tr("Unpacking");
+                VerticalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 8px;
+                    Caption {
+                        text: root.d.unpack == 9 ? @tr("Unpack archives with Baler") : @tr("Unpack");
+                        color: root.d.unpack == 5 || root.d.unpack == 6 || root.d.unpack == 8 ? Theme.warn-soft : Theme.accent-soft;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        if root.d.unpack == 3 || root.d.unpack == 4: Busy { }
+                        Text {
+                            text: root.d.unpack-text;
+                            color: Theme.text;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                            accessible-live-region: polite;
+                        }
+                    }
+                    if root.d.unpack == 5 || root.d.unpack == 6: VerticalLayout {
+                        spacing: 8px;
+                        archive-secret := Input {
+                            label: @tr("Archive password");
+                            placeholder: @tr("Password");
+                            password: true;
+                            text <=> root.archive-password;
+                            accepted => { unlock-archive.clicked(); }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Check { text: @tr("Remember for this site"); checked <=> root.archive-remember; }
+                            Rectangle { }
+                            unlock-archive := Button {
+                                primary: true;
+                                text: @tr("Unpack");
+                                label: @tr("Unpack with this password");
+                                clicked => {
+                                    if root.archive-password != "" {
+                                        root.unpack-password(root.d.id, root.archive-password, root.archive-remember);
+                                        root.archive-password = "";
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if root.d.baler-note != "": Text { text: root.d.baler-note; color: Theme.dim-text; font-size: 12px; wrap: word-wrap; accessible-live-region: polite; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        if root.d.unpack == 1: Button { primary: true; text: @tr("Unpack with Baler"); clicked => { root.act(root.d.id, "unpack"); } }
+                        if root.d.unpack == 8: Button { text: @tr("Try again"); label: @tr("Unpack again"); clicked => { root.act(root.d.id, "unpack"); } }
+                        if root.d.unpack == 7 && root.d.unpack-into != "": Button { text: @tr("Show files"); label: @tr("Show the unpacked files"); clicked => { root.act(root.d.id, "open-unpacked"); } }
+                        if root.d.unpack == 7 && root.d.unpack-into != "": Button { text: @tr("Send with Zynk…"); label: @tr("Send the unpacked files with Zynk"); clicked => { root.act(root.d.id, "zynk-send-unpacked"); } }
+                        if root.d.unpack == 9: Button { primary: true; text: @tr("Get Baler"); label: @tr("Get Baler, the archiver"); clicked => { root.act(root.d.id, "get-baler"); } }
+                        if root.d.unpack == 9: Button { text: @tr("Don't suggest again"); label: @tr("Don't suggest Baler again"); clicked => { root.act(root.d.id, "no-baler"); } }
+                        if root.d.can-open-baler: Button { text: @tr("Open in Baler"); label: @tr("Open the archive in Baler"); clicked => { root.act(root.d.id, "open-baler"); } }
+                    }
+                }
+            }
+
+            if root.d.zynk-text != "": Notice {
+                warn: root.d.zynk-warn;
+                accessible-role: groupbox;
+                accessible-label: @tr("Zynk");
+                VerticalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 8px;
+                    Caption { text: "Zynk"; color: root.d.zynk-warn ? Theme.warn-soft : Theme.accent-soft; }
+                    Text { text: root.d.zynk-text; color: Theme.text; font-size: 13px; wrap: word-wrap; }
+                    if root.d.zynk-link != "": Text {
+                        text: root.d.zynk-link;
+                        color: Theme.soft-text;
+                        font-family: Theme.mono-font;
+                        font-size: 12px;
+                        wrap: char-wrap;
+                    }
+                    if root.d.zynk-link != "": HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Button {
+                            text: root.zynk-copied ? @tr("Copied") : @tr("Copy Zynk link");
+                            label: @tr("Copy Zynk web-share link");
+                            clicked => {
+                                clip.text = root.d.zynk-link;
+                                clip.select-all();
+                                clip.copy();
+                                clip.text = "";
+                                root.zynk-copied = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.d.files.length > 0: VerticalLayout {
+                spacing: 8px;
+                Caption { text: root.d.files-title; }
+                for f in root.d.files: VerticalLayout {
+                    spacing: 3px;
+                    accessible-role: list-item;
+                    accessible-label: f.name;
+                    accessible-description: f.size;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Text {
+                            text: f.name;
+                            color: f.fill >= 1 ? Theme.soft-text : Theme.text;
+                            font-size: 12px;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                        }
+                        Text { text: f.size; color: Theme.muted; font-family: Theme.mono-font; font-size: 11px; }
+                    }
+                    // Only while the file is still arriving: a full bar under every finished file says nothing.
+                    if f.fill < 1: Rectangle {
+                        height: 3px;
+                        border-radius: 1.5px;
+                        background: Theme.raised;
+                        clip: true;
+                        Rectangle { x: 0; width: parent.width * f.fill; background: Theme.accent; }
+                    }
+                }
+            }
+
+            if root.downloading: VerticalLayout {
+                spacing: 8px;
+                accessible-role: groupbox;
+                accessible-label: @tr("Queue and priority");
+                Caption { text: @tr("Queue and priority"); }
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Pick { choice: true; text: @tr("Low"); label: @tr("Low priority"); active: root.d.priority == 0; clicked => { root.act(root.d.id, "prio 0"); } }
+                    Pick { choice: true; text: @tr("Normal"); label: @tr("Normal priority"); active: root.d.priority == 1; clicked => { root.act(root.d.id, "prio 1"); } }
+                    Pick { choice: true; text: @tr("High"); label: @tr("High priority"); active: root.d.priority == 2; clicked => { root.act(root.d.id, "prio 2"); } }
+                }
+                if root.queues.length > 0: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Pick { choice: true; text: @tr("Main queue"); active: root.d.queue == ""; clicked => { root.act(root.d.id, "queue:"); } }
+                    for q in root.queues: Pick { choice: true; text: q; label: @tr("Queue {}", q); active: root.d.queue == q; clicked => { root.act(root.d.id, "queue:" + q); } }
+                }
+                if root.d.can-reorder: HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Pick { text: @tr("Top"); label: @tr("Move to top"); clicked => { root.act(root.d.id, "top"); } }
+                    if root.d.can-up: Pick { text: "↑"; label: @tr("Start sooner"); clicked => { root.act(root.d.id, "up"); } }
+                    if root.d.can-down: Pick { text: "↓"; label: @tr("Start later"); clicked => { root.act(root.d.id, "down"); } }
+                    Pick { text: @tr("Bottom"); label: @tr("Move to bottom"); clicked => { root.act(root.d.id, "bottom"); } }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    limit-field := Input {
+                        mono: true;
+                        width: 120px;
+                        label: @tr("Speed limit for this download in megabytes per second");
+                        placeholder: @tr("MB/s");
+                        text: root.d.limit;
+                        accepted(text) => { root.set-limit(root.d.id, text); }
+                    }
+                    Button { text: @tr("Set limit"); label: @tr("Set this download's speed limit"); clicked => { root.set-limit(root.d.id, limit-field.text); } }
+                    if root.d.limit != "": Button { text: @tr("No limit"); label: @tr("Lift this download's speed limit"); clicked => { root.set-limit(root.d.id, ""); } }
+                    Rectangle { }
+                }
+                if root.d.rules != "": Text { text: root.d.rules; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+            }
+
+            if root.d.origin.length > 0: Section {
+                title: @tr("Where it came from");
+                for o in root.d.origin: Pair { stat: o; }
+            }
+
+            if root.d.file-info.length > 0: Section {
+                title: @tr("File");
+                for f in root.d.file-info: Pair {
+                    stat: f;
+                    copy-value(value) => {
+                        clip.text = value;
+                        clip.select-all();
+                        clip.copy();
+                        clip.text = "";
+                    }
+                }
+            }
+
+            if root.d.hooks != "": Field { label: @tr("After download"); value: root.d.hooks; }
+
+            
+            if root.downloading: Field { label: "URL"; value: root.d.url; }
+
+            if root.downloading && root.d.path != "": Field { label: @tr("Saved to"); value: root.d.path; }
+
+            if root.d.stream-url != "": VerticalLayout {
+                spacing: 6px;
+                Caption { text: @tr("Stream link"); }
+                Text { text: root.d.stream-url; color: Theme.soft-text; font-family: Theme.mono-font; font-size: 12px; wrap: char-wrap; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Button {
+                        text: root.copied ? @tr("Copied") : @tr("Copy stream link");
+                        label: @tr("Copy stream link");
+                        clicked => {
+                            clip.text = root.d.stream-url;
+                            clip.select-all();
+                            clip.copy();
+                            clip.text = "";
+                            root.copied = true;
+                        }
+                    }
+                    Button { text: @tr("Stop sharing"); label: @tr("Stop serving the stream link"); clicked => { root.stop-stream(root.d.id); } }
+                }
+            }
+        }
+    }
+    Rectangle { x: 0; width: 1px; background: Theme.border; }
+}

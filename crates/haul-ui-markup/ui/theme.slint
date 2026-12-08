@@ -1,0 +1,136 @@
+// Graphite chrome in both themes; colour is spent on data: lanes, pieces, sources, status.
+// Every colour the markup draws lives here; `tools/contrast.py` checks the text pairs.
+
+import { Palette } from "std-widgets.slint";
+
+export enum ThemeMode { system, dark, light }
+
+export global Theme {
+    // Set from Rust for every window; `system` follows the OS and is dark when it doesn't say.
+    in property <ThemeMode> mode;
+    in property <bool> high-contrast;
+    in property <bool> reduce-motion;
+    out property <bool> dark: mode == ThemeMode.dark || (mode == ThemeMode.system && Palette.color-scheme != ColorScheme.light);
+
+    // Surfaces, from the window behind everything to popups above it.
+    out property <color> bg: dark ? #131418 : #FAFAFB;
+    out property <color> surface: dark ? #18191E : #FFFFFF;
+    out property <color> raised: dark ? #24262B : #ECEDEF;
+    out property <color> line: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #2B2C2F : #DEDFE1;
+    out property <color> text: high-contrast ? (dark ? #FFFFFF : #101014) : dark ? #ECEDF0 : #15171C;
+    out property <color> muted: high-contrast ? (dark ? #E1E4EA : #30343C) : dark ? #A7ABB4 : #50555F;
+    out property <color> faint: high-contrast ? (dark ? #E1E4EA : #30343C) : dark ? #8A8E97 : #626771;
+    out property <color> accent: dark ? #77ACFF : #2563EB;
+    out property <color> ok: dark ? #5CD69B : #15803D;
+    out property <color> warn: dark ? #F2B44C : #A55F00;
+    out property <color> bad: dark ? #FF7474 : #C9302C;
+    out property <color> torrent: dark ? #F27BBE : #BE1E72;
+    // Connection lanes, picked by connection id modulo the count. Day lanes are deep enough to
+    // read as text on white (the detail panel labels them).
+    out property <[color]> lanes: dark
+        ? [#3DD6F5, #FFB547, #A78BFA, #4ADE80, #F472B6, #60A5FA, #FB923C, #2DD4BF]
+        : [#0A7C96, #B45309, #7C3AED, #15803D, #BE185D, #2563EB, #C2410C, #0F766E];
+
+    out property <string> heading-font: "Inter";
+    out property <string> body-font: "Inter";
+    out property <string> mono-font: "JetBrains Mono";
+
+    out property <length> radius: 8px;
+    out property <length> gap: 12px;
+
+    // Keyboard focus: a ring around whatever has it.
+    out property <color> focus: high-contrast ? (dark ? #DBEAFF : #143C94) : dark ? #A3C6FF : #2563EB;
+    out property <length> focus-width: high-contrast ? 3px : 2px;
+
+    // Mini mode: tray popover, floating strip and pill, their settings page.
+    out property <color> popover: dark ? #1C1E23 : #FFFFFF;
+    out property <color> edge: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #333439 : #DEDFE1;
+    out property <color> chip: dark ? #1F2127 : #FFFFFF;
+    out property <color> selected: high-contrast ? (dark ? #202E44 : #F2F6FF) : dark ? #232C3D : #E3EAFB;
+    out property <color> soft-text: high-contrast ? (dark ? #FFFFFF : #101014) : dark ? #C9CCD3 : #2E323A;
+    out property <color> dim-text: high-contrast ? (dark ? #E1E4EA : #30343C) : dark ? #B4B8C0 : #454A53;
+    out property <color> accent-soft: dark ? #A3C6FF : #1D4ED8;
+    out property <color> accent-deep: dark ? #252E3E : #E9EFFD;
+    out property <color> accent-deep-hover: dark ? #2B364B : #DCE6FC;
+    out property <color> on-accent: dark ? #0B1424 : #FFFFFF;
+    out property <color> violet: dark ? #B39BFF : #6D28D9;
+    out property <color> violet-deep: dark ? #292738 : #F3EEFC;
+    out property <color> violet-edge: dark ? #463D64 : #D0BAF3;
+    out property <color> idle-lane: dark ? #454B57 : #C3C8D0;
+    out property <color> warn-soft: dark ? #F2B44C : #8F4F00;
+    // Text on `selected` and active navigation.
+    out property <color> strong: dark ? #FFFFFF : #0A0B0E;
+    out property <color> hover-soft: dark ? #1B1C20 : #EEEFF1;
+    out property <color> divider: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #222327 : #E8E9EB;
+    out property <color> knob: #FFFFFF;
+    out property <color> shadow: dark ? #000000B3 : #10162240;
+
+    // Finished lanes, soft status tones, the torrent badge.
+    out property <color> done-lane: dark ? #5B6A80 : #A3B0C2;
+    out property <color> bad-soft: dark ? #FF7474 : #C9302C;
+    out property <color> ok-soft: dark ? #5CD69B : #11692F;
+    // The "verified" badge.
+    out property <color> ok-deep: dark ? #20302D : #EAF4EE;
+    out property <color> ok-edge: dark ? #2C5244 : #B9D9C5;
+    // Behind dialogs.
+    out property <color> scrim: dark ? #0405079E : #161A2242;
+    out property <color> torrent-soft: dark ? #F27BBE : #BE1E72;
+    out property <color> torrent-deep: dark ? #322531 : #FAEDF4;
+    out property <color> torrent-edge: dark ? #5E3851 : #EAB7D2;
+    // The leading edge of a live lane.
+    out property <color> glint: #FFFFFF;
+
+    // Window chrome of the main window and the Settings panel.
+    out property <color> header: dark ? #131418 : #FAFAFB;
+    out property <color> sidebar: dark ? #0D0E11 : #F0F1F3;
+    out property <color> border: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #222327 : #E8E9EB;
+    out property <color> field: dark ? #18191E : #FFFFFF;
+    out property <color> field-edge: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #2B2C2F : #DEDFE1;
+    out property <color> card: dark ? #18191E : #FFFFFF;
+    out property <color> card-edge: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #222327 : #E8E9EB;
+    out property <color> card-selected: high-contrast ? (dark ? #202E44 : #F2F6FF) : dark ? #1C212C : #ECF0FA;
+    out property <color> card-ring: high-contrast ? (dark ? #DBEAFF : #143C94) : dark ? #354867 : #BACDF6;
+    out property <color> nav-active: dark ? #1D1E20 : #E3E4E6;
+    out property <color> chip-edge: high-contrast ? (dark ? #DBEAFF : #143C94) : dark ? #344562 : #B9CDF9;
+    out property <color> chip-text: dark ? #ECEDF0 : #15171C;
+    out property <color> discord: dark ? #B4A6FF : #5543C2;
+    out property <color> row-line: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #1F2024 : #ECEDEF;
+    out property <color> warn-deep: dark ? #302A23 : #F9F2E6;
+    out property <color> warn-edge: dark ? #59482C : #ECD4AD;
+    out property <color> toast: dark ? #1C1E23 : #FFFFFF;
+    out property <color> toast-edge: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #333439 : #DEDFE1;
+    out property <color> menu: dark ? #1C1E23 : #FFFFFF;
+    // Translucent backing of the floating strip and pill.
+    out property <color> glass: dark ? #131418F0 : #FFFFFFF2;
+    // The command box on the Browser page.
+    out property <color> well: dark ? #0F1013 : #EBECEF;
+    // Scroll thumbs.
+    out property <color> thumb: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #323336 : #D5D6D8;
+
+    // The main window's library and saving views.
+    // Raised controls and their hover.
+    out property <color> elev: dark ? #1F2127 : #FFFFFF;
+    out property <color> elev-hover: dark ? #272930 : #F3F4F6;
+    // Stronger borders: buttons, fields, chips.
+    out property <color> line-strong: high-contrast ? (dark ? #9A9DA6 : #646875) : dark ? #393A3D : #CBCCD0;
+    // Hover on the sidebar and in the main view.
+    out property <color> side-hover: dark ? #151619 : #E8E9EC;
+    out property <color> main-hover: dark ? #1B1C20 : #F2F2F3;
+    // The primary button: light on dark, dark on light.
+    out property <color> primary: dark ? #ECEDF0 : #16181D;
+    out property <color> primary-hover: dark ? #FFFFFF : #000000;
+    out property <color> on-primary: dark ? #121317 : #FFFFFF;
+    // Progress tracks.
+    out property <color> track: dark ? #252629 : #E7E8EA;
+    // Recording live.
+    out property <color> live: dark ? #FF5A5F : #E0353B;
+
+    // The pretend desktop behind the mini-mode preview.
+    out property <color> desk: dark ? #20242F : #D8DDE6;
+    out property <color> desk-bar: dark ? #151821 : #F7F8FA;
+    out property <color> desk-edge: dark ? #2C3242 : #C5CCD7;
+    out property <color> desk-active: dark ? #2E3546 : #DCE2EB;
+    out property <color> desk-ink: dark ? #FFFFFF : #1A2130;
+    out property <color> desk-track: dark ? #3A4254 : #B4BCC9;
+    out property <color> desk-text: dark ? #AEB6C6 : #2F3949;
+}

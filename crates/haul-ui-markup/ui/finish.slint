@@ -1,0 +1,127 @@
+// "Finish everything by…": a day, an hour and a minute. Shared by the tray and the main window.
+
+import { Theme } from "theme.slint";
+import { Focus } from "focus.slint";
+
+export component Pick inherits Rectangle {
+    in property <string> text;
+    // What assistive technology reads, when the visible text is a symbol.
+    in property <string> label: self.text;
+    in property <bool> active;
+    in property <bool> primary;
+    // A choice in a group (shows as checked) rather than a plain button.
+    in property <bool> choice;
+    callback clicked;
+    height: 28px;
+    min-width: caption.preferred-width + 22px;
+    horizontal-stretch: 0;
+    border-radius: 14px;
+    border-width: self.primary ? 0 : 1px;
+    border-color: self.active ? Theme.accent : Theme.edge;
+    background: self.primary ? (touch.has-hover ? Theme.accent-soft : Theme.accent)
+        : self.active ? Theme.accent-deep : touch.has-hover ? Theme.raised : Theme.chip;
+    accessible-role: button;
+    accessible-label: self.label;
+    accessible-checkable: self.choice;
+    accessible-checked: self.active;
+    accessible-action-default => { self.clicked(); }
+    forward-focus: focus;
+
+    caption := Text {
+        text: root.text;
+        font-size: 12.5px;
+        font-weight: root.primary ? 600 : 400;
+        color: root.primary ? Theme.on-accent : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        radius: root.border-radius;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+global Clock {
+    public pure function two(n: int) -> string {
+        (n < 10 ? "0" : "") + n
+    }
+}
+
+component Stepper inherits HorizontalLayout {
+    in property <string> label;
+    in-out property <int> value;
+    // Values wrap around at `max`.
+    in property <int> max;
+    in property <int> step: 1;
+    spacing: 4px;
+    accessible-role: spinbox;
+    accessible-label: self.label;
+    accessible-value: self.value;
+    accessible-action-increment => { self.value = Math.mod(self.value + self.step, self.max); }
+    accessible-action-decrement => { self.value = Math.mod(self.value - self.step + self.max, self.max); }
+
+    Pick {
+        text: "−";
+        label: @tr("Decrease {}", root.label);
+        clicked => { root.value = Math.mod(root.value - root.step + root.max, root.max); }
+    }
+    Text {
+        width: 30px;
+        text: Clock.two(root.value);
+        font-family: Theme.mono-font;
+        font-size: 17px;
+        color: Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    Pick {
+        text: "+";
+        label: @tr("Increase {}", root.label);
+        clicked => { root.value = Math.mod(root.value + root.step, root.max); }
+    }
+}
+
+export component FinishPicker inherits VerticalLayout {
+    // 0 today, 1 tomorrow.
+    in-out property <int> day: 1;
+    in-out property <int> hour: 8;
+    in-out property <int> minute;
+    // A deadline is in effect, so it can be cleared.
+    in property <bool> active;
+    callback set(int, int, int);
+    callback clear();
+    spacing: 10px;
+
+    public function focus-first() {
+        today.focus();
+    }
+
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        today := Pick { text: @tr("Today"); choice: true; active: root.day == 0; clicked => { root.day = 0; } }
+        Pick { text: @tr("Tomorrow"); choice: true; active: root.day == 1; clicked => { root.day = 1; } }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Stepper { label: @tr("Hour"); value <=> root.hour; max: 24; }
+        Text { text: ":"; color: Theme.muted; font-size: 17px; vertical-alignment: center; }
+        Stepper { label: @tr("Minute"); value <=> root.minute; max: 60; step: 15; }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        Pick {
+            primary: true;
+            text: @tr("Finish by {}:{}", Clock.two(root.hour), Clock.two(root.minute));
+            clicked => { root.set(root.day, root.hour, root.minute); }
+        }
+        if root.active: Pick { text: @tr("No deadline"); clicked => { root.clear(); } }
+    }
+}

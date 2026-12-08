@@ -1,0 +1,17 @@
+[package]
+name = "haul-unpack"
+description = "Haul's archive unpacking through baler: archive and split-set detection, finding baler, running it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tokio = { workspace = true, features = ["process", "io-util", "rt", "time"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

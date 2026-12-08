@@ -1,0 +1,235 @@
+# Which sites Haul offers whole-playlist and whole-channel downloads for, by yt-dlp extractor.
+#
+# The maintainers decide this list. The rule: `allowed` only where the site's terms clearly permit
+# downloading or bulk/automated access, or the content is openly licensed or public domain.
+# Everything else, and every extractor not listed here, is `single-only`: Haul keeps
+# single-video downloads and explains why it doesn't offer the whole playlist.
+#
+# Fields per site:
+#   name        shown to the user
+#   extractors  yt-dlp `extractor_key`s (class name without "IE"), matched ignoring case;
+#               "GenericFeed" is Haul's own name for yt-dlp's Generic extractor on a link that
+#               looks like an RSS/Atom feed
+#   state       "allowed" or "single-only"
+#   reason      one plain sentence, shown when bulk downloading isn't offered
+#   source      the terms page the reason comes from
+#   hosts       sites where the browser extension offers "Download playlist" (allowed only)
+#   checked     when the terms were read
+#
+# Research snapshot: 2026-11-20. Pages that could not be read first-hand are marked
+# "(secondary)" or "(unverified)" in the reason; unclear means single-only.
+
+[[site]]
+name = "Internet Archive"
+extractors = ["ArchiveOrg"]
+state = "allowed"
+reason = "The Internet Archive documents bulk downloading itself (wget, its own command line tool); rights vary per item and are the downloader's to respect."
+source = "https://help.archive.org/help/downloading-a-basic-guide/"
+hosts = ["archive.org"]
+checked = "2026-11-20"
+
+[[site]]
+name = "PeerTube"
+extractors = ["PeerTube", "PeerTubePlaylist"]
+state = "allowed"
+reason = "PeerTube is free software; each video carries its licence and a download switch set by the uploader, and instances set their own terms."
+source = "https://docs.joinpeertube.org"
+hosts = []
+checked = "2026-11-20"
+
+[[site]]
+name = "Wikimedia Commons"
+extractors = ["Wikimedia"]
+state = "allowed"
+reason = "Content is freely licensed and reuse is welcome; only abusive or disruptive automated use is barred (Terms of Use §4, §7)."
+source = "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+hosts = ["commons.wikimedia.org"]
+checked = "2026-11-20"
+
+[[site]]
+name = "Podcast feeds"
+extractors = ["GenericFeed"]
+state = "allowed"
+reason = "A podcast's RSS feed publishes its episodes for podcast apps to download."
+source = "https://www.rssboard.org/rss-specification#ltenclosuregtSubelementOfLtitemgt"
+hosts = []
+checked = "2026-11-20"
+
+[[site]]
+name = "Apple Podcasts"
+extractors = ["ApplePodcasts"]
+state = "allowed"
+reason = "Episodes are the publisher's RSS enclosures; yt-dlp only lists single episodes here."
+source = "https://podcasters.apple.com/support/823-podcast-requirements"
+hosts = []
+checked = "2026-11-20"
+
+[[site]]
+name = "NASA"
+# yt-dlp has no NASA playlist extractor today; listed so the decision is on record.
+extractors = []
+state = "allowed"
+reason = "NASA media is generally not subject to copyright in the United States (logos, third-party material and endorsements excepted)."
+source = "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+hosts = []
+checked = "2026-11-20"
+
+[[site]]
+name = "YouTube"
+extractors = ["YoutubeTab", "YoutubePlaylist", "YoutubeYtUser", "YoutubeFavourites", "YoutubeSearch", "YoutubeMusicSearchURL"]
+state = "single-only"
+reason = "YouTube's terms forbid downloading except where the service offers it, and accessing it by automated means."
+source = "https://www.youtube.com/t/terms"
+checked = "2026-11-20"
+
+[[site]]
+name = "Vimeo"
+extractors = ["VimeoUser", "VimeoAlbum", "VimeoChannel", "VimeoGroups", "VimeoWatchLater", "VimeoLikes"]
+state = "single-only"
+reason = "Vimeo's terms forbid downloading unless expressly authorised (§5.4), and automated access except through its API."
+source = "https://vimeo.com/terms"
+checked = "2026-11-20"
+
+[[site]]
+name = "Dailymotion"
+extractors = ["DailymotionPlaylist", "DailymotionUser", "DailymotionSearch"]
+state = "single-only"
+reason = "Dailymotion's terms say its material may not be downloaded (§4.3) and forbid automated access without written approval (§2.6)."
+source = "https://legal.dailymotion.com/en/terms-of-use/"
+checked = "2026-11-20"
+
+[[site]]
+name = "Twitch"
+extractors = ["TwitchVideos", "TwitchCollection", "TwitchVideosClips", "TwitchVideosCollections"]
+state = "single-only"
+reason = "Twitch's terms forbid downloading parts of the service and access by robots or scrapers (secondary copy of the terms)."
+source = "https://legal.twitch.com/en/legal/terms-of-service/"
+checked = "2026-11-20"
+
+[[site]]
+name = "TikTok"
+extractors = ["TikTokUser", "TikTokCollection", "TikTokTag", "TikTokSound", "TikTokEffect"]
+state = "single-only"
+reason = "TikTok's terms forbid extracting content with automated software (§4.5); downloads are only licensed through the app."
+source = "https://www.tiktok.com/legal/page/eea/terms-of-service/en"
+checked = "2026-11-20"
+
+[[site]]
+name = "Instagram"
+extractors = ["InstagramUser", "InstagramTag", "InstagramStory"]
+state = "single-only"
+reason = "Instagram's terms forbid collecting information in an automated way without permission (secondary copy of the terms)."
+source = "https://help.instagram.com/581066165581870"
+checked = "2026-11-20"
+
+[[site]]
+name = "Facebook"
+extractors = ["Facebook", "FacebookReel", "FacebookAds"]
+state = "single-only"
+reason = "Meta's terms forbid accessing or collecting data on its products by automated means without permission (§3.2)."
+source = "https://www.facebook.com/legal/terms"
+checked = "2026-11-20"
+
+[[site]]
+name = "X (Twitter)"
+extractors = ["Twitter", "TwitterSpaces", "TwitterBroadcast"]
+state = "single-only"
+reason = "X's terms forbid crawling or scraping the service in any form without prior written consent (secondary sources)."
+source = "https://x.com/en/tos"
+checked = "2026-11-20"
+
+[[site]]
+name = "Reddit"
+extractors = ["Reddit"]
+state = "single-only"
+reason = "Reddit requires an agreement for automated access and collecting its content (unverified: the terms page couldn't be read)."
+source = "https://redditinc.com/policies/user-agreement"
+checked = "2026-11-20"
+
+[[site]]
+name = "SoundCloud"
+extractors = ["SoundcloudPlaylist", "SoundcloudSet", "SoundcloudUser", "SoundcloudRelated", "SoundcloudSearch"]
+state = "single-only"
+reason = "SoundCloud's policies forbid ripping or copying users' content and getting around uploaders' restrictions."
+source = "https://developers.soundcloud.com/policies"
+checked = "2026-11-20"
+
+[[site]]
+name = "Bandcamp"
+extractors = ["BandcampAlbum", "BandcampWeekly", "BandcampUser"]
+state = "single-only"
+reason = "Bandcamp licenses content for personal listening and forbids reproducing or storing it without permission; buy the album to download it."
+source = "https://bandcamp.com/terms_of_use"
+checked = "2026-11-20"
+
+[[site]]
+name = "ARD Mediathek"
+extractors = ["ARDMediathekCollection", "ARDBetaMediathek"]
+state = "single-only"
+reason = "ARD's terms couldn't be read and a 2026 court ruling treats the Mediathek as protected against mass copying (unverified)."
+source = "https://www.ardmediathek.de/nutzungsbedingungen"
+checked = "2026-11-20"
+
+[[site]]
+name = "ZDF"
+extractors = ["ZDFChannel"]
+state = "single-only"
+reason = "ZDF's terms of use couldn't be found, so Haul doesn't assume bulk downloading is allowed (unverified)."
+source = "https://www.zdf.de"
+checked = "2026-11-20"
+
+[[site]]
+name = "BBC iPlayer"
+extractors = ["BBCCoUkPlaylist", "BBCCoUkIPlayerEpisodes", "BBCCoUkIPlayerGroup"]
+state = "single-only"
+reason = "The BBC's terms allow downloads only through its own download feature (secondary copy of the terms)."
+source = "https://www.bbc.co.uk/usingthebbc/terms/"
+checked = "2026-11-20"
+
+[[site]]
+name = "arte"
+extractors = ["ArteTVPlaylist", "ArteTVCategory"]
+state = "single-only"
+reason = "arte says it doesn't hold the rights to allow downloads of its catch-up programmes (secondary source)."
+source = "https://www.arte.tv"
+checked = "2026-11-20"
+
+[[site]]
+name = "Nebula"
+extractors = ["NebulaChannel", "NebulaSubscriptions", "NebulaSeason"]
+state = "single-only"
+reason = "Nebula is a paid service with offline viewing in its own app; its terms couldn't be read (unverified)."
+source = "https://nebula.tv/terms"
+checked = "2026-11-20"
+
+[[site]]
+name = "Rumble"
+extractors = ["RumbleChannel"]
+state = "single-only"
+reason = "Rumble's terms forbid automated scripts and bots and systematically collecting content without written permission."
+source = "https://rumble.com/s/terms"
+checked = "2026-11-20"
+
+[[site]]
+name = "Odysee"
+extractors = ["LBRYChannel", "LBRYPlaylist"]
+state = "single-only"
+reason = "Odysee's terms couldn't be read, so Haul doesn't assume bulk downloading is allowed (unverified)."
+source = "https://odysee.com/$/tos"
+checked = "2026-11-20"
+
+[[site]]
+name = "Bilibili"
+extractors = ["BilibiliSpaceVideo", "BilibiliCollectionList", "BilibiliSeriesList", "BilibiliFavoritesList", "BilibiliPlaylist", "BilibiliWatchlater", "BilibiliSpaceAudio", "BilibiliAudioAlbum", "BiliBiliBangumiSeason", "BiliBiliBangumiMedia", "BilibiliCheeseSeason", "BiliIntlSeries"]
+state = "single-only"
+reason = "Bilibili's agreement treats its official apps as the only way to use the service and gives no permission to download (secondary)."
+source = "https://www.bilibili.com/protocal/licence.html"
+checked = "2026-11-20"
+
+[[site]]
+name = "Niconico"
+extractors = ["NiconicoPlaylist", "NiconicoSeries", "NiconicoUser", "NiconicoHistory", "NiconicoChannelPlusChannelVideos"]
+state = "single-only"
+reason = "Niconico's terms forbid downloading videos with software unless downloading is expressly permitted."
+source = "https://account.nicovideo.jp/rules/account"
+checked = "2026-11-20"

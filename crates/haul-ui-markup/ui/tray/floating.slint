@@ -1,0 +1,231 @@
+// Optional always-on-top mini windows: the Strip and the Pill.
+
+import { Theme } from "../theme.slint";
+import { MiniItem, MiniTotals } from "model.slint";
+import { Card, HaulMark, Lane, LaneBar, SegBar, TorrentTag } from "widgets.slint";
+import { Focus } from "../focus.slint";
+
+/// Header plus one segment map per download; collapses to a single glowing line.
+export component StripCard inherits Card {
+    in property <[MiniItem]> items;
+    in property <MiniTotals> totals;
+    in-out property <bool> open: true;
+
+    width: 320px;
+    background: Theme.glass;
+    clip: true;
+
+    VerticalLayout {
+        WindowMoveArea {
+            height: 40px;
+            Rectangle {
+                background: Theme.header;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 10px;
+                    HaulMark { y: (parent.height - self.height) / 2; }
+                    Text {
+                        text: root.totals.speed;
+                        font-family: Theme.mono-font;
+                        font-size: 14px;
+                        font-weight: 500;
+                        color: Theme.text;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.totals.label;
+                        color: Theme.muted;
+                        font-size: 13px;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    Path {
+                        width: 14px;
+                        height: 14px;
+                        y: (parent.height - self.height) / 2;
+                        viewbox-width: 24;
+                        viewbox-height: 24;
+                        stroke: Theme.muted;
+                        stroke-width: 2px;
+                        commands: root.open ? "M 6 15 L 12 9 L 18 15" : "M 6 9 L 12 15 L 18 9";
+                    }
+                }
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.open = !root.open; }
+            }
+            Rectangle {
+                accessible-role: button;
+                accessible-label: root.open ? @tr("Collapse") : @tr("Expand");
+                accessible-expandable: true;
+                accessible-expanded: root.open;
+                accessible-action-default => { root.open = !root.open; }
+                Focus {
+                    outset: -2px;
+                    radius: 12px;
+                    activate => { root.open = !root.open; }
+                }
+            }
+        }
+
+        if root.open: VerticalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 6px;
+            padding-bottom: 12px;
+            spacing: 10px;
+            for item in root.items: VerticalLayout {
+                spacing: 5px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    if item.torrent: TorrentTag { y: (parent.height - self.height) / 2; }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: item.name;
+                        color: Theme.soft-text;
+                        overflow: elide;
+                        font-size: 13px;
+                    }
+                    Text {
+                        text: item.rate;
+                        font-family: Theme.mono-font;
+                        font-size: 12px;
+                        color: item.paused ? Theme.muted : item.warn ? Theme.warn-soft : Theme.text;
+                    }
+                }
+                SegBar { segs: item.segs; }
+            }
+            if root.items.length == 0: Text { text: @tr("Nothing downloading"); color: Theme.muted; font-size: 12.5px; }
+        }
+
+        if !root.open: HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-bottom: 10px;
+            spacing: 2px;
+            height: 14px;
+            for item in root.items: LaneBar {
+                horizontal-stretch: 1;
+                fraction: item.fraction;
+                fill: Lane.colour(item.lane);
+                glow: true;
+            }
+        }
+    }
+}
+
+/// A capsule with the total and one lane per download.
+export component PillCard inherits Rectangle {
+    in property <[MiniItem]> items;
+    in property <MiniTotals> totals;
+    callback clicked();
+
+    height: 52px;
+    width: row.preferred-width;
+    border-radius: self.height / 2;
+    border-width: 1px;
+    border-color: Theme.edge;
+    background: Theme.glass;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-blur: 20px;
+    drop-shadow-offset-y: 8px;
+    accessible-role: button;
+    accessible-label: @tr("Haul, {}", root.totals.speed);
+    accessible-action-default => { root.clicked(); }
+
+    WindowMoveArea {
+        row := HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 18px;
+            spacing: 12px;
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                y: (parent.height - self.height) / 2;
+                border-radius: 18px;
+                background: Theme.accent-deep;
+                Path {
+                    width: 16px;
+                    height: 16px;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    stroke: root.totals.paused ? Theme.muted : Theme.accent;
+                    stroke-width: 2.4px;
+                    commands: root.totals.paused ? "M 9 5 L 9 19 M 15 5 L 15 19" : "M 12 4 L 12 17 M 6 12 L 12 18 L 18 12";
+                }
+            }
+            VerticalLayout {
+                width: 92px;
+                alignment: center;
+                spacing: 3px;
+                for item in root.items: LaneBar {
+                    height: 3px;
+                    fraction: item.fraction;
+                    fill: Lane.colour(item.lane);
+                }
+            }
+            Text {
+                text: root.totals.speed;
+                font-family: Theme.mono-font;
+                font-size: 15px;
+                font-weight: 500;
+                color: Theme.text;
+                vertical-alignment: center;
+            }
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.clicked(); }
+        }
+    }
+    Focus {
+        radius: root.border-radius;
+        outset: -2px;
+        activate => { root.clicked(); }
+    }
+}
+
+global Margin {
+    out property <length> size: 14px;
+}
+
+export component MiniStrip inherits Window {
+    in property <[MiniItem]> items <=> card.items;
+    in property <MiniTotals> totals <=> card.totals;
+
+    title: "Haul";
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    default-font-family: Theme.body-font;
+    width: card.width + 2 * Margin.size;
+    height: card.preferred-height + 2 * Margin.size;
+
+    card := StripCard {
+        x: Margin.size;
+        y: Margin.size;
+        height: self.preferred-height;
+    }
+}
+
+export component MiniPill inherits Window {
+    in property <[MiniItem]> items <=> card.items;
+    in property <MiniTotals> totals <=> card.totals;
+    callback clicked <=> card.clicked;
+
+    title: "Haul";
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    default-font-family: Theme.body-font;
+    width: card.width + 2 * Margin.size;
+    height: card.height + 2 * Margin.size;
+
+    card := PillCard {
+        x: Margin.size;
+        y: Margin.size;
+    }
+}

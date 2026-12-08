@@ -1,0 +1,42 @@
+[package]
+name = "haul-host"
+description = "Haul's engine host: owns the download queue and serves haul-ipc clients"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+haul-engine.workspace = true
+haul-ftp.workspace = true
+haul-http.workspace = true
+serde.workspace = true
+# Samples kept archives' content, to tell an edit from a touch.
+sha2.workspace = true
+haul-ipc.workspace = true
+haul-lan.workspace = true
+haul-metalink.workspace = true
+haul-media.workspace = true
+haul-platform.workspace = true
+haul-rules.workspace = true
+haul-store.workspace = true
+haul-torrent.workspace = true
+haul-types.workspace = true
+haul-unpack.workspace = true
+haul-zynk.workspace = true
+http.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros", "fs", "process", "net"] }
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+redb.workspace = true
+serde_json.workspace = true
+bytes.workspace = true
+haul-testkit.workspace = true
+haul-torrent = { workspace = true, features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

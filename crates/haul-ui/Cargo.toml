@@ -1,0 +1,83 @@
+[package]
+name = "haul-ui"
+description = "Slint user interface for Haul"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mundy = { version = "0.2.3", default-features = false, features = ["async-io", "callback", "contrast", "reduced-motion"] }
+arboard = { version = "3.7.0", default-features = false, features = ["wayland-data-control"] }
+haul-import.workspace = true
+haul-ipc.workspace = true
+haul-native.workspace = true
+haul-platform.workspace = true
+# Batch patterns and link lists, counted in the add dialog before anything is added.
+haul-rules.workspace = true
+haul-types.workspace = true
+haul-ui-markup.workspace = true
+haul-zynk.workspace = true
+# Local time for "pause until tonight" and deadlines; already in the tree through Slint.
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+directories.workspace = true
+# Library thumbnails of JPEG and PNG pictures; the same build Slint decodes images with.
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+# Opens the community link and download folders with the system handler.
+open = "5.4.5"
+raw-window-handle = "0.6"
+# Native folder picker; the XDG desktop portal on Linux.
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+serde.workspace = true
+serde_json.workspace = true
+# The system language, as Slint itself reads it; already in the tree through Slint.
+sys-locale = "0.3.2"
+tracing.workspace = true
+# Copied links: which ones are downloads.
+url.workspace = true
+# winit access places the tray popover and hides it when it loses focus; wgpu access shares
+# one GPU device between all windows. The software renderer draws where there's no GPU API.
+slint = { workspace = true, features = ["unstable-winit-030", "unstable-wgpu-30", "renderer-software"] }
+# Slint's winit backend, built here rather than through `slint::BackendSelector` only to turn off
+# its default macOS menu bar, which would replace Haul's own whenever a window became active.
+# Same version as `slint`, which pins it.
+i-slint-backend-winit = { version = "=1.18.1", default-features = false, features = ["muda", "unstable-wgpu-30", "renderer-femtovg-wgpu", "renderer-software"] }
+i-slint-core = { version = "=1.18.1", default-features = false, features = ["unstable-wgpu-30"] }
+
+# Desktop notifications and the clipboard's password-manager hints, per platform.
+[target.'cfg(all(unix, not(target_vendor = "apple")))'.dependencies]
+wl-clipboard-rs = "0.9.5"
+x11rb = "0.13.2"
+zbus.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+guth-wayland-dnd = "0.3.1"
+
+[target.'cfg(windows)'.dependencies]
+drag = "2.1.1"
+clipboard-win = "5.4.3"
+windows = { version = "0.62.2", features = ["Data_Xml_Dom", "UI_Notifications"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSPasteboard"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSString"] }
+
+[features]
+# Hooks for testing the software fallback without a GPU or a display.
+testing = []
+
+[dev-dependencies]
+haul-ui = { path = ".", features = ["testing"] }
+# The playlist site policy, for the catalog test of its reasons.
+haul-media.workspace = true
+# Slint's headless backend and element queries, for the accessibility tests; versioned with Slint.
+i-slint-backend-testing = { version = "=1.18.1", features = ["renderer-software"] }
+tempfile.workspace = true
+# The examples print window timings.
+tracing-subscriber.workspace = true
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dev-dependencies]
+rustix = { workspace = true, features = ["time"] }
+
+[lints]
+workspace = true

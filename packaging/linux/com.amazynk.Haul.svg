@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     role="img" aria-labelledby="hoist-title hoist-desc" width="512" height="512" viewBox="0 0 256 256">
+  <title id="hoist-title">Haul — Hoist</title>
+  <desc id="hoist-desc">Two cables hold a graphite hook on an amber tile. The ivory pulley wheel has a small rounded-square opening.</desc>
+  <view id="pulley" viewBox="73 34 123 123"/>
+  <defs>
+    <linearGradient id="hoist-base" x1="51" y1="9" x2="177" y2="247" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffdb78"/>
+      <stop offset=".54" stop-color="#ffc14b"/>
+      <stop offset="1" stop-color="#ec9634"/>
+    </linearGradient>
+    <linearGradient id="hoist-rim" x1="128" y1="8" x2="128" y2="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff0b5"/>
+      <stop offset=".6" stop-color="#edaa42"/>
+      <stop offset="1" stop-color="#ba762c"/>
+    </linearGradient>
+    <linearGradient id="hoist-steel" x1="99" y1="75" x2="156" y2="204" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#344853"/>
+      <stop offset=".48" stop-color="#283843"/>
+      <stop offset="1" stop-color="#192733"/>
+    </linearGradient>
+    <path id="hoist-block" d="M128 52C152.5 52 171.5 70.4 171.5 94C171.5 111 161.2 124.1 146.3 136.8
+        L139.6 142.5Q136.5 145.1 132.2 145.1H123.8Q119.5 145.1 116.4 142.5L109.7 136.8
+        C94.8 124.1 84.5 111 84.5 94C84.5 70.4 103.5 52 128 52Z"/>
+    <path id="hoist-body" d="M78 8H178C203 8 219 12 232 25S248 54 248 78V178C248 203 245 219 232 232
+      S203 248 178 248H78C53 248 37 245 24 232S8 203 8 178V78C8 53 11 37 24 24S53 8 78 8Z"/>
+    <clipPath id="hoist-clip"><use xlink:href="#hoist-body"/></clipPath>
+  </defs>
+  <use xlink:href="#hoist-body" fill="url(#hoist-base)" stroke="url(#hoist-rim)" stroke-width="1.5"/>
+  <g clip-path="url(#hoist-clip)">
+    <g transform="translate(128 126) scale(1.12 1.03) rotate(12) translate(-128 -126)">
+      <path d="M116 132H139V151Q139 159 130 164C121 169 117 174 117 182
+        C117 191 124 198 133 198C143 198 151 191 155 179L163 161Q166 155 168 163
+        C176 190 161 215 138 219C115 224 95 208 95 185C95 168 104 158 113 151
+        Q116 148 116 143Z" fill="url(#hoist-steel)"/>
+      <path d="M158 176C154 194 147 203 134 204C124 205 116 200 112 193
+        C117 206 126 212 138 209C150 207 157 195 158 176Z" fill="#52636a"/>
+    </g>
+    <g transform="rotate(12 128 126)">
+      <path d="M95 -24V94M161 -24V94" fill="none" stroke="#68583e" stroke-width="8.5"/>
+      <path d="M115 140H140L139 150Q138.8 153 135.5 153H119.5Q116.2 153 116 150Z" fill="#46575e"/>
+      <use xlink:href="#hoist-block" transform="translate(0 2.2)" fill="#1c2b35"/>
+      <use xlink:href="#hoist-block" fill="url(#hoist-steel)"/>
+      <path fill="#f6eac8" fill-rule="evenodd" d="M128 70A24 24 0 1 1 128 118A24 24 0 1 1 128 70Z
+        M123.5 85.5H132.5Q136.5 85.5 136.5 89.5V98.5Q136.5 102.5 132.5 102.5H123.5
+        Q119.5 102.5 119.5 98.5V89.5Q119.5 85.5 123.5 85.5Z"/>
+    </g>
+  </g>
+</svg>

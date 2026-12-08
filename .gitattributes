@@ -1,0 +1,11 @@
+# Keep fixtures, patches and packaging scripts byte-for-byte across platforms.
+* -text
+
+# Keep generated, vendored and translation files out of GitHub's language stats and diffs.
+Cargo.lock linguist-generated
+extension/package-lock.json linguist-generated
+THIRD-PARTY-LICENSES.md linguist-generated
+third_party/** linguist-vendored
+crates/haul-ui-markup/translations/**/*.po linguist-generated
+crates/haul-ui-markup/translations/*.pot linguist-generated
+bench/results/** linguist-generated

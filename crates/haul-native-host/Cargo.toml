@@ -1,0 +1,35 @@
+[package]
+name = "haul-native-host"
+description = "Browser native-messaging bridge: hands downloads from the Haul extension to the app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "haul-native-host"
+path = "src/main.rs"
+
+[dependencies]
+haul-ipc.workspace = true
+haul-platform.workspace = true
+haul-types.workspace = true
+directories.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt", "time"] }
+url.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg.workspace = true
+
+[build-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

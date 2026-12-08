@@ -1,0 +1,26 @@
+[package]
+name = "haul-ipc"
+description = "Messages between the Haul engine host and its clients"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+haul-platform.workspace = true
+haul-rules.workspace = true
+haul-types.workspace = true
+directories.workspace = true
+postcard.workspace = true
+serde.workspace = true
+url.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync", "net", "io-util", "rt", "time", "macros"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+
+[lints]
+workspace = true

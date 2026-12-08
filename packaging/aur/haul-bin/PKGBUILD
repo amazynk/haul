@@ -1,0 +1,28 @@
+# Maintainer: Amazynk <help@amazynk.com>
+# Template; packaging/fill-release.sh fills the placeholders from a release.
+pkgname=haul-bin
+pkgver={{VERSION}}
+pkgrel=1
+pkgdesc='Fast multi-connection download manager with torrents'
+arch=('x86_64' 'aarch64')
+url='{{HOMEPAGE}}'
+license=('GPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'fontconfig' 'libxkbcommon' 'dbus' 'hicolor-icon-theme')
+optdepends=('vulkan-driver: GPU rendering'
+            'yt-dlp: video page downloads')
+provides=('haul')
+conflicts=('haul' 'haul-git')
+source_x86_64=("{{RELEASE_URL}}/haul-${pkgver}-linux-x86_64.tar.gz")
+source_aarch64=("{{RELEASE_URL}}/haul-${pkgver}-linux-aarch64.tar.gz")
+sha256sums_x86_64=('{{SHA256_LINUX_X86_64_TAR}}')
+sha256sums_aarch64=('{{SHA256_LINUX_AARCH64_TAR}}')
+
+package() {
+  cd "haul-${pkgver}-linux-${CARCH}"
+  install -Dm755 haul "$pkgdir/usr/bin/haul"
+  install -Dm755 haul-native-host "$pkgdir/usr/bin/haul-native-host"
+  install -Dm644 com.amazynk.Haul.desktop "$pkgdir/usr/share/applications/com.amazynk.Haul.desktop"
+  install -Dm644 com.amazynk.Haul.metainfo.xml "$pkgdir/usr/share/metainfo/com.amazynk.Haul.metainfo.xml"
+  install -Dm644 com.amazynk.Haul.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.amazynk.Haul.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Haul settings</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="row">
+      <div class="brand">
+        <img src="icons/icon-48.png" width="28" height="28" alt="">
+        <h1>Haul settings</h1>
+      </div>
+      <span class="hint" id="saved" role="status" aria-live="polite"></span>
+    </header>
+
+    <section class="card stack">
+      <h2>Capture</h2>
+      <div class="row">
+        <label for="capture"><span class="label">Send downloads to Haul</span>
+          <span class="hint">To skip one download, Option-click on Mac or Alt-click on Windows and Linux.</span></label>
+        <label class="switch"><input type="checkbox" id="capture"><span></span></label>
+      </div>
+      <div class="row">
+        <label for="threshold"><span class="label">Size threshold</span>
+          <span class="hint">Capture files at or above this size. Zero matches any known size.</span></label>
+        <span><input type="number" id="threshold" min="0" step="0.5"> <span class="muted">MB</span></span>
+      </div>
+      <label for="types"><span class="label">File types</span>
+        <span class="hint">Capture these types even when the size is unknown. Separate them with spaces or commas.</span></label>
+      <textarea id="types" rows="3" spellcheck="false"></textarea>
+      <div><button class="ghost" id="reset-types" type="button">Reset to defaults</button></div>
+    </section>
+
+    <section class="card stack">
+      <h2>Sites</h2>
+      <label for="sites"><span class="label">Never capture on</span>
+        <span class="hint">One host per line, e.g. <code>example.com</code> (covers subdomains). Matches the file's host or the page it came from.</span></label>
+      <textarea id="sites" rows="4" spellcheck="false" placeholder="example.com"></textarea>
+    </section>
+
+    <section class="card stack">
+      <h2>Privacy</h2>
+      <div class="row">
+        <label for="private"><span class="label">Capture in private windows</span>
+          <span class="hint" id="private-hint">Off by default. Haul will store the file and its history like any other download.</span></label>
+        <label class="switch"><input type="checkbox" id="private"><span></span></label>
+      </div>
+      <p class="hint">Links and session cookies go to Haul on this computer. To list video qualities, the extension reads the stream manifest from its source.</p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

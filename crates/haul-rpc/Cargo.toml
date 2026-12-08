@@ -1,0 +1,28 @@
+[package]
+name = "haul-rpc"
+description = "aria2-compatible JSON-RPC (HTTP and WebSocket) for Haul, so AriaNg and scripts can drive it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+haul-ipc.workspace = true
+haul-metalink.workspace = true
+haul-types.workspace = true
+base64.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "sync", "time", "macros", "rt"] }
+tracing.workspace = true
+
+[dev-dependencies]
+haul-host.workspace = true
+haul-platform.workspace = true
+haul-store.workspace = true
+haul-testkit.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

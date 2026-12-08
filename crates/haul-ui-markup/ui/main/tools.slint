@@ -1,0 +1,113 @@
+import { Theme } from "../theme.slint";
+import { ToolCard } from "types.slint";
+import { Icon, Icons, TextLink } from "widgets.slint";
+import { Button } from "../controls.slint";
+import { Busy } from "add.slint";
+
+component Card inherits Rectangle {
+    in property <ToolCard> tool;
+    in property <bool> community;
+    callback act(string, string);
+    callback ask-community();
+    border-radius: 10px;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.border;
+    accessible-role: groupbox;
+    accessible-label: root.tool.name;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 6px;
+        HorizontalLayout {
+            spacing: 8px;
+            Text { text: root.tool.name; color: Theme.text; font-weight: 600; vertical-alignment: center; }
+            Text { text: root.tool.version; color: Theme.muted; font-family: Theme.mono-font; font-size: 11.5px; vertical-alignment: center; horizontal-stretch: 1; }
+        }
+        Text { text: root.tool.about; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 0;
+                Icon { commands: root.tool.ok ? Icons.shield : Icons.warn; color: root.tool.ok ? Theme.accent : Theme.muted; width: 13px; height: 13px; }
+            }
+            Text { text: root.tool.source; color: root.tool.ok ? Theme.accent : Theme.muted; font-size: 12px; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        Rectangle { vertical-stretch: 1; }
+        property <bool> has-foot: root.tool.status != "" || root.tool.act != "" || root.tool.act2 != "" || root.tool.busy;
+        if has-foot: Rectangle { height: 1px; background: Theme.border; }
+        if has-foot: HorizontalLayout {
+            spacing: 8px;
+            padding-top: 4px;
+            if root.tool.busy: Busy { }
+            Text {
+                text: root.tool.status;
+                color: root.tool.warn ? Theme.warn-soft : Theme.muted;
+                font-size: 12px;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                accessible-live-region: polite;
+            }
+            if root.tool.act2 != "": Button {
+                text: root.tool.act2-label;
+                label: root.tool.act2-label + " " + root.tool.name;
+                enabled: !root.tool.busy;
+                clicked => { root.act(root.tool.key, root.tool.act2); }
+            }
+            if root.tool.act != "": Button {
+                text: root.tool.act-label;
+                label: root.tool.act-label + " " + root.tool.name;
+                enabled: !root.tool.busy;
+                clicked => { root.act(root.tool.key, root.tool.act); }
+            }
+        }
+        // Help is offered where it's needed: under what went wrong.
+        if root.tool.warn && root.community: Rectangle {
+            height: 26px;
+            // Its words line up with the status above.
+            TextLink {
+                x: -6px;
+                text: @tr("Ask on Discord");
+                label: @tr("Ask about this on the Amazynk! Discord");
+                clicked => { root.ask-community(); }
+            }
+        }
+    }
+}
+
+// The optional media tools: what they are, where each copy comes from, and turning them on.
+export component ToolsView inherits Rectangle {
+    in property <[ToolCard]> media;
+    in property <bool> community;
+    callback act(string, string);
+    callback ask-community();
+
+    Flickable {
+        content-width: self.width;
+        content-height: body.preferred-height;
+        body := VerticalLayout {
+            padding-left: 28px;
+            padding-right: 28px;
+            padding-top: 14px;
+            padding-bottom: 28px;
+            spacing: 14px;
+            alignment: start;
+            Text { height: 32px; text: @tr("Tools"); color: Theme.text; font-size: 18px; font-weight: 600; vertical-alignment: center; }
+            Text {
+                max-width: 640px;
+                text: @tr("yt-dlp lets Haul save video and audio from web pages, one item at a time. It runs as a separate program. When Haul gets it for you, it comes from the project's official releases with the checksum checked.");
+                color: Theme.muted;
+                font-size: 12.5px;
+                wrap: word-wrap;
+            }
+            for t in root.media: Card {
+                max-width: 640px;
+                tool: t;
+                community: root.community;
+                act(key, what) => { root.act(key, what); }
+                ask-community => { root.ask-community(); }
+            }
+        }
+    }
+}

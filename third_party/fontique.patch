@@ -1,0 +1,245 @@
+diff -ruN a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -176,6 +176,9 @@
+ wildcard_dependencies = "warn"
+ 
+ [lints.rust]
++# Haul-local, not for upstream: a path dependency is not lint-capped, and parlance 0.1.1
++# deprecated an API this release still uses.
++deprecated = "allow"
+ elided_lifetimes_in_paths = "warn"
+ keyword_idents_2024 = "forbid"
+ missing_debug_implementations = "warn"
+diff -ruN a/src/backend/android.rs b/src/backend/android.rs
+--- a/src/backend/android.rs
++++ b/src/backend/android.rs
+@@ -194,6 +194,9 @@
+         self.family_map.get(&id).cloned()
+     }
+ 
++    /// Generic families are resolved eagerly by this backend.
++    pub(crate) fn resolve_generic_family(&mut self, _generic_family: GenericFamily) {}
++
+     pub(crate) fn fallback(&self, key: impl Into<FallbackKey>) -> Option<FamilyId> {
+         let key: FallbackKey = key.into();
+         let script = key.script();
+diff -ruN a/src/backend/coretext.rs b/src/backend/coretext.rs
+--- a/src/backend/coretext.rs
++++ b/src/backend/coretext.rs
+@@ -65,6 +65,9 @@
+         self.family_map.get(&id).cloned()
+     }
+ 
++    /// Generic families are resolved eagerly by this backend.
++    pub(crate) fn resolve_generic_family(&mut self, _generic_family: GenericFamily) {}
++
+     pub(crate) fn fallback(&mut self, key: impl Into<FallbackKey>) -> Option<FamilyId> {
+         const HANI: Script = Script::from_bytes(*b"Hani");
+         const HANT: Script = Script::from_bytes(*b"Hant");
+diff -ruN a/src/backend/dwrite.rs b/src/backend/dwrite.rs
+--- a/src/backend/dwrite.rs
++++ b/src/backend/dwrite.rs
+@@ -112,6 +112,9 @@
+         None
+     }
+ 
++    /// Generic families are resolved eagerly by this backend.
++    pub(crate) fn resolve_generic_family(&mut self, _generic_family: GenericFamily) {}
++
+     pub(crate) fn fallback(&mut self, key: impl Into<FallbackKey>) -> Option<FamilyId> {
+         // DirectWrite does not have a function to get the default font for a script and locale pair
+         // so here we provide a sample of the intended script instead.
+diff -ruN a/src/backend/fontconfig.rs b/src/backend/fontconfig.rs
+--- a/src/backend/fontconfig.rs
++++ b/src/backend/fontconfig.rs
+@@ -591,6 +591,8 @@
+ pub(crate) struct SystemFonts {
+     pub(crate) name_map: Arc<FamilyNameMap>,
+     pub(crate) generic_families: Arc<GenericFamilyMap>,
++    /// Bit set of the generic families already resolved into `generic_families`.
++    generic_resolved: u32,
+     source_cache: SourcePathMap,
+     family_map: HashMap<FamilyId, Option<FamilyInfo>>,
+     config: Option<Config>,
+@@ -671,48 +673,10 @@
+             }
+         }
+ 
+-        // Populate the generic family map.
+-        let mut generic_families = GenericFamilyMap::default();
+-        for (generic_family, name) in GENERIC_FAMILY_NAMES.iter().copied() {
+-            let mut pattern = Pattern::new().unwrap();
+-            pattern.add_string(FC_FAMILY, name);
+-            // TODO: do we need FcConfigSetDefaultSubstitute?
+-
+-            config.substitute(&mut pattern, FcMatchPattern);
+-
+-            // We enable the "trim" option here which ignores later fonts if
+-            // they provide no new Unicode coverage.
+-            let font_set = config.font_sort(&pattern, true).unwrap();
+-
+-            // There are a lot of duplicate font families in the substituted
+-            // pattern. Keep track of which ones have already been added to the
+-            // list.
+-            let mut added_families = HashSet::new();
+-
+-            generic_families.append(
+-                generic_family,
+-                font_set.iter().filter_map(|font| {
+-                    // Not sure if FcFontRenderPrepare performs any substitutions
+-                    // relevant to fallback family name matching, but it's a good
+-                    // idea to call it just in case.
+-                    let font = config.font_render_prepare(&pattern, &font)?;
+-                    // Generic families can have more than one name, but the only
+-                    // one we care about is the first one.
+-                    let name = font.get_string(FC_FAMILY, 0).ok()?;
+-                    let family_name = name_map.get(name.as_ref())?;
+-
+-                    if !added_families.insert(family_name.id()) {
+-                        return None;
+-                    }
+-
+-                    Some(family_name.id())
+-                }),
+-            );
+-        }
+-
+         Self {
+             name_map: Arc::new(name_map),
+-            generic_families: Arc::new(generic_families),
++            generic_families: Arc::default(),
++            generic_resolved: 0,
+             source_cache: SourcePathMap::default(),
+             family_map: HashMap::default(),
+             config: Some(config),
+@@ -732,6 +696,63 @@
+         family
+     }
+ 
++    /// Resolves a generic family on first request. Sorting every system font
++    /// for each generic family is slow with many fonts installed, and most
++    /// applications only ever use one or two of them.
++    pub(crate) fn resolve_generic_family(&mut self, generic_family: GenericFamily) {
++        let bit = 1 << generic_family as u32;
++        if self.generic_resolved & bit != 0 {
++            return;
++        }
++        self.generic_resolved |= bit;
++        let Some(config) = self.config.as_ref() else {
++            return;
++        };
++        let Some(&(_, name)) = GENERIC_FAMILY_NAMES
++            .iter()
++            .find(|(family, _)| *family == generic_family)
++        else {
++            return;
++        };
++        let name_map = &self.name_map;
++        let generic_families = Arc::make_mut(&mut self.generic_families);
++
++        let mut pattern = Pattern::new().unwrap();
++        pattern.add_string(FC_FAMILY, name);
++        // TODO: do we need FcConfigSetDefaultSubstitute?
++
++        config.substitute(&mut pattern, FcMatchPattern);
++
++        // We enable the "trim" option here which ignores later fonts if
++        // they provide no new Unicode coverage.
++        let font_set = config.font_sort(&pattern, true).unwrap();
++
++        // There are a lot of duplicate font families in the substituted
++        // pattern. Keep track of which ones have already been added to the
++        // list.
++        let mut added_families = HashSet::new();
++
++        generic_families.append(
++            generic_family,
++            font_set.iter().filter_map(|font| {
++                // Not sure if FcFontRenderPrepare performs any substitutions
++                // relevant to fallback family name matching, but it's a good
++                // idea to call it just in case.
++                let font = config.font_render_prepare(&pattern, &font)?;
++                // Generic families can have more than one name, but the only
++                // one we care about is the first one.
++                let name = font.get_string(FC_FAMILY, 0).ok()?;
++                let family_name = name_map.get(name.as_ref())?;
++
++                if !added_families.insert(family_name.id()) {
++                    return None;
++                }
++
++                Some(family_name.id())
++            }),
++        );
++    }
++
+     pub(crate) fn fallback(&mut self, key: impl Into<FallbackKey>) -> Option<FamilyId> {
+         let config = self.config.as_ref()?;
+         let key: FallbackKey = key.into();
+diff -ruN a/src/backend/mod.rs b/src/backend/mod.rs
+--- a/src/backend/mod.rs
++++ b/src/backend/mod.rs
+@@ -47,7 +47,7 @@
+ ))]
+ mod system {
+     #[cfg(feature = "system")]
+-    use super::{FallbackKey, FamilyId, FamilyInfo};
++    use super::{FallbackKey, FamilyId, FamilyInfo, GenericFamily};
+     use super::{FamilyNameMap, GenericFamilyMap};
+     use alloc::sync::Arc;
+ 
+@@ -71,5 +71,8 @@
+         pub(crate) fn fallback(&mut self, _key: impl Into<FallbackKey>) -> Option<FamilyId> {
+             None
+         }
++
++        #[cfg(feature = "system")]
++        pub(crate) fn resolve_generic_family(&mut self, _generic_family: GenericFamily) {}
+     }
+ }
+diff -ruN a/src/collection/mod.rs b/src/collection/mod.rs
+--- a/src/collection/mod.rs
++++ b/src/collection/mod.rs
+@@ -352,6 +352,10 @@
+         family: GenericFamily,
+     ) -> impl Iterator<Item = FamilyId> + '_ + Clone {
+         self.sync_shared();
++        #[cfg(feature = "system")]
++        if let Some(system) = &mut self.system {
++            system.resolve_generic_family(family);
++        }
+         GenericFamilies {
+             ours: self.data.generic_families.get(family).iter().copied(),
+             system: self
+@@ -650,6 +654,9 @@
+     fonts: Arc<Mutex<SystemFonts>>,
+     family_names: Arc<FamilyNameMap>,
+     generic_families: Arc<GenericFamilyMap>,
++    /// Bit set of the generic families already copied from `fonts`.
++    #[cfg(feature = "system")]
++    generic_resolved: u32,
+ }
+ 
+ impl System {
+@@ -664,6 +671,20 @@
+             fonts,
+             family_names,
+             generic_families,
++            #[cfg(feature = "system")]
++            generic_resolved: 0,
++        }
++    }
++
++    /// Generic families can be resolved lazily by the backend.
++    #[cfg(feature = "system")]
++    fn resolve_generic_family(&mut self, family: GenericFamily) {
++        let bit = 1 << family as u32;
++        if self.generic_resolved & bit == 0 {
++            let mut fonts = self.fonts.lock().unwrap();
++            fonts.resolve_generic_family(family);
++            self.generic_families = fonts.generic_families.clone();
++            self.generic_resolved |= bit;
+         }
+     }
+ }

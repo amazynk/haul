@@ -1,0 +1,311 @@
+import { Theme } from "../theme.slint";
+import { Ui, Seg, MapTone } from "types.slint";
+import { Focus } from "../focus.slint";
+
+// A link in running text. Accent by default; `quiet` for the edges of the window.
+export component TextLink inherits Rectangle {
+    in property <string> text;
+    // What a screen reader says, when the text alone isn't enough.
+    in property <string> label: root.text;
+    in property <bool> quiet;
+    in property <color> hover: Theme.main-hover;
+    callback clicked();
+    width: words.preferred-width + 12px;
+    height: 26px;
+    border-radius: 6px;
+    background: touch.has-hover ? root.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    words := Text {
+        text: root.text;
+        color: !root.quiet ? Theme.accent : touch.has-hover ? Theme.text : Theme.muted;
+        font-size: root.quiet ? 11.5px : 12.5px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    Focus { radius: 6px; activate => { root.clicked(); } }
+}
+
+// 24-unit SVG path icon.
+export component Icon inherits Path {
+    in property <color> color: Theme.soft-text;
+    in property <bool> filled: false;
+    width: 16px;
+    height: 16px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    stroke: filled ? transparent : color;
+    stroke-width: 2px;
+    fill: filled ? color : transparent;
+}
+
+export global Icons {
+    out property <string> search: "M 4 11 A 7 7 0 1 0 18 11 A 7 7 0 1 0 4 11 M 20 20 L 16 16";
+    out property <string> link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1";
+    out property <string> down: "M12 4v13 M6 12l6 6 6-6 M5 21h14";
+    out property <string> drop: "M12 3v12 M7 10l5 5 5-5 M4 19h16";
+    out property <string> pause: "M8 4 L8 20 M16 4 L16 20";
+    out property <string> play: "M7 4l13 8-13 8z";
+    out property <string> folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z";
+    out property <string> close: "M6 6l12 12 M18 6L6 18";
+    out property <string> warn: "M12 4l9 16H3z M12 10v4 M12 17v0.5";
+    out property <string> magnet: "M5 4v8a7 7 0 0 0 14 0V4 M5 8h4 M15 8h4";
+    out property <string> discord: "M7 6.5c1.6-.8 3.3-1.2 5-1.2s3.4.4 5 1.2c1.5 2.3 2.4 4.9 2.6 8-1.5 1.2-3.1 2-4.8 2.5l-1-1.6 M7 6.5C5.5 8.8 4.6 11.4 4.4 14.5c1.5 1.2 3.1 2 4.8 2.5l1-1.6 M8.3 14.6c2.4 1.1 5 1.1 7.4 0";
+    out property <string> settings: "M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4";
+    out property <string> up: "M6 15l6-6 6 6";
+    out property <string> down-chevron: "M6 9l6 6 6-6";
+    out property <string> check: "M5 12l5 5 9-10";
+    out property <string> plus: "M12 5v14 M5 12h14";
+    out property <string> right-chevron: "M9 6l6 6-6 6";
+    out property <string> film: "M4 5h16v14H4z M8 5v14 M16 5v14 M4 9.5h4 M4 14.5h4 M16 9.5h4 M16 14.5h4";
+    out property <string> eye: "M 8.3 11.4 A 1.1 1.1 0 1 0 10.5 11.4 A 1.1 1.1 0 1 0 8.3 11.4 M 13.5 11.4 A 1.1 1.1 0 1 0 15.7 11.4 A 1.1 1.1 0 1 0 13.5 11.4";
+    out property <string> sun: "M 8 12 A 4 4 0 1 0 16 12 A 4 4 0 1 0 8 12 M 12 2 V 4 M 12 20 V 22 M 4.9 4.9 L 6.3 6.3 M 17.7 17.7 L 19.1 19.1 M 2 12 H 4 M 20 12 H 22 M 4.9 19.1 L 6.3 17.7 M 17.7 6.3 L 19.1 4.9";
+    out property <string> moon: "M 20.5 14.5 A 8.5 8.5 0 1 1 9.5 3.5 A 6.5 6.5 0 0 0 20.5 14.5 Z";
+    out property <string> library: "M5 4v16 M9.5 4v16 M13.5 4.6l4.6 15.4 M20 20";
+    out property <string> sparkle: "M12 3v4 M12 17v4 M3 12h4 M17 12h4 M5.6 5.6l2.8 2.8 M15.6 15.6l2.8 2.8 M5.6 18.4l2.8-2.8 M15.6 8.4l2.8-2.8";
+    out property <string> phone: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2";
+    out property <string> wrench: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z";
+    out property <string> browser: "M3 5h18v14H3z M3 9h18";
+    out property <string> grid: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z";
+    out property <string> list: "M9 6h11 M9 12h11 M9 18h11 M4 6h1 M4 12h1 M4 18h1";
+    out property <string> keyboard: "M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 17V7A1.5 1.5 0 0 1 4 5.5z M6 10h2 M11 10h2 M16 10h2 M7.5 14.5h9";
+    out property <string> panel: "M3 4h18v16H3z M15 4v16";
+    out property <string> more: "M4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M16.8 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z";
+    out property <string> external: "M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5";
+    out property <string> copy: "M9 9h11v11H9z M5 15H4V4h11v1";
+    out property <string> share: "M12 3v12 M8 7l4-4 4 4 M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6";
+    out property <string> box: "M3 4h18v5H3z M5 9v11h14V9 M10 13h4";
+    out property <string> disc: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0";
+    out property <string> music: "M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0";
+    out property <string> image: "M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M14 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0";
+    out property <string> doc: "M6 3h8l4 4v14H6z M14 3v4h4 M9 13h6 M9 17h6";
+    out property <string> code: "M8 8l-4 4 4 4 M16 8l4 4-4 4 M13.5 5l-3 14";
+    out property <string> clock: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7v5l3 2";
+    out property <string> lock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4";
+    out property <string> refresh: "M20 11a8 8 0 0 0-14.9-3.5 M4 4v4h4 M4 13a8 8 0 0 0 14.9 3.5 M20 20v-4h-4";
+    out property <string> rss: "M5 11a8 8 0 0 1 8 8 M5 5a14 14 0 0 1 14 14 M5 18.5h1";
+    out property <string> file: "M6 3h8l4 4v14H6z M14 3v4h4";
+    out property <string> bolt: "M13 3L5 14h6l-1 7 8-11h-6z";
+    out property <string> shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4";
+    out property <string> people: "M3 20a6 6 0 0 1 12 0 M5 9a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M17 11a3 3 0 1 0 0-6 M21 20a5 5 0 0 0-4-4.9";
+}
+
+// The icon for a kind of file: see `LibItem.kind`.
+export global Kinds {
+    pure public function icon(kind: int) -> string {
+        if kind == 0 { return Icons.film; }
+        if kind == 1 { return Icons.music; }
+        if kind == 2 { return Icons.image; }
+        if kind == 3 { return Icons.box; }
+        if kind == 4 { return Icons.doc; }
+        if kind == 5 { return Icons.code; }
+        if kind == 6 { return Icons.disc; }
+        if kind == 7 { return Icons.magnet; }
+        return Icons.file;
+    }
+}
+
+// A file's stand-in picture: its kind's colour, icon and extension.
+export component KindTile inherits Rectangle {
+    in property <int> kind;
+    // Shown over a picture, where no icon says what kind of file it is.
+    in property <string> ext;
+    // Small tiles (rows, the detail pane's heading) show only the icon.
+    in property <bool> small;
+    // Shown instead of the icon, once there is one.
+    in property <image> thumb;
+    property <bool> pictured: root.thumb.width > 0;
+    border-radius: root.small ? 8px : 10px;
+    clip: true;
+    // One quiet fill for every kind: the icon says what it is, and only a real picture has colour.
+    background: Theme.raised;
+    if root.pictured: Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.thumb;
+        image-fit: cover;
+        accessible-role: none;
+    }
+    if root.small && !root.pictured: Icon {
+        width: root.width * 0.46;
+        height: root.width * 0.46;
+        commands: Kinds.icon(root.kind);
+        color: Theme.soft-text;
+    }
+    if !root.small && !root.pictured: Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: min(parent.width, parent.height) * 0.26;
+        height: self.width;
+        commands: Kinds.icon(root.kind);
+        color: Theme.muted;
+        stroke-width: 1.5px;
+    }
+    // Over a picture, on a dark label so it reads on any frame.
+    if !root.small && root.pictured && root.ext != "": Rectangle {
+        x: 8px;
+        y: 8px;
+        width: label.preferred-width + 14px;
+        height: 22px;
+        border-radius: 6px;
+        background: #000000A6;
+        label := Text {
+            text: root.ext;
+            color: #FFFFFF;
+            font-family: Theme.mono-font;
+            font-weight: 500;
+            font-size: 11px;
+            letter-spacing: 0.6px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// A letter on a coloured disc: a followed playlist's face.
+export component Avatar inherits Rectangle {
+    in property <string> letter;
+    in property <int> hue;
+    in property <length> size: 20px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: @linear-gradient(135deg, Ui.hue(root.hue) 0%, Ui.hue(root.hue + 2) 100%);
+    Text {
+        text: root.letter;
+        color: #10121A;
+        font-weight: 600;
+        font-size: root.size * 0.5;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// A key in a shortcut hint.
+export component Kbd inherits Rectangle {
+    in property <string> text;
+    height: 18px;
+    width: max(18px, label.preferred-width + 8px);
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    background: Theme.elev;
+    label := Text {
+        text: root.text;
+        color: Theme.muted;
+        font-size: 10.5px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component IconButton inherits Rectangle {
+    in property <string> icon;
+    in property <color> tint: Theme.soft-text;
+    in property <bool> filled: false;
+    in property <string> tip;
+    in property <length> size: 36px;
+    // No border or fill until hovered: toolbars and the inspector.
+    in property <bool> ghost;
+    // Shown pressed, e.g. a panel that is open.
+    in property <bool> on;
+    out property <bool> focused: focus.has-focus;
+    callback clicked;
+    width: size;
+    height: size;
+    horizontal-stretch: 0;
+    border-radius: root.ghost ? 7px : 10px;
+    border-width: root.ghost ? 0 : 1px;
+    border-color: Theme.edge;
+    background: root.on ? Theme.raised : touch.has-hover ? (root.ghost ? Theme.main-hover : Theme.raised) : (root.ghost ? transparent : Theme.chip);
+    accessible-role: button;
+    accessible-label: tip;
+    accessible-action-default => { clicked(); }
+    forward-focus: focus;
+    Icon {
+        width: max(12px, root.size * (root.ghost ? 0.5 : 0.4));
+        height: self.width;
+        commands: root.icon;
+        color: root.on ? Theme.text : root.tint;
+        filled: root.filled;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        radius: root.border-radius;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+// The file matched the checksum it was added with.
+export component VerifiedBadge inherits Rectangle {
+    accessible-role: text;
+    accessible-label: @tr("Checksum verified");
+    height: 16px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.ok-edge;
+    background: Theme.ok-deep;
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Icon { width: 10px; height: 10px; commands: Icons.check; color: Theme.ok-soft; stroke-width: 3px; }
+        }
+    }
+}
+
+// Lanes drawn as coloured bars over a track, or a piece grid for torrents.
+export component SegmentMap inherits Rectangle {
+    in property <[Seg]> segs;
+    in property <[float]> pieces;
+    in property <MapTone> tone;
+    in property <bool> torrent;
+    in property <bool> glow: true;
+    // One colour for every connection: a list row has no room to say which is which.
+    in property <bool> plain;
+    border-radius: 3px;
+    background: Theme.raised;
+    clip: true;
+    if root.torrent: HorizontalLayout {
+        spacing: 1px;
+        for p in root.pieces: Rectangle {
+            horizontal-stretch: 1;
+            background: (root.tone == MapTone.idle ? Theme.idle-lane : Theme.torrent).mix(Theme.raised, p);
+        }
+    }
+    for s in root.segs: Rectangle {
+        x: s.x * root.width;
+        width: max(1px, s.w * root.width);
+        background: root.plain && root.tone == MapTone.live ? Theme.accent : Ui.lane(s.conn, root.tone);
+    }
+    for s in root.segs: Rectangle {
+        visible: s.glow && root.glow;
+        x: (s.x + s.w) * root.width - 1px;
+        width: 2px;
+        background: Theme.glint;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: root.plain ? Theme.accent : Ui.lane(s.conn, MapTone.live);
+    }
+}
+
+// Rate trend from Rust-built path commands in a 100 x 20 box.
+export component Sparkline inherits Path {
+    in property <color> color: Theme.accent;
+    in property <string> data;
+    commands: data;
+    viewbox-width: 100;
+    viewbox-height: 20;
+    stroke: color;
+    stroke-width: 1.5px;
+    fill: transparent;
+    visible: data != "";
+}

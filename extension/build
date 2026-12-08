@@ -1,0 +1,9 @@
+#!/bin/sh
+# Build the extension: ./build chrome | ./build firefox | ./build all
+set -eu
+cd "$(dirname "$0")"
+[ -d node_modules ] || npm ci --no-audit --no-fund
+case "${1:-}" in
+  all) node scripts/build.mjs chrome && node scripts/build.mjs firefox ;;
+  *) exec node scripts/build.mjs "${1:-}" ;;
+esac

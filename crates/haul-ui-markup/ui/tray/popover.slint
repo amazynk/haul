@@ -1,0 +1,335 @@
+// The tray / menu-bar popover.
+
+import { Theme } from "../theme.slint";
+import { FinishPicker } from "../finish.slint";
+import { MiniItem, MiniPrefs, MiniText, MiniTotals } from "model.slint";
+import { ActionButton, Caption, Card, Chip, Divider, ItemRow } from "widgets.slint";
+import { Focus } from "../focus.slint";
+
+component PauseButton inherits Rectangle {
+    in property <bool> paused;
+    callback clicked;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background: touch.has-hover ? Theme.raised : Theme.chip;
+    border-width: 1px;
+    border-color: Theme.edge;
+    accessible-role: button;
+    accessible-label: self.paused ? @tr("Resume all") : @tr("Pause all");
+    accessible-action-default => { root.clicked(); }
+
+    if !root.paused: HorizontalLayout {
+        alignment: center;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 3px;
+        Rectangle { width: 3px; background: Theme.text; border-radius: 1px; }
+        Rectangle { width: 3px; background: Theme.text; border-radius: 1px; }
+    }
+    if root.paused: Path {
+        width: 10px;
+        height: 11px;
+        x: 9px;
+        fill: Theme.accent;
+        commands: "M 0 0 L 10 5.5 L 0 11 Z";
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Focus {
+        radius: 13px;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+component LimitChip inherits Chip {
+    in property <int> index;
+    in property <int> current;
+    callback picked(int);
+    horizontal-stretch: 1;
+    pill: false;
+    font-size: 11.5px;
+    choice: true;
+    text: MiniText.limit-labels[self.index];
+    active: self.current == self.index;
+    active-edge: Theme.accent;
+    active-fill: Theme.accent-deep;
+    clicked => { self.picked(self.index); }
+}
+
+/// The popover's content; the settings preview shows the same card.
+export component PopoverCard inherits Card {
+    in property <[MiniItem]> items;
+    in property <MiniTotals> totals;
+    in property <MiniPrefs> prefs;
+    // Rows of `MiniText.until-labels` indices, wrapped to fit.
+    in property <[[int]]> until-rows;
+    in property <bool> show-quit;
+
+    callback pause-all();
+    callback resume-all();
+    callback pause-until(int);
+    // Day (0 today, 1 tomorrow), hour, minute.
+    callback finish-by(int, int, int);
+    callback clear-finish();
+    callback set-limit(int);
+    callback toggle-sleep();
+    callback open-main();
+    callback quit();
+
+    width: 330px;
+    property <bool> picking;
+    property <int> pick-day: 1;
+    property <int> pick-hour: 8;
+    property <int> pick-minute;
+    property <bool> picker-from-keys;
+
+    function toggle-picker(from-keys: bool) {
+        root.pick-day = root.totals.finish-day;
+        root.pick-hour = root.totals.finish-hour;
+        root.pick-minute = root.totals.finish-minute;
+        root.picker-from-keys = from-keys;
+        root.picking = !root.picking;
+    }
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            if root.prefs.show-total: Text {
+                text: root.totals.speed;
+                font-family: Theme.mono-font;
+                font-size: 20px;
+                font-weight: 500;
+                color: Theme.text;
+                vertical-alignment: center;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: root.prefs.show-total ? root.totals.label : "Haul";
+                color: Theme.muted;
+                font-size: 13px;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            if root.prefs.show-total && root.totals.eta != "": Text {
+                text: root.totals.eta;
+                color: Theme.accent-soft;
+                font-size: 12px;
+                vertical-alignment: center;
+            }
+            PauseButton {
+                paused: root.totals.paused;
+                clicked => {
+                    if root.totals.paused { root.resume-all(); } else { root.pause-all(); }
+                }
+            }
+        }
+
+        if root.items.length > 0: VerticalLayout {
+            spacing: 10px;
+            accessible-role: list;
+            accessible-label: @tr("Downloads");
+            for item in root.items: ItemRow { item: item; }
+        }
+
+        if root.items.length == 0: Text {
+            text: @tr("Nothing downloading");
+            color: Theme.muted;
+            font-size: 12.5px;
+        }
+
+        if root.totals.hidden > 0: Text {
+            text: @tr("+ {n} more in Haul" | "+ {n} more in Haul" % root.totals.hidden);
+            font-size: 12px;
+            color: more.has-hover ? Theme.accent-soft : Theme.muted;
+            accessible-role: button;
+            accessible-label: self.text;
+            accessible-action-default => { root.open-main(); }
+            more := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.open-main(); }
+            }
+            Focus {
+                radius: 4px;
+                outset: 3px;
+                activate => { root.open-main(); }
+            }
+        }
+
+        if root.prefs.show-until: VerticalLayout {
+            spacing: 6px;
+            Divider { }
+            Caption { text: @tr("Pause until"); }
+            for row in root.until-rows: HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                for i in row: Chip {
+                    choice: true;
+                    text: MiniText.until-labels[i];
+                    active: root.totals.until-index == i;
+                    clicked => { root.pause-until(i); }
+                }
+            }
+        }
+
+        if root.prefs.show-finish: VerticalLayout {
+            spacing: 10px;
+            Rectangle {
+                height: 34px;
+                border-radius: 9px;
+                border-width: 1px;
+                border-color: Theme.chip-edge;
+                background: finish.has-hover ? Theme.accent-deep-hover : Theme.accent-deep;
+                accessible-role: button;
+                accessible-label: @tr("Finish everything by…");
+                accessible-description: root.totals.finish;
+                accessible-expandable: true;
+                accessible-expanded: root.picking;
+                accessible-action-default => { root.toggle-picker(false); }
+                accessible-action-expand => { root.toggle-picker(false); }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    Text { text: @tr("Finish everything by…"); color: Theme.text; font-size: 12.5px; vertical-alignment: center; horizontal-stretch: 1; }
+                    Text { text: root.totals.finish == "" ? @tr("Set a time") : root.totals.finish; color: Theme.accent-soft; font-size: 12.5px; vertical-alignment: center; }
+                }
+                finish := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.toggle-picker(false); }
+                }
+                finish-focus := Focus {
+                    radius: 9px;
+                    outset: 2px;
+                    activate => { root.toggle-picker(true); }
+                }
+            }
+
+            // Closing the picker from the keyboard hands focus back to its button.
+            if root.picking: FinishPicker {
+                init => {
+                    if root.picker-from-keys { self.focus-first(); }
+                }
+                day <=> root.pick-day;
+                hour <=> root.pick-hour;
+                minute <=> root.pick-minute;
+                active: root.totals.finish != "";
+                set(d, h, m) => {
+                    root.picking = false;
+                    if root.picker-from-keys { finish-focus.focus(); }
+                    root.finish-by(d, h, m);
+                }
+                clear => {
+                    root.picking = false;
+                    if root.picker-from-keys { finish-focus.focus(); }
+                    root.clear-finish();
+                }
+            }
+        }
+
+        if root.prefs.show-limit: VerticalLayout {
+            spacing: 6px;
+            HorizontalLayout {
+                Text { text: @tr("Speed limit"); color: Theme.muted; font-size: 12px; horizontal-stretch: 1; }
+                Text { text: root.totals.limit; font-family: Theme.mono-font; font-size: 12px; color: Theme.text; }
+            }
+            HorizontalLayout {
+                spacing: 4px;
+                LimitChip { index: 0; current: root.totals.limit-index; picked(i) => { root.set-limit(i); } }
+                if root.totals.half-link: LimitChip { index: 1; current: root.totals.limit-index; picked(i) => { root.set-limit(i); } }
+                LimitChip { index: 2; current: root.totals.limit-index; picked(i) => { root.set-limit(i); } }
+                LimitChip { index: 3; current: root.totals.limit-index; picked(i) => { root.set-limit(i); } }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 6px;
+            if root.prefs.show-sleep && !root.totals.sleep-unavailable: ActionButton {
+                text: @tr("Sleep when done");
+                active: root.totals.sleep-when-done;
+                clicked => { root.toggle-sleep(); }
+            }
+            ActionButton {
+                text: @tr("Open Haul");
+                primary: true;
+                clicked => { root.open-main(); }
+            }
+        }
+
+        if root.show-quit: HorizontalLayout {
+            alignment: end;
+            Text {
+                text: @tr("Quit Haul");
+                font-size: 11.5px;
+                color: quit.has-hover ? Theme.text : Theme.faint;
+                accessible-role: button;
+                accessible-label: self.text;
+                accessible-action-default => { root.quit(); }
+                quit := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.quit(); }
+                }
+                Focus {
+                    radius: 4px;
+                    outset: 3px;
+                    activate => { root.quit(); }
+                }
+            }
+        }
+    }
+}
+
+// Room around the card for its shadow.
+global Margin {
+    out property <length> size: 14px;
+}
+
+export component TrayPopover inherits Window {
+    in property <[MiniItem]> items <=> card.items;
+    in property <MiniTotals> totals <=> card.totals;
+    in property <MiniPrefs> prefs <=> card.prefs;
+    in property <[[int]]> until-rows <=> card.until-rows;
+    in property <bool> show-quit <=> card.show-quit;
+
+    callback pause-all <=> card.pause-all;
+    callback resume-all <=> card.resume-all;
+    callback pause-until <=> card.pause-until;
+    callback finish-by <=> card.finish-by;
+    callback clear-finish <=> card.clear-finish;
+    callback set-limit <=> card.set-limit;
+    callback toggle-sleep <=> card.toggle-sleep;
+    callback open-main <=> card.open-main;
+    callback quit <=> card.quit;
+    // Escape, or a click outside where the platform tells us.
+    callback dismiss();
+
+    title: "Haul";
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    default-font-family: Theme.body-font;
+    width: card.width + 2 * Margin.size;
+    height: card.preferred-height + 2 * Margin.size;
+
+    FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.dismiss();
+                return accept;
+            }
+            reject
+        }
+
+        card := PopoverCard {
+            x: Margin.size;
+            y: Margin.size;
+            height: self.preferred-height;
+        }
+    }
+}

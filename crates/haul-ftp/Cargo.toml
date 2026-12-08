@@ -1,0 +1,37 @@
+[package]
+name = "haul-ftp"
+description = "FTP, FTPS and SFTP sources for the Haul engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+haul-engine.workspace = true
+haul-types.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures-util = { workspace = true, features = ["alloc"] }
+percent-encoding.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+rustls.workspace = true
+rustls-platform-verifier.workspace = true
+suppaftp.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "time", "io-util", "net", "fs"] }
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+async-trait.workspace = true
+haul-testkit.workspace = true
+libunftp.workspace = true
+rcgen = { workspace = true, features = ["pem"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync"] }
+unftp-sbe-fs.workspace = true
+unftp-core.workspace = true
+
+[lints]
+workspace = true

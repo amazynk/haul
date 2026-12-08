@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.amazynk.Haul</id>
+  <name>Haul</name>
+  <summary>Fast multi-connection downloads and torrents</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.amazynk">
+    <name>Amazynk</name>
+  </developer>
+  <description>
+    <p>Haul downloads files over multiple connections and resumes interrupted transfers. The Saving view tracks active downloads and torrents. Finished files appear in your library.</p>
+    <ul>
+      <li>Preview a pasted link and press Enter to save it</li>
+      <li>Live per-connection lanes, speed limits and schedules</li>
+      <li>Tray popover and an always-on-top mini mode</li>
+      <li>Browser capture for Chrome and Firefox</li>
+    </ul>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Finished downloads grouped by date, with file details in the inspector</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/amazynk/haul/v0.1.0/packaging/linux/screenshots/library.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A followed course playlist with saved lectures and a download in progress</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/amazynk/haul/v0.1.0/packaging/linux/screenshots/course.png</image>
+    </screenshot>
+  </screenshots>
+  <launchable type="desktop-id">com.amazynk.Haul.desktop</launchable>
+  <url type="homepage">https://amazynk.com</url>
+  <url type="contact">https://amazynk.com/discord</url>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>haul</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-11-11"/>
+  </releases>
+</component>

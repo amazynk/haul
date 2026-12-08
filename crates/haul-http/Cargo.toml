@@ -1,0 +1,45 @@
+[package]
+name = "haul-http"
+description = "HTTP/1.1, HTTP/2 and HTTP/3 source for the Haul engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+haul-engine.workspace = true
+haul-types.workspace = true
+base64.workspace = true
+boa_engine.workspace = true
+bytes.workspace = true
+digest.workspace = true
+h3.workspace = true
+h3-quinn.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+httpdate.workspace = true
+md-5.workspace = true
+sha2.workspace = true
+hyper = { workspace = true, features = ["client", "http1", "http2"] }
+hyper-rustls = { workspace = true, features = ["http1", "http2", "aws-lc-rs", "tls12", "rustls-platform-verifier"] }
+hyper-util = { workspace = true, features = ["client-legacy", "client-proxy", "client-proxy-system", "tokio", "http1", "http2"] }
+percent-encoding.workspace = true
+quinn.workspace = true
+rustls.workspace = true
+rustls-platform-verifier.workspace = true
+tokio = { workspace = true, features = ["rt", "time", "fs"] }
+tower-service.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+# The desktop's proxy settings inside a Flatpak, from the ProxyResolver portal.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus.workspace = true
+
+[dev-dependencies]
+haul-testkit.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync"] }
+
+[lints]
+workspace = true

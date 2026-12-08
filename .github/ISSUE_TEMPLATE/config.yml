@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Chat on Discord
+    url: https://amazynk.com/discord/
+    about: Talk with other users and the developers.
+  - name: Report a security problem
+    url: https://github.com/amazynk/haul/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: What Haul is
+    url: https://amazynk.com/haul/
+    about: The product page, with screenshots, the film and downloads.

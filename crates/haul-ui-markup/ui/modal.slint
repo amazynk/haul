@@ -1,0 +1,58 @@
+// A modal dialog's card: keyboard focus stays inside it (Tab and Shift+Tab wrap around), Escape
+// cancels, and clicks on it don't reach what's behind. A dialog inherits it, sets where focus
+// wraps to (`focus-first`, `focus-last`) and what cancelling does.
+
+import { Theme } from "theme.slint";
+
+export component Modal inherits Rectangle {
+    // Focus the dialog's first and last controls: where Tab and Shift+Tab wrap around to.
+    callback focus-first();
+    callback focus-last();
+    callback cancel();
+    border-radius: 16px;
+    background: Theme.menu;
+    border-width: 1px;
+    border-color: Theme.edge;
+    drop-shadow-color: Theme.shadow;
+    drop-shadow-blur: 40px;
+    drop-shadow-offset-y: 16px;
+    accessible-role: groupbox;
+
+    // Swallows clicks so they don't close the dialog.
+    TouchArea { }
+    // Sees every key the dialog's controls leave alone; never takes focus itself.
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.cancel();
+                return accept;
+            }
+            reject
+        }
+        // Tab stops before and after the dialog's own: reaching one wraps around, so focus
+        // never leaves the dialog.
+        FocusScope {
+            width: 0;
+            height: 0;
+            focus-on-click: false;
+            focus-gained(reason) => {
+                if reason == FocusReason.tab-navigation {
+                    root.focus-last();
+                }
+            }
+        }
+        @children
+        FocusScope {
+            width: 0;
+            height: 0;
+            focus-on-click: false;
+            focus-gained(reason) => {
+                if reason == FocusReason.tab-navigation {
+                    root.focus-first();
+                }
+            }
+        }
+    }
+}

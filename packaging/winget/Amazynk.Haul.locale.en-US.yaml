@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: Amazynk.Haul
+PackageVersion: {{VERSION}}
+PackageLocale: en-US
+Publisher: Amazynk
+PublisherUrl: {{HOMEPAGE}}
+PublisherSupportUrl: https://amazynk.com/discord
+PackageName: Haul
+PackageUrl: {{HOMEPAGE}}
+License: MIT
+LicenseUrl: {{REPO_URL}}/blob/{{TAG}}/LICENSE
+ShortDescription: Fast multi-connection download manager with torrents
+Description: Haul downloads files over multiple connections and resumes interrupted transfers. The Saving view tracks active downloads and torrents. Finished files appear in your library.
+Moniker: haul
+Tags:
+  - download-manager
+  - downloader
+  - torrent
+  - magnet
+ReleaseNotesUrl: {{RELEASE_PAGE}}
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

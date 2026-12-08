@@ -1,0 +1,1131 @@
+// Settings pages for queues, sites, rules, nearby computers, safety and automation, the
+// schedule and remote control, and the import preview. They read and write the `More` global,
+// so the window doesn't have to pass every property through.
+
+import { Theme } from "../theme.slint";
+import { Button, Field, Check } from "../controls.slint";
+import { Pick } from "../finish.slint";
+import { Segmented, Toggle } from "../tray/settings.slint";
+import { PageHead, Section, Counter, Note, Page, ErrorText, ListRow, Caution, Labelled } from "parts.slint";
+
+/// A named queue as Settings lists it.
+export struct QueueRow {
+    name: string,
+    max-active: int,
+    // MB/s as typed, empty for none.
+    limit: string,
+    detail: string,
+}
+
+/// A site Haul has learned about or has overrides for.
+export struct SiteRow {
+    host: string,
+    // What Haul measured, e.g. "best with 8 connections · 52 MB/s · 12 downloads".
+    learned: string,
+    // The user's overrides in words, empty for none.
+    overrides: string,
+    max-conn: string,
+    limit: string,
+    proxy: string,
+    // "Name: value", one per line.
+    headers: string,
+    has-profile: bool,
+}
+
+/// A rule's fields as typed; empty is "any" for conditions and "leave it" for actions.
+export struct RuleForm {
+    name: string,
+    hosts: string,
+    url: string,
+    file-name: string,
+    extensions: string,
+    types: string,
+    min-size: string,
+    max-size: string,
+    referrer: string,
+    category: string,
+    folder: string,
+    queue: string,
+    limit: string,
+    connections: string,
+    // -1 leaves it; 0 low, 1 normal, 2 high.
+    priority: int,
+    // -1 leaves it; 0 starts, 1 adds paused.
+    paused: int,
+    // -1 leaves it to the Unpacking setting; 0 never on its own, 1 unpacks with Baler.
+    unpack: int,
+    // -1 leaves it; 0 none, 1 send picker, 2 share link form, 3 send to target, 4 CLI web link.
+    zynk-mode: int,
+    zynk-target: string,
+}
+
+export struct RuleRow {
+    name: string,
+    enabled: bool,
+    summary: string,
+    form: RuleForm,
+}
+
+export struct LanPeerRow {
+    name: string,
+    short: string,
+    addr: string,
+    fingerprint: string,
+    online: bool,
+}
+
+export struct LanFoundRow {
+    name: string,
+    short: string,
+    addr: string,
+    paired: bool,
+}
+
+/// One entry of an import file.
+export struct ImportRow {
+    name: string,
+    url: string,
+    include: bool,
+    // Haul has this link already.
+    existing: bool,
+}
+
+export global More {
+    // Queues: 0 strict order, 1 shared by position.
+    in property <int> priority-mode;
+    in property <[QueueRow]> queues;
+    in property <string> queue-error;
+    callback set-priority-mode(int);
+    // Index (-1 adds), name, downloads at once, limit in MB/s.
+    callback save-queue(int, string, int, string);
+    callback remove-queue(int);
+
+    in property <[SiteRow]> sites;
+    in property <string> site-error;
+    // host, connections, limit, proxy, headers.
+    callback save-site(string, string, string, string, string);
+    callback reset-site(string);
+
+    in property <[RuleRow]> rules;
+    in property <string> rule-error;
+    // The named queues, for rules and the schedule.
+    in property <[string]> queue-names;
+    // -2 closed, -1 a new rule, else the rule being edited.
+    in-out property <int> rule-editing: -2;
+    callback rule-toggle(int);
+    callback rule-move(int, int);
+    callback rule-remove(int);
+    callback rule-save(int, RuleForm);
+    // Opens the editor on a rule (-1 a new one), with its programs to run in `rule-hooks`.
+    callback rule-edit(int);
+    // The programs of the rule being edited, kept apart from the host's until it's saved.
+    in property <[string]> rule-hooks;
+    in property <string> rule-hook-error;
+    // When (0 done, 1 failed, 2 either), program, arguments, timeout in seconds; true if added.
+    callback rule-add-hook(int, string, string, string) -> bool;
+    callback rule-remove-hook(int);
+
+    // 0 warn, 1 skip, 2 rename.
+    in property <int> duplicates;
+    in property <bool> mark-origin;
+    in property <bool> warn-executables;
+    // 0 none, 1 automatic, 2 a command.
+    in property <int> scanner;
+    in-out property <string> scanner-command;
+    in property <string> safety-error;
+    in property <[string]> hooks;
+    in property <string> hook-error;
+    callback set-duplicates(int);
+    callback set-safety(bool, bool, int, string);
+    // When (0 done, 1 failed, 2 either), program, arguments, timeout in seconds.
+    callback add-hook(int, string, string, string);
+    callback remove-hook(int);
+
+    in property <[string]> schedule;
+    in property <string> next-wake;
+    // False in a sandbox (Flatpak) that can't set a wake timer: the option is hidden and explained.
+    in property <bool> can-wake: true;
+    in property <string> schedule-error;
+    // "HH:MM", every day, queue (empty: everything paused), wake the computer.
+    callback add-schedule(string, bool, string, bool);
+    callback remove-schedule(int);
+
+    in property <bool> rpc-on;
+    in-out property <string> rpc-port;
+    in-out property <string> rpc-secret;
+    in property <string> rpc-error;
+    callback set-rpc(bool, string, string);
+
+    in property <bool> polite-on;
+    in-out property <string> polite-rise;
+    in-out property <string> polite-max;
+    in property <bool> polite-active;
+    in-out property <string> polite-idle;
+    in property <string> polite-state;
+    in property <string> polite-error;
+    /// On, latency rise, connections per site, back off while the user is active, seconds
+    /// without input before they count as away.
+    callback set-polite(bool, string, string, bool, string);
+
+    in-out property <string> pac;
+    in property <string> pac-error;
+    callback set-pac(string);
+
+    in property <bool> lan-on;
+    in-out property <string> lan-name;
+    // Fingerprint and address of this computer.
+    in property <string> lan-me;
+    in property <string> lan-code;
+    in property <string> lan-countdown;
+    in property <string> lan-served;
+    in property <string> lan-error;
+    in property <[LanPeerRow]> lan-peers;
+    in property <[LanFoundRow]> lan-found;
+    callback set-lan(bool);
+    callback set-lan-name(string);
+    callback lan-start-pairing();
+    callback lan-stop-pairing();
+    // Address and the code the other computer shows.
+    callback lan-pair(string, string);
+    callback lan-unpair(string);
+
+    // Unpacking: 0 off, 1 ask, 2 automatically; then archives go to the Trash, nested
+    // archives too, and whether the "Get Baler" suggestion shows.
+    in property <int> unpack-mode: 1;
+    in property <bool> unpack-trash;
+    in property <bool> unpack-nested;
+    in property <bool> baler-suggest: true;
+    // Whether baler is installed, in words; what "Get Baler" would do, empty when installed.
+    in property <string> baler-text;
+    in property <string> baler-action;
+    in property <string> baler-error;
+    callback set-unpack(int, bool, bool, bool);
+    callback get-baler();
+
+    in property <bool> import-open;
+    in property <[ImportRow]> import-rows;
+    in property <string> import-summary;
+    callback import-folder();
+    callback import-toggle(int);
+    callback import-all(bool);
+    callback import-apply(bool);
+    callback import-cancel();
+}
+
+export component QueuesPage inherits Page {
+    property <int> editing: -1;
+    property <int> max-active: 1;
+    PageHead { title: @tr("Queues"); blurb: @tr("Which downloads go first, and separate queues with their own pace."); }
+    VerticalLayout {
+        spacing: 6px;
+        Segmented {
+            label: @tr("Order");
+            hint: "";
+            options: [@tr("Strict order"), @tr("Share by position")];
+            selected: More.priority-mode;
+            picked(i) => { More.set-priority-mode(i); }
+        }
+        Text {
+            text: More.priority-mode == 0
+                ? @tr("The downloads at the top run; the rest wait their turn. High priority goes first.")
+                : @tr("Everything running shares the bandwidth by position: the first gets about half, the next a quarter, and so on.");
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+    }
+    Section {
+        label: @tr("Queues");
+        hint: @tr("downloads without one use the main queue");
+        if More.queues.length == 0: Text {
+            text: @tr("Only the main queue so far. Add one for downloads that should run on their own, like an overnight queue with one download at a time.");
+            color: Theme.dim-text;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+        for q[i] in More.queues: ListRow {
+            title: q.name;
+            detail: q.detail;
+            Button {
+                text: @tr("Edit");
+                label: @tr("Edit the queue {}", q.name);
+                clicked => {
+                    root.editing = i;
+                    qname.text = q.name;
+                    qlimit.text = q.limit;
+                    root.max-active = q.max-active;
+                }
+            }
+            Button {
+                text: @tr("Remove");
+                label: @tr("Remove the queue {}", q.name);
+                clicked => { More.remove-queue(i); }
+            }
+        }
+    }
+    Section {
+        label: root.editing < 0 ? @tr("Add a queue") : @tr("Edit the queue");
+        hint: "";
+        HorizontalLayout {
+            spacing: 10px;
+            Labelled {
+                label: @tr("Name");
+                qname := Field { label: @tr("Queue name"); placeholder: @tr("e.g. Overnight"); }
+            }
+            Labelled {
+                label: @tr("At once");
+                horizontal-stretch: 0;
+                Counter {
+                    label: @tr("Downloads at once in this queue");
+                    value: root.max-active;
+                    maximum: 20;
+                    changed(n) => { root.max-active = n; }
+                }
+            }
+            Labelled {
+                label: @tr("Speed limit");
+                horizontal-stretch: 0;
+                qlimit := Field { width: 110px; mono: true; label: @tr("Queue speed limit in megabytes per second"); placeholder: @tr("MB/s"); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                primary: true;
+                text: root.editing < 0 ? @tr("Add queue") : @tr("Save queue");
+                clicked => {
+                    More.save-queue(root.editing, qname.text, root.max-active, qlimit.text);
+                }
+            }
+            if root.editing >= 0: Button {
+                text: @tr("Cancel");
+                label: @tr("Stop editing the queue");
+                clicked => {
+                    root.editing = -1;
+                    qname.text = "";
+                    qlimit.text = "";
+                    root.max-active = 1;
+                }
+            }
+        }
+        if More.queue-error != "": ErrorText { text: More.queue-error; }
+    }
+    Note { text: @tr("Move a download to a queue from its menu (right-click) or its details. Rules can pick a queue too."); }
+}
+
+export component SitesPage inherits Page {
+    property <bool> advanced;
+    property <string> headers-text;
+    PageHead { title: @tr("Sites"); blurb: @tr("What Haul has learned about each site, and your own settings for it."); }
+    Section {
+        label: @tr("Sites");
+        hint: "";
+        if More.sites.length == 0: Text {
+            text: @tr("Nothing learned yet. After a few downloads, Haul remembers how many connections each site likes.");
+            color: Theme.dim-text;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+        for site in More.sites: ListRow {
+            title: site.host;
+            detail: site.learned;
+            note: site.overrides;
+            Button {
+                text: @tr("Edit");
+                label: @tr("Edit settings for {}", site.host);
+                clicked => {
+                    host.text = site.host;
+                    conns.text = site.max-conn;
+                    limit.text = site.limit;
+                    proxy.text = site.proxy;
+                    root.headers-text = site.headers;
+                    root.advanced = site.headers != "";
+                }
+            }
+            if site.has-profile: Button {
+                text: @tr("Reset");
+                label: @tr("Forget your settings for {}", site.host);
+                clicked => { More.reset-site(site.host); }
+            }
+        }
+    }
+    Section {
+        label: @tr("Settings for a site");
+        hint: @tr("empty fields use what Haul learned");
+        host := Field { mono: true; label: @tr("Site"); placeholder: "example.com"; }
+        HorizontalLayout {
+            spacing: 10px;
+            Labelled {
+                label: @tr("Connections");
+                conns := Field { mono: true; label: @tr("Most connections to the site"); placeholder: @tr("learned"); }
+            }
+            Labelled {
+                label: @tr("Speed limit");
+                limit := Field { mono: true; label: @tr("Speed limit for the site in megabytes per second"); placeholder: @tr("MB/s"); }
+            }
+            Labelled {
+                label: @tr("Proxy");
+                horizontal-stretch: 2;
+                proxy := Field { mono: true; label: @tr("Proxy for the site"); placeholder: @tr("direct, system or a proxy address"); }
+            }
+        }
+        Check { text: @tr("Advanced: extra request headers"); checked <=> root.advanced; }
+        if root.advanced: Labelled {
+            label: @tr("Headers");
+            hint: @tr("Name: value, one per line, sent with every request to the site");
+            Field { text <=> root.headers-text; lines: 3; mono: true; label: @tr("Request headers for the site"); placeholder: "Authorization: Bearer …"; }
+        }
+        HorizontalLayout {
+            alignment: start;
+            Button {
+                primary: true;
+                text: @tr("Save site settings");
+                clicked => { More.save-site(host.text, conns.text, limit.text, proxy.text, root.advanced ? root.headers-text : ""); }
+            }
+        }
+        if More.site-error != "": ErrorText { text: More.site-error; }
+    }
+}
+
+// The rule editor; `form` fills the fields whenever it changes.
+component RuleEditor inherits VerticalLayout {
+    in property <RuleForm> form;
+    in property <int> index;
+    property <int> priority: -1;
+    property <int> paused: -1;
+    property <int> unpack: -1;
+    property <int> zynk-mode: -1;
+    property <string> zynk-target-text;
+    property <bool> more;
+    property <string> url-text;
+    property <string> file-name-text;
+    property <string> referrer-text;
+    property <string> connections-text;
+    property <int> hook-on;
+    spacing: 12px;
+    accessible-role: groupbox;
+    accessible-label: root.index < 0 ? @tr("New rule") : @tr("Edit rule");
+
+    function load() {
+        name.text = root.form.name;
+        hosts.text = root.form.hosts;
+        types.text = root.form.types;
+        extensions.text = root.form.extensions;
+        min-size.text = root.form.min-size;
+        max-size.text = root.form.max-size;
+        root.url-text = root.form.url;
+        root.file-name-text = root.form.file-name;
+        root.referrer-text = root.form.referrer;
+        category.text = root.form.category;
+        folder.text = root.form.folder;
+        queue.text = root.form.queue;
+        limit.text = root.form.limit;
+        root.connections-text = root.form.connections;
+        root.priority = root.form.priority;
+        root.paused = root.form.paused;
+        root.unpack = root.form.unpack;
+        root.zynk-mode = root.form.zynk-mode;
+        root.zynk-target-text = root.form.zynk-target;
+        root.more = root.form.url != "" || root.form.file-name != "" || root.form.referrer != "" || root.form.connections != "" || More.rule-hooks.length > 0;
+    }
+    init => { root.load(); }
+    changed form => { root.load(); }
+
+    Labelled {
+        label: @tr("Name");
+        name := Field { label: @tr("Rule name"); placeholder: @tr("e.g. Videos to the NAS"); }
+    }
+    Text { text: @tr("When a download…"); color: Theme.muted; font-size: 11.5px; font-weight: 500; }
+    HorizontalLayout {
+        spacing: 10px;
+        Labelled {
+            label: @tr("Comes from");
+            hosts := Field { mono: true; label: @tr("Sites, separated by commas"); placeholder: "*.example.com"; }
+        }
+        Labelled {
+            label: @tr("Is a");
+            types := Field { label: @tr("File types, separated by commas"); placeholder: @tr("Video, Archives, audio/*"); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        Labelled {
+            label: @tr("Extensions");
+            extensions := Field { mono: true; label: @tr("File extensions, separated by commas"); placeholder: "iso, zip"; }
+        }
+        Labelled {
+            label: @tr("At least");
+            horizontal-stretch: 0;
+            min-size := Field { width: 110px; mono: true; label: @tr("Smallest size in megabytes"); placeholder: "MB"; }
+        }
+        Labelled {
+            label: @tr("At most");
+            horizontal-stretch: 0;
+            max-size := Field { width: 110px; mono: true; label: @tr("Largest size in megabytes"); placeholder: "MB"; }
+        }
+    }
+    Check { text: @tr("More conditions and actions"); checked <=> root.more; }
+    if root.more: VerticalLayout {
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            Labelled {
+                label: @tr("Link matches");
+                Field { text <=> root.url-text; mono: true; label: @tr("Regular expression on the link"); placeholder: "/releases/.*"; }
+            }
+            Labelled {
+                label: @tr("Name matches");
+                Field { text <=> root.file-name-text; mono: true; label: @tr("File name pattern"); placeholder: "*.part*.rar"; }
+            }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Labelled {
+                label: @tr("Found on");
+                Field { text <=> root.referrer-text; mono: true; label: @tr("Site the link was found on"); placeholder: "*.example.org"; }
+            }
+            Labelled {
+                label: @tr("Connections");
+                horizontal-stretch: 0;
+                Field { text <=> root.connections-text; width: 110px; mono: true; label: @tr("Connections for matching downloads"); placeholder: "8"; }
+            }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            accessible-role: groupbox;
+            accessible-label: @tr("Programs to run after matching downloads");
+            for hook[i] in More.rule-hooks: ListRow {
+                title: hook;
+                Button {
+                    text: @tr("Remove");
+                    label: @tr("Remove the program {} from this rule", hook);
+                    clicked => { More.rule-remove-hook(i); }
+                }
+            }
+            Segmented {
+                label: @tr("Run a program");
+                hint: @tr("after matching downloads, as well as the ones on After a download");
+                options: [@tr("Finished"), @tr("Failed"), @tr("Either")];
+                selected: root.hook-on;
+                picked(i) => { root.hook-on = i; }
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                Labelled {
+                    label: @tr("Program");
+                    hook-program := Field { mono: true; label: @tr("Program to run for matching downloads"); placeholder: "/usr/bin/notify-send"; }
+                }
+                Labelled {
+                    label: @tr("Arguments");
+                    hook-args := Field { mono: true; label: @tr("Arguments for the rule's program"); placeholder: "{name}"; }
+                }
+                Labelled {
+                    label: @tr("Timeout");
+                    horizontal-stretch: 0;
+                    hook-timeout := Field { width: 90px; mono: true; label: @tr("Timeout in seconds"); text: "60"; }
+                }
+                VerticalLayout {
+                    alignment: end;
+                    horizontal-stretch: 0;
+                    Button {
+                        text: @tr("Add");
+                        label: @tr("Add the program to this rule");
+                        clicked => {
+                            if More.rule-add-hook(root.hook-on, hook-program.text, hook-args.text, hook-timeout.text) {
+                                hook-program.text = "";
+                                hook-args.text = "";
+                            }
+                        }
+                    }
+                }
+            }
+            if More.rule-hook-error != "": ErrorText { text: More.rule-hook-error; }
+        }
+    }
+    Text { text: @tr("…then"); color: Theme.muted; font-size: 11.5px; font-weight: 500; }
+    HorizontalLayout {
+        spacing: 10px;
+        Labelled {
+            label: @tr("Folder");
+            folder := Field { mono: true; label: @tr("Folder for matching downloads"); placeholder: "~/Videos"; }
+        }
+        Labelled {
+            label: @tr("Subfolder");
+            category := Field { label: @tr("Subfolder of the download folder"); placeholder: @tr("e.g. Video"); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        Labelled {
+            label: @tr("Queue");
+            queue := Field { label: @tr("Queue for matching downloads"); placeholder: @tr("main queue"); }
+        }
+        Labelled {
+            label: @tr("Speed limit");
+            horizontal-stretch: 0;
+            limit := Field { width: 110px; mono: true; label: @tr("Speed limit for matching downloads in megabytes per second"); placeholder: @tr("MB/s"); }
+        }
+    }
+    Segmented {
+        label: @tr("Priority");
+        hint: "";
+        options: [@tr("Leave it"), @tr("Low"), @tr("Normal"), @tr("High")];
+        selected: root.priority + 1;
+        picked(i) => { root.priority = i - 1; }
+    }
+    Segmented {
+        label: @tr("Start");
+        hint: "";
+        options: [@tr("Leave it"), @tr("Right away"), @tr("Paused")];
+        selected: root.paused + 1;
+        picked(i) => { root.paused = i - 1; }
+    }
+    Segmented {
+        label: @tr("Unpack archives");
+        hint: "";
+        options: [@tr("Leave it"), @tr("Don't"), @tr("Unpack")];
+        selected: root.unpack + 1;
+        picked(i) => { root.unpack = i - 1; }
+    }
+    Segmented {
+        label: @tr("Send with Zynk");
+        hint: @tr("after matching downloads finish");
+        options: [@tr("Leave it"), @tr("Open Zynk to send"), @tr("Open Zynk to share a link"), @tr("Send to a contact…"), @tr("Make a share link")];
+        selected: root.zynk-mode <= 0 ? 0 : root.zynk-mode;
+        picked(i) => { root.zynk-mode = i == 0 ? -1 : i; }
+    }
+    if root.zynk-mode == 3: Labelled {
+        label: @tr("Zynk contact or device");
+        Field {
+            label: @tr("Zynk contact or device");
+            placeholder: @tr("Contact or device name");
+            text <=> root.zynk-target-text;
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Button {
+            primary: true;
+            text: @tr("Save rule");
+            clicked => {
+                More.rule-save(root.index, {
+                    name: name.text,
+                    hosts: hosts.text,
+                    url: root.url-text,
+                    file-name: root.file-name-text,
+                    extensions: extensions.text,
+                    types: types.text,
+                    min-size: min-size.text,
+                    max-size: max-size.text,
+                    referrer: root.referrer-text,
+                    category: category.text,
+                    folder: folder.text,
+                    queue: queue.text,
+                    limit: limit.text,
+                    connections: root.connections-text,
+                    priority: root.priority,
+                    paused: root.paused,
+                    unpack: root.unpack,
+                    zynk-mode: root.zynk-mode,
+                    zynk-target: root.zynk-target-text,
+                });
+            }
+        }
+        Button { text: @tr("Cancel"); label: @tr("Close the rule editor"); clicked => { More.rule-editing = -2; } }
+    }
+    if More.rule-error != "": ErrorText { text: More.rule-error; }
+}
+
+export component RulesPage inherits Page {
+    PageHead { title: @tr("Rules"); blurb: @tr("Sort downloads automatically: pick a folder, queue, priority or limit by site, type or size."); }
+    Section {
+        label: @tr("Rules");
+        hint: @tr("checked from the top; later rules fill in what earlier ones leave");
+        if More.rules.length == 0: Text {
+            text: @tr("No rules yet.");
+            color: Theme.dim-text;
+            font-size: 13px;
+        }
+        for rule[i] in More.rules: ListRow {
+            title: rule.name;
+            detail: rule.summary;
+            dim: !rule.enabled;
+            Check {
+                text: @tr("On");
+                accessible-label: @tr("Use the rule {}", rule.name);
+                controlled: true;
+                checked: rule.enabled;
+                toggled => { More.rule-toggle(i); }
+            }
+            Button {
+                text: "↑";
+                label: @tr("Move {} up", rule.name);
+                clicked => { More.rule-move(i, -1); }
+            }
+            Button {
+                text: "↓";
+                label: @tr("Move {} down", rule.name);
+                clicked => { More.rule-move(i, 1); }
+            }
+            Button {
+                text: @tr("Edit");
+                label: @tr("Edit the rule {}", rule.name);
+                clicked => { More.rule-edit(i); }
+            }
+            Button {
+                text: @tr("Delete");
+                label: @tr("Delete the rule {}", rule.name);
+                clicked => { More.rule-remove(i); }
+            }
+        }
+        if More.rule-editing == -2: HorizontalLayout {
+            alignment: start;
+            Button { text: @tr("Add a rule…"); clicked => { More.rule-edit(-1); } }
+        }
+    }
+    if More.rule-editing >= -1: RuleEditor {
+        index: More.rule-editing;
+        form: More.rule-editing >= 0 && More.rule-editing < More.rules.length ? More.rules[More.rule-editing].form
+            : { name: "", hosts: "", url: "", file-name: "", extensions: "", types: "", min-size: "", max-size: "", referrer: "", category: "", folder: "", queue: "", limit: "", connections: "", priority: -1, paused: -1, unpack: -1, zynk-mode: -1, zynk-target: "" };
+    }
+    Note { text: @tr("File types are Video, Audio, Archives, Documents, Programs or Other, or a MIME pattern like video/*. Sizes are in megabytes."); }
+}
+
+export component NearbyPage inherits Page {
+    PageHead { title: @tr("Nearby computers"); blurb: @tr("Automatic LAN download mirrors between Haul instances on your local network, so the same file comes over the internet only once. To send files to contacts or devices anywhere, use Send with Zynk."); }
+    Toggle {
+        label: @tr("Share with nearby computers");
+        hint: @tr("Only with computers you pair, on this network");
+        on: More.lan-on;
+        flipped => { More.set-lan(!More.lan-on); }
+    }
+    Section {
+        label: @tr("This computer's name");
+        hint: @tr("Enter applies · empty uses the computer's name");
+        Field {
+            label: @tr("Name shown to other computers");
+            placeholder: @tr("This computer");
+            text <=> More.lan-name;
+            accepted(text) => { More.set-lan-name(text); }
+        }
+    }
+    if More.lan-error != "": ErrorText { text: More.lan-error; }
+    if More.lan-on: VerticalLayout {
+        spacing: 22px;
+        if More.lan-me != "": Text { text: More.lan-me; color: Theme.dim-text; font-family: Theme.mono-font; font-size: 12px; wrap: word-wrap; }
+        Section {
+            label: @tr("Pair a computer");
+            hint: More.lan-countdown;
+            if More.lan-code == "": VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: @tr("Show a code here, then enter it in Haul on the other computer under Nearby computers.");
+                    color: Theme.dim-text;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    Button { primary: true; text: @tr("Show a pairing code"); clicked => { More.lan-start-pairing(); } }
+                }
+            }
+            if More.lan-code != "": HorizontalLayout {
+                spacing: 16px;
+                Rectangle {
+                    horizontal-stretch: 0;
+                    width: code-text.preferred-width + 36px;
+                    height: 64px;
+                    border-radius: 12px;
+                    background: Theme.accent-deep;
+                    border-width: 1px;
+                    border-color: Theme.chip-edge;
+                    accessible-role: text;
+                    accessible-label: @tr("Pairing code {}", More.lan-code);
+                    code-text := Text {
+                        text: More.lan-code;
+                        font-family: Theme.mono-font;
+                        font-size: 32px;
+                        letter-spacing: 6px;
+                        color: Theme.accent-soft;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    Text { text: @tr("Enter this code on the other computer."); color: Theme.text; font-size: 13px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        alignment: start;
+                        Button { text: @tr("Stop pairing"); clicked => { More.lan-stop-pairing(); } }
+                    }
+                }
+            }
+        }
+        Section {
+            label: @tr("Computers on this network");
+            hint: @tr("enter the code the other one shows");
+            if More.lan-found.length == 0: Text {
+                text: @tr("Looking… Haul on other computers shows up here when sharing is on there too.");
+                color: Theme.dim-text;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+            for found in More.lan-found: ListRow {
+                title: found.name;
+                detail: found.short;
+                if found.paired: Text { text: @tr("Paired"); color: Theme.ok-soft; font-size: 12.5px; vertical-alignment: center; }
+                if !found.paired: HorizontalLayout {
+                    spacing: 8px;
+                    horizontal-stretch: 0;
+                    code := Field {
+                        width: 110px;
+                        mono: true;
+                        label: @tr("Code shown on {}", found.name);
+                        placeholder: "123456";
+                        accepted(text) => { More.lan-pair(found.addr, text); }
+                    }
+                    Button {
+                        text: @tr("Pair");
+                        label: @tr("Pair with {}", found.name);
+                        clicked => { More.lan-pair(found.addr, code.text); }
+                    }
+                }
+            }
+        }
+        Section {
+            label: @tr("Paired computers");
+            hint: More.lan-served;
+            if More.lan-peers.length == 0: Text { text: @tr("None yet."); color: Theme.dim-text; font-size: 13px; }
+            for peer in More.lan-peers: ListRow {
+                title: peer.name;
+                detail: peer.short;
+                note: peer.addr;
+                Text {
+                    text: peer.online ? @tr("Online") : @tr("Offline");
+                    color: peer.online ? Theme.ok-soft : Theme.muted;
+                    font-size: 12.5px;
+                    vertical-alignment: center;
+                }
+                Button {
+                    text: @tr("Unpair");
+                    label: @tr("Unpair {}", peer.name);
+                    clicked => { More.lan-unpair(peer.fingerprint); }
+                }
+            }
+        }
+    }
+    Note { text: @tr("Paired computers check each other with the code once and talk encrypted after that. They only send files both have asked for."); }
+}
+
+export component SafetyPage inherits Page {
+    PageHead { title: @tr("Safety"); blurb: @tr("Checks on finished files before you open them."); }
+    VerticalLayout {
+        spacing: 2px;
+        Toggle {
+            label: @tr("Mark files as downloaded from the internet");
+            hint: @tr("Your system then asks before opening programs from them");
+            on: More.mark-origin;
+            flipped => { More.set-safety(!More.mark-origin, More.warn-executables, More.scanner, More.scanner-command); }
+        }
+        Toggle {
+            label: @tr("Flag programs and scripts");
+            hint: @tr("A warning in the details of files that run code when opened");
+            on: More.warn-executables;
+            flipped => { More.set-safety(More.mark-origin, !More.warn-executables, More.scanner, More.scanner-command); }
+        }
+    }
+    VerticalLayout {
+        spacing: 8px;
+        Segmented {
+            label: @tr("Virus scan");
+            hint: @tr("on every finished file");
+            options: [@tr("Off"), @tr("Automatic"), @tr("Command")];
+            selected: More.scanner;
+            picked(i) => { More.set-safety(More.mark-origin, More.warn-executables, i, More.scanner-command); }
+        }
+        if More.scanner == 1: Text {
+            text: @tr("Microsoft Defender on Windows, ClamAV elsewhere, if installed.");
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        if More.scanner == 2: HorizontalLayout {
+            spacing: 8px;
+            Field {
+                horizontal-stretch: 1;
+                mono: true;
+                label: @tr("Scanner command");
+                placeholder: "clamscan --no-summary {path}";
+                text <=> More.scanner-command;
+                accepted(text) => { More.set-safety(More.mark-origin, More.warn-executables, 2, text); }
+            }
+            Button { text: @tr("Apply"); label: @tr("Use this scanner command"); clicked => { More.set-safety(More.mark-origin, More.warn-executables, 2, More.scanner-command); } }
+        }
+        if More.scanner == 2: Text {
+            text: @tr("{{path}} is the file. Exit code 0 means clean.");
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        if More.safety-error != "": ErrorText { text: More.safety-error; }
+    }
+}
+
+export component AfterPage inherits Page {
+    property <int> hook-on;
+    PageHead { title: @tr("After a download"); blurb: @tr("What Haul does with a file once it's saved."); }
+    Section {
+        label: @tr("Unpack archives");
+        hint: "";
+        Segmented {
+            label: @tr("When an archive finishes");
+            hint: "";
+            options: [@tr("Do nothing"), @tr("Ask"), @tr("Unpack it")];
+            selected: More.unpack-mode;
+            picked(i) => { More.set-unpack(i, More.unpack-trash, More.unpack-nested, More.baler-suggest); }
+        }
+        VerticalLayout {
+            spacing: 2px;
+            Toggle {
+                label: @tr("Move the archive to the Trash after unpacking");
+                hint: @tr("Only when unpacking worked; every part of a split archive. Never while a torrent still seeds it");
+                on: More.unpack-trash;
+                flipped => { More.set-unpack(More.unpack-mode, !More.unpack-trash, More.unpack-nested, More.baler-suggest); }
+            }
+            Toggle {
+                label: @tr("Unpack archives inside archives");
+                hint: "";
+                on: More.unpack-nested;
+                flipped => { More.set-unpack(More.unpack-mode, More.unpack-trash, !More.unpack-nested, More.baler-suggest); }
+            }
+            Toggle {
+                label: @tr("Suggest Baler when it isn't installed");
+                hint: @tr("Once, on a finished archive");
+                on: More.baler-suggest;
+                flipped => { More.set-unpack(More.unpack-mode, More.unpack-trash, More.unpack-nested, !More.baler-suggest); }
+            }
+        }
+        // Said only when there's something to do about it.
+        if More.baler-text != "" || More.baler-action != "": HorizontalLayout {
+            spacing: 10px;
+            Text { text: More.baler-text; color: Theme.soft-text; font-size: 13px; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; accessible-live-region: polite; }
+            if More.baler-action != "": Button { text: More.baler-action; label: @tr("Get Baler, the archiver"); clicked => { More.get-baler(); } }
+        }
+        if More.baler-error != "": ErrorText { text: More.baler-error; }
+        Text { text: @tr("Rules can say to unpack or not for some sites or file types."); color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+    }
+    Section {
+        label: @tr("Run a program after downloads");
+        hint: @tr("started directly, never through a shell");
+        for hook[i] in More.hooks: ListRow {
+            title: hook;
+            Button {
+                text: @tr("Remove");
+                label: @tr("Remove the program {}", hook);
+                clicked => { More.remove-hook(i); }
+            }
+        }
+        Segmented {
+            label: @tr("When");
+            hint: "";
+            options: [@tr("Finished"), @tr("Failed"), @tr("Either")];
+            selected: root.hook-on;
+            picked(i) => { root.hook-on = i; }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Labelled {
+                label: @tr("Program");
+                program := Field { mono: true; label: @tr("Program to run"); placeholder: "/usr/bin/notify-send"; }
+            }
+            Labelled {
+                label: @tr("Timeout");
+                horizontal-stretch: 0;
+                timeout := Field { width: 90px; mono: true; label: @tr("Timeout in seconds"); text: "60"; }
+            }
+        }
+        Labelled {
+            label: @tr("Arguments");
+            hint: @tr("separated by spaces; quote ones with spaces");
+            args := Field { mono: true; label: @tr("Program arguments"); placeholder: "\"Downloaded\" {name}"; }
+        }
+        HorizontalLayout {
+            alignment: start;
+            Button {
+                text: @tr("Add program");
+                clicked => { More.add-hook(root.hook-on, program.text, args.text, timeout.text); }
+            }
+        }
+        Text {
+            text: @tr("{{path}}, {{dir}}, {{name}}, {{url}}, {{id}} and {{status}} are replaced in the arguments.");
+            color: Theme.muted;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        if More.hook-error != "": ErrorText { text: More.hook-error; }
+    }
+}
+
+export component SchedulePage inherits Page {
+    property <bool> daily: true;
+    property <bool> wake;
+    property <string> queue;
+    PageHead { title: @tr("Scheduled starts"); blurb: @tr("Start paused downloads at a set time, for example at night."); }
+    Section {
+        label: @tr("Starts");
+        hint: More.next-wake;
+        if More.schedule.length == 0: Text { text: @tr("Nothing scheduled."); color: Theme.dim-text; font-size: 13px; }
+        for start[i] in More.schedule: ListRow {
+            title: start;
+            Button {
+                text: @tr("Remove");
+                label: @tr("Remove the start {}", start);
+                clicked => { More.remove-schedule(i); }
+            }
+        }
+    }
+    Section {
+        label: @tr("Add a start");
+        hint: "";
+        HorizontalLayout {
+            spacing: 12px;
+            Labelled {
+                label: @tr("Time");
+                horizontal-stretch: 0;
+                time := Field { width: 100px; mono: true; label: @tr("Start time, hours and minutes"); placeholder: "01:30"; }
+            }
+            VerticalLayout {
+                alignment: end;
+                Check { text: @tr("Every day"); checked <=> root.daily; }
+            }
+            if More.can-wake: VerticalLayout {
+                alignment: end;
+                Check { text: @tr("Wake the computer for it"); checked <=> root.wake; }
+            }
+            Rectangle { }
+        }
+        if More.queue-names.length > 0: HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            Pick { choice: true; text: @tr("Everything paused"); active: root.queue == ""; clicked => { root.queue = ""; } }
+            for q in More.queue-names: Pick { choice: true; text: q; label: @tr("Queue {}", q); active: root.queue == q; clicked => { root.queue = q; } }
+        }
+        HorizontalLayout {
+            alignment: start;
+            Button {
+                primary: true;
+                text: @tr("Add start");
+                clicked => { More.add-schedule(time.text, root.daily, root.queue, root.wake && More.can-wake); }
+            }
+        }
+        if More.schedule-error != "": ErrorText { text: More.schedule-error; }
+    }
+    if More.can-wake: Note { text: @tr("Waking works from sleep, not when the computer is shut down. Haul keeps it awake until the downloads are done if “Keep the computer awake” is on."); }
+    if !More.can-wake: Note { text: @tr("Haul's Flatpak can't wake the computer: the sandbox has no way to set a wake timer. Scheduled starts run whenever the computer is awake at that time."); }
+}
+
+export component RemotePage inherits Page {
+    PageHead { title: @tr("Remote control"); blurb: @tr("Let other programs, like AriaNg or your own scripts, add and control downloads through an aria2-compatible interface on this computer."); }
+    Toggle {
+        label: @tr("Remote control (aria2-compatible)");
+        hint: @tr("JSON-RPC on localhost only");
+        on: More.rpc-on;
+        flipped => { More.set-rpc(!More.rpc-on, More.rpc-port, More.rpc-secret); }
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        Labelled {
+            label: @tr("Port");
+            horizontal-stretch: 0;
+            Field { width: 100px; mono: true; label: @tr("Remote control port"); text <=> More.rpc-port; accepted => { More.set-rpc(More.rpc-on, More.rpc-port, More.rpc-secret); } }
+        }
+        Labelled {
+            label: @tr("Secret");
+            hint: @tr("aria2's --rpc-secret");
+            Field { mono: true; password: true; label: @tr("Remote control secret"); text <=> More.rpc-secret; accepted => { More.set-rpc(More.rpc-on, More.rpc-port, More.rpc-secret); } }
+        }
+        VerticalLayout {
+            alignment: end;
+            Button { text: @tr("Apply"); label: @tr("Apply the remote control settings"); clicked => { More.set-rpc(More.rpc-on, More.rpc-port, More.rpc-secret); } }
+        }
+    }
+    if More.rpc-error != "": ErrorText { text: More.rpc-error; }
+    if More.rpc-on && More.rpc-secret == "": Caution {
+        text: @tr("Without a secret, any program on this computer can add, pause and remove downloads. Set one unless you're sure.");
+    }
+    if More.rpc-on: Text {
+        text: @tr("Address: http://127.0.0.1:{}/jsonrpc", More.rpc-port);
+        color: Theme.dim-text;
+        font-family: Theme.mono-font;
+        font-size: 12.5px;
+    }
+}
+
+// The entries of an import file, to pick from before anything is added.
+export component ImportPreview inherits VerticalLayout {
+    property <bool> start-now;
+    spacing: 10px;
+    accessible-role: groupbox;
+    accessible-label: @tr("Import preview");
+    Text { text: More.import-summary; color: Theme.text; font-size: 13px; wrap: word-wrap; accessible-live-region: polite; }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Button { text: @tr("Select all"); clicked => { More.import-all(true); } }
+        Button { text: @tr("Select none"); clicked => { More.import-all(false); } }
+    }
+    Rectangle {
+        height: min(8, More.import-rows.length) * 34px + 2px;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: Theme.card-edge;
+        background: Theme.card;
+        clip: true;
+        Flickable {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            content-height: More.import-rows.length * 34px;
+            accessible-role: list;
+            accessible-label: @tr("Downloads in the file");
+            VerticalLayout {
+                for row[i] in More.import-rows: Rectangle {
+                    height: 34px;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 0;
+                            Check {
+                                text: "";
+                                accessible-label: row.name;
+                                controlled: true;
+                                checked: row.include;
+                                toggled => { More.import-toggle(i); }
+                            }
+                        }
+                        Text { text: row.name; color: row.existing ? Theme.muted : Theme.text; font-size: 12.5px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                        if row.existing: Text { text: @tr("already in Haul"); color: Theme.violet; font-size: 11.5px; vertical-alignment: center; }
+                        Text { text: row.url; color: Theme.muted; font-family: Theme.mono-font; font-size: 11px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                    }
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.row-line; }
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        Check { text: @tr("Start them now"); checked <=> root.start-now; }
+        Rectangle { }
+        Button { text: @tr("Cancel"); label: @tr("Don't import"); clicked => { More.import-cancel(); } }
+        Button { primary: true; text: @tr("Import"); label: @tr("Import the selected downloads"); clicked => { More.import-apply(root.start-now); } }
+    }
+}
+
+// Which yt-dlp finds video on web pages, and Haul's own copy of it.
