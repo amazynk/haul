@@ -97,7 +97,7 @@ jobs:
           test -x "$unpacked/$dir/haul-native-host"
       - name: Collect
         run: packaging/release-collect.sh "$VERSION" "$RID" dist out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: out/*
@@ -123,7 +123,7 @@ jobs:
       - name: Validate the exported Flatpak repository
         run: flatpak-builder-lint repo flatpak-repo
       - run: cp packaging/linux/cargo-sources.json .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: flatpak
           path: |
@@ -211,7 +211,7 @@ jobs:
             "$feed" "$VERSION" "$fixture_version" "dist/velopack/Haul-$RID-Portable.zip"
       - name: Collect
         run: packaging/release-collect.sh "$VERSION" "$RID" dist out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.rid }}
           path: out/*
@@ -294,7 +294,7 @@ jobs:
           done
       - name: Collect
         run: packaging/release-collect.sh "$VERSION" "$RID" dist out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.rid }}
           path: out/*
@@ -325,7 +325,7 @@ jobs:
           PYTHON
       - run: npm ci && npm run typecheck && npm test && ./build all
         working-directory: extension
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: extension
           path: extension/dist/*.zip
@@ -352,13 +352,13 @@ jobs:
         run: packaging/fill-release.sh "$GITHUB_REF_NAME" release/SHA256SUMS "$GITHUB_SHA"
         env:
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package-manager-manifests
           path: dist/packaging
       - name: Verify desktop update feeds
         run: python3 packaging/update-feed.py "${GITHUB_REF_NAME#v}" release dist/updates
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-update-feed
           path: dist/updates
