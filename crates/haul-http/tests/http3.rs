@@ -124,9 +124,8 @@ async fn auto_drops_http3_that_is_slower_than_tcp() {
 
 #[tokio::test]
 async fn auto_keeps_http3_that_keeps_up() {
-    // At a rate a debug build's QUIC reaches even on a busy machine (a Windows CI runner managed
-    // about 0.8 MB/s per connection): what's checked is that equal speeds keep HTTP/3, not how
-    // fast QUIC can go.
+    // At a rate a debug build's QUIC reaches even on a busy machine: what's checked is that equal
+    // speeds keep HTTP/3, not how fast QUIC can go.
     assert_eq!(race(500_000, 500_000).await, Some("HTTP/3"));
 }
 

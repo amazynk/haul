@@ -29,6 +29,8 @@ use crate::{
 type Body = BoxBody<Bytes, io::Error>;
 
 const CHUNK: u64 = 64 * 1024;
+/// How far a throttled response may fall behind its pace and still catch up.
+const PACE_SLACK: Duration = Duration::from_millis(200);
 
 /// Ways the server misbehaves. `Default` is a well-behaved server.
 #[derive(Debug, Clone, Default)]
@@ -333,7 +335,7 @@ fn body(range: ByteRange, quirks: &Quirks, conn: usize, sent: Arc<AtomicU64>) ->
     let limit = |n: Option<u64>| n.map_or(range.end(), |n| range.end().min(range.start().saturating_add(n)));
     let (cutoff, stall_at) = (limit(quirks.reset_after), limit(quirks.stall_after));
 
-    let frames = stream::unfold(range.start(), move |pos| {
+    let frames = stream::unfold((range.start(), None), move |(pos, mut due)| {
         let sent = Arc::clone(&sent);
         async move {
             if pos >= range.end() {
@@ -347,11 +349,16 @@ fn body(range: ByteRange, quirks: &Quirks, conn: usize, sent: Arc<AtomicU64>) ->
             }
             if pos >= cutoff {
                 let reset = io::Error::new(io::ErrorKind::ConnectionReset, "quirk: reset_after");
-                return Some((Err(reset), range.end()));
+                return Some((Err(reset), (range.end(), due)));
             }
             let n = chunk.min(cutoff.min(stall_at.max(pos + 1)) - pos);
             if let Some(rate) = rate {
-                tokio::time::sleep(Duration::from_nanos(n * 1_000_000_000 / rate.max(1))).await;
+                // Paced against the clock: a coarse timer or a slow send doesn't lower the rate.
+                let now = tokio::time::Instant::now();
+                let from = due.filter(|&due| due + PACE_SLACK >= now).unwrap_or(now);
+                let at = from + Duration::from_nanos(n * 1_000_000_000 / rate.max(1));
+                tokio::time::sleep_until(at).await;
+                due = Some(at);
             }
             #[expect(clippy::cast_possible_truncation, reason = "n <= CHUNK")]
             let mut buf = vec![0; n as usize];
@@ -363,7 +370,7 @@ fn body(range: ByteRange, quirks: &Quirks, conn: usize, sent: Arc<AtomicU64>) ->
                 }
             }
             sent.fetch_add(n, Ordering::Relaxed);
-            Some((Ok(Frame::data(Bytes::from(buf))), pos + n))
+            Some((Ok(Frame::data(Bytes::from(buf))), (pos + n, due)))
         }
     });
     StreamBody::new(frames).boxed()
