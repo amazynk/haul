@@ -127,7 +127,7 @@ async fn auto_drops_http3_that_is_slower_than_tcp() {
 async fn auto_keeps_http3_that_keeps_up() {
     // At a rate a debug build's QUIC reaches even on a busy machine: what's checked is that equal
     // speeds keep HTTP/3, not how fast QUIC can go.
-    assert_eq!(race(1_500_000, 1_500_000).await, Some("HTTP/3"));
+    assert_eq!(race(500_000, 500_000).await, Some("HTTP/3"));
 }
 
 #[tokio::test]
@@ -135,13 +135,13 @@ async fn auto_keeps_http3_when_tcp_is_slow_to_connect() {
     // TCP connects just after QUIC is started as its fallback: QUIC hasn't had time to connect,
     // and that isn't held against it.
     let tcp = Quirks {
-        conn_rate: Some(1_500_000),
+        conn_rate: Some(500_000),
         handshake_delay: Some(Duration::from_millis(270)),
         ..Quirks::default()
     };
     // Judged by where the bytes came from: this may leave too few TCP connections to compare
     // with, and then one of them can be the last used.
-    let (_, over_quic) = race_with(tcp, 1_500_000).await;
+    let (_, over_quic) = race_with(tcp, 500_000).await;
     assert!(over_quic > 24 * MIB, "most of the file came over HTTP/3: {over_quic} bytes");
 }
 
