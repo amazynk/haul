@@ -397,8 +397,7 @@ async fn speed_test_finds_parallel_capacity() {
     cfg.ramp.window = Duration::from_millis(400);
     let report = speedtest::run(source, cfg, None).await.unwrap();
 
-    // The server's limit is 2 MB/s; Windows timers are coarse enough to pace it at about 1.4.
-    assert!((1_200_000..2_500_000).contains(&report.single.0), "single {}", report.single);
+    assert!((1_500_000..2_500_000).contains(&report.single.0), "single {}", report.single);
     assert!(report.multi.0 > 3 * report.single.0, "multi {} vs single {}", report.multi, report.single);
     assert!(report.connections >= 4, "{report:?}");
     assert!(report.idle_latency < Duration::from_millis(100));

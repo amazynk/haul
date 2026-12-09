@@ -99,7 +99,7 @@ const RACE_BYTES: u64 = 1 << 20;
 /// Happy Eyeballs: the other transport starts this long after the preferred one, unless the
 /// preferred one fails sooner (RFC 8305's connection attempt delay).
 const HEAD_START: Duration = Duration::from_millis(250);
-/// QUIC handshakes that lost to TCP without finishing before HTTP/3 is given up on.
+/// QUIC handshakes that started first and still lost to TCP before HTTP/3 is given up on.
 const NO_SHOWS: u32 = 2;
 
 /// What we know about the origin's HTTP/3 support.
@@ -303,7 +303,7 @@ impl HttpSource {
 
     /// Happy Eyeballs between QUIC and TCP: the preferred transport starts first, the other after
     /// `HEAD_START` or as soon as the first fails, and the first connection up wins. HTTP/3 is
-    /// given up on when its handshake fails, or keeps losing without finishing.
+    /// given up on when its handshake fails, or keeps losing with the head start.
     async fn race(
         &self,
         quic: Pin<Box<impl Future<Output = Result<Sender, SourceError>>>>,
@@ -356,7 +356,8 @@ impl HttpSource {
         let mut h3 = lock(&self.h3);
         match leg {
             Leg::Quic => h3.no_shows = 0,
-            Leg::Tcp if quic_started && quic_err.is_none() => {
+            // Started as the fallback, QUIC may have had no time to connect: that says nothing.
+            Leg::Tcp if first == Leg::Quic && quic_err.is_none() => {
                 h3.no_shows += 1;
                 if h3.no_shows >= NO_SHOWS {
                     drop(h3);

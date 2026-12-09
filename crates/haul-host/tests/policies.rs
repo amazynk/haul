@@ -46,11 +46,11 @@ async fn set_limit_caps_total_rate() {
 #[tokio::test(flavor = "multi_thread")]
 async fn finish_by_paces_to_the_deadline() {
     let load = Load::watch();
-    // Pace a source faster than the requested rate, but slow enough to report its size before
-    // the entire loopback response arrives. Unknown-size transfers intentionally run uncapped.
-    let srv = QuirkServer::start(24 * MIB, Quirks { conn_rate: Some(16 * MIB), ..Quirks::default() })
-        .await
-        .unwrap();
+    // A source faster than the requested rate, but slow enough that little of the file arrives
+    // before its size is known: until then a transfer runs uncapped, and the pace isn't lowered
+    // for that head start.
+    let srv =
+        QuirkServer::start(24 * MIB, Quirks { conn_rate: Some(4 * MIB), ..Quirks::default() }).await.unwrap();
     let setup = Setup::new();
     let (mut client, host) = setup.start(3);
     add(&client, url(&srv, "a.bin"), true);
@@ -300,9 +300,10 @@ async fn move_sets_start_order_and_persists() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn configure_applies_live_and_persists() {
-    let srv = QuirkServer::start(4 * MIB, Quirks { conn_rate: Some(1_000_000), ..Quirks::default() })
-        .await
-        .unwrap();
+    // Too large and slow for a download to finish before the last step, which counts on all three
+    // still being there; they're paused in the end.
+    let srv =
+        QuirkServer::start(64 * MIB, Quirks { conn_rate: Some(500_000), ..Quirks::default() }).await.unwrap();
     let setup = Setup::new();
     let (mut client, host) = setup.start(1);
     let defaults = wait(&mut client, |s| s.totals.settings.max_active == 1).await.totals.settings;

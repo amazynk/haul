@@ -17,6 +17,14 @@ use tokio::{
     task::JoinHandle,
 };
 
+/// Connects to `target` (`host:port`), IPv4 first: the test servers listen on 127.0.0.1, and
+/// Windows takes two seconds to give up on `[::1]`.
+async fn upstream(target: &str) -> io::Result<TcpStream> {
+    let mut addresses: Vec<SocketAddr> = tokio::net::lookup_host(target).await?.collect();
+    addresses.sort_by_key(SocketAddr::is_ipv6);
+    TcpStream::connect(&addresses[..]).await
+}
+
 #[derive(Debug, Default)]
 struct Seen {
     connections: AtomicUsize,
@@ -158,7 +166,7 @@ async fn http_session(mut client: TcpStream, seen: &Seen, login: Option<&str>) -
     if method == "CONNECT" {
         seen.target(target);
         seen.tunnels.fetch_add(1, Ordering::Relaxed);
-        let mut upstream = TcpStream::connect(target).await?;
+        let mut upstream = upstream(target).await?;
         client.write_all(b"HTTP/1.1 200 Connection established\r\n\r\n").await?;
         copy_bidirectional(&mut client, &mut upstream).await?;
         return Ok(());
@@ -171,7 +179,7 @@ async fn http_session(mut client: TcpStream, seen: &Seen, login: Option<&str>) -
     let authority = if authority.contains(':') { authority.to_owned() } else { format!("{authority}:80") };
     seen.target(&authority);
     seen.forwarded.fetch_add(1, Ordering::Relaxed);
-    let mut upstream = TcpStream::connect(&authority).await?;
+    let mut upstream = upstream(&authority).await?;
     let mut forward = format!("{method} {path} {version}\r\n");
     for h in headers.iter().filter(|h| !h.to_ascii_lowercase().starts_with("proxy-")) {
         forward.push_str(h);
@@ -249,7 +257,7 @@ async fn socks_session(
     let target = format!("{host}:{port}");
     seen.target(&target);
     seen.tunnels.fetch_add(1, Ordering::Relaxed);
-    let Ok(mut upstream) = TcpStream::connect(&target).await else {
+    let Ok(mut upstream) = upstream(&target).await else {
         return client.write_all(&[5, 5, 0, 1, 0, 0, 0, 0, 0, 0]).await;
     };
     client.write_all(&[5, 0, 0, 1, 0, 0, 0, 0, 0, 0]).await?;

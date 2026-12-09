@@ -93,14 +93,15 @@ async fn respects_connection_limit() {
 /// The same file over TCP+TLS (advertising HTTP/3) and over QUIC, each at its own speed per
 /// connection, downloaded in `Auto` mode. Returns the protocol of the last connection used.
 async fn race(tcp_rate: u64, quic_rate: u64) -> Option<&'static str> {
+    race_with(Quirks { conn_rate: Some(tcp_rate), ..Quirks::default() }, quic_rate).await.0
+}
+
+/// [`race`], with the TCP server's other quirks given. Also returns the bytes served over QUIC.
+async fn race_with(tcp: Quirks, quic_rate: u64) -> (Option<&'static str>, u64) {
     let h3 =
         QuirkServer::start_h3(48 * MIB, Quirks { conn_rate: Some(quic_rate), ..Quirks::default() }).unwrap();
     let port = h3.url().split(':').nth(2).unwrap().split('/').next().unwrap().to_owned();
-    let quirks = Quirks {
-        conn_rate: Some(tcp_rate),
-        headers: vec![("alt-svc".into(), format!("h3=\":{port}\""))],
-        ..Quirks::default()
-    };
+    let quirks = Quirks { headers: vec![("alt-svc".into(), format!("h3=\":{port}\""))], ..tcp };
     let tcp = QuirkServer::start_tls(48 * MIB, quirks).await.unwrap();
     let cfg = HttpConfig {
         http3: Http3::Auto,
@@ -114,7 +115,7 @@ async fn race(tcp_rate: u64, quic_rate: u64) -> Option<&'static str> {
     Download::new(source, Target::File(dest.clone())).options(options()).progress(tx).run().await.unwrap();
     assert_pattern(&dest, 48 * MIB);
     assert!(h3.stats().connections >= 1, "HTTP/3 was tried: {:?}", h3.stats());
-    rx.borrow().protocol
+    (rx.borrow().protocol, h3.stats().bytes)
 }
 
 #[tokio::test]
@@ -126,7 +127,22 @@ async fn auto_drops_http3_that_is_slower_than_tcp() {
 async fn auto_keeps_http3_that_keeps_up() {
     // At a rate a debug build's QUIC reaches even on a busy machine: what's checked is that equal
     // speeds keep HTTP/3, not how fast QUIC can go.
-    assert_eq!(race(1_500_000, 1_500_000).await, Some("HTTP/3"));
+    assert_eq!(race(500_000, 500_000).await, Some("HTTP/3"));
+}
+
+#[tokio::test]
+async fn auto_keeps_http3_when_tcp_is_slow_to_connect() {
+    // TCP connects just after QUIC is started as its fallback: QUIC hasn't had time to connect,
+    // and that isn't held against it.
+    let tcp = Quirks {
+        conn_rate: Some(500_000),
+        handshake_delay: Some(Duration::from_millis(270)),
+        ..Quirks::default()
+    };
+    // Judged by where the bytes came from: this may leave too few TCP connections to compare
+    // with, and then one of them can be the last used.
+    let (_, over_quic) = race_with(tcp, 500_000).await;
+    assert!(over_quic > 24 * MIB, "most of the file came over HTTP/3: {over_quic} bytes");
 }
 
 #[tokio::test]

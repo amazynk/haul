@@ -1,0 +1,11 @@
+[profile.default]
+# The slowest test takes about a minute on the slowest CI runner; one stuck for three is stopped.
+slow-timeout = { period = "60s", terminate-after = 3 }
+
+# These compare QUIC with TCP by speed, so they don't run alongside each other.
+[test-groups]
+http3-race = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'binary(http3) & test(/^auto_/)'
+test-group = 'http3-race'
