@@ -46,11 +46,11 @@ async fn set_limit_caps_total_rate() {
 #[tokio::test(flavor = "multi_thread")]
 async fn finish_by_paces_to_the_deadline() {
     let load = Load::watch();
-    // Pace a source faster than the requested rate, but slow enough to report its size before
-    // the entire loopback response arrives. Unknown-size transfers intentionally run uncapped.
-    let srv = QuirkServer::start(24 * MIB, Quirks { conn_rate: Some(16 * MIB), ..Quirks::default() })
-        .await
-        .unwrap();
+    // A source faster than the requested rate, but slow enough that little of the file arrives
+    // before its size is known: until then a transfer runs uncapped, and the pace isn't lowered
+    // for that head start.
+    let srv =
+        QuirkServer::start(24 * MIB, Quirks { conn_rate: Some(4 * MIB), ..Quirks::default() }).await.unwrap();
     let setup = Setup::new();
     let (mut client, host) = setup.start(3);
     add(&client, url(&srv, "a.bin"), true);
