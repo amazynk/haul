@@ -65,14 +65,8 @@ async fn finish_by_paces_to_the_deadline() {
     let started = Instant::now();
     client.send(Command::Resume(id)).unwrap();
 
-    let snap = wait(&mut client, |s| {
-        let t = &s.tasks[0];
-        eprintln!("DIAG {:?} done {} size {:?} rate {} conns {}", started.elapsed(), t.done, t.size, t.rate.0, t.connections);
-        s.totals.finish_by.is_none()
-    })
-    .await;
+    let snap = wait(&mut client, |s| s.totals.finish_by.is_none()).await;
     let took = started.elapsed();
-    eprintln!("DIAG took {took:?} with {in_time:?} left");
     assert!(all_done(&snap, 1), "cleared once done");
     // By the deadline on a quiet machine; a busy one stretches it by its load.
     let allowed = load.allow(in_time);

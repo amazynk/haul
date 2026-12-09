@@ -71,6 +71,8 @@ pub struct Quirks {
     pub headers: Vec<(String, String)>,
     /// Fixed documents served at their paths instead of the file.
     pub documents: Vec<Document>,
+    /// Wait this long before each TLS handshake, like a server far away.
+    pub handshake_delay: Option<Duration>,
 }
 
 /// A fixed response body at one path.
@@ -233,6 +235,9 @@ async fn tls_accept_loop(
         let (over_limit, number) = counters.open(&file);
         let (file, counters, acceptor) = (Arc::clone(&file), Arc::clone(&counters), acceptor.clone());
         tokio::spawn(async move {
+            if let Some(delay) = file.quirks.handshake_delay {
+                tokio::time::sleep(delay).await;
+            }
             if let Ok(tls) = acceptor.accept(tcp).await {
                 let requests = Arc::clone(&counters);
                 let service = service_fn(move |req| {
