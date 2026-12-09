@@ -317,19 +317,10 @@ async fn pac_fails_over_to_the_next_proxy_and_remembers_dead_ones() {
     let dest = dir.path().join("b.bin");
     fetch(&tls.url(), cfg.clone(), &dest, None).await.unwrap();
     assert_pattern(&dest, MIB);
-    let after_b = (good.stats(), failing.stats(), silent.stats());
     let dest = dir.path().join("c.bin");
     fetch(&plain.url(), cfg, &dest, None).await.unwrap();
     assert_pattern(&dest, MIB);
-    assert!(
-        good.stats().forwarded >= 1,
-        "good {:?}, failing {:?}, silent {:?}; after the second download {after_b:?}; first {failed:?} {hung:?}; {} {} {answer}",
-        good.stats(),
-        failing.stats(),
-        silent.stats(),
-        tls.url(),
-        plain.url()
-    );
+    assert!(good.stats().forwarded >= 1, "{:?}", good.stats());
     assert_eq!(failing.stats().connections, failed.connections, "skipped while down");
     assert_eq!(silent.stats().connections, hung.connections, "skipped while down");
 }

@@ -171,12 +171,7 @@ async fn remove_deletes_files() {
         }
     };
     tokio::time::timeout(Duration::from_mins(1), gone).await.unwrap();
-    let len = std::fs::metadata(&done).map(|m| m.len());
-    assert!(
-        !done.exists(),
-        "still there, {len:?} bytes; deleting it now gives {:?}",
-        std::fs::remove_file(&done)
-    );
+    assert!(!done.exists());
     assert_eq!(std::fs::read(&partial).unwrap(), b"someone else's final file");
     assert_eq!(std::fs::read(part_path(&done)).unwrap(), b"a later transfer");
     shut_down(client, host).await;
