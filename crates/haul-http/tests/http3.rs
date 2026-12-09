@@ -113,6 +113,7 @@ async fn race(tcp_rate: u64, quic_rate: u64) -> Option<&'static str> {
     let (tx, rx) = tokio::sync::watch::channel(haul_engine::Progress::default());
     Download::new(source, Target::File(dest.clone())).options(options()).progress(tx).run().await.unwrap();
     assert_pattern(&dest, 48 * MIB);
+    eprintln!("DIAG h3 {:?} tcp {:?} protocol {:?}", h3.stats(), tcp.stats(), rx.borrow().protocol);
     assert!(h3.stats().connections >= 1, "HTTP/3 was tried: {:?}", h3.stats());
     rx.borrow().protocol
 }

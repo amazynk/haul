@@ -321,6 +321,7 @@ impl HttpSource {
             if quic_first { Leg::Quic } else { Leg::Tcp }
         };
         let (mut quic, mut tcp) = (quic, tcp);
+        let diag_t0 = Instant::now();
         let mut quic_started = first == Leg::Quic;
         let mut tcp_started = first == Leg::Tcp;
         let (mut quic_err, mut tcp_err) = (None, None);
@@ -331,6 +332,7 @@ impl HttpSource {
                 r = &mut quic, if quic_started && quic_err.is_none() => match r {
                     Ok(sender) => break (sender, Leg::Quic),
                     Err(e) => {
+                        eprintln!("DIAG race: quic handshake failed after {:?}: {e}", diag_t0.elapsed());
                         tracing::debug!(error = %e, "HTTP/3 unavailable; using TCP");
                         self.give_up_h3();
                         quic_err = Some(e);
@@ -354,6 +356,12 @@ impl HttpSource {
             }
         };
         let mut h3 = lock(&self.h3);
+        eprintln!(
+            "DIAG race: first {first:?} won {leg:?} after {:?} quic_started {quic_started} tcp_started {tcp_started} no_shows {} state {:?}",
+            diag_t0.elapsed(),
+            h3.no_shows,
+            h3.state
+        );
         match leg {
             Leg::Quic => h3.no_shows = 0,
             Leg::Tcp if quic_started && quic_err.is_none() => {
@@ -370,6 +378,7 @@ impl HttpSource {
     }
 
     fn give_up_h3(&self) {
+        eprintln!("DIAG give_up_h3");
         lock(&self.h3).state = H3State::Broken;
         quic::forget(&self.url());
     }
@@ -1000,6 +1009,7 @@ impl Race {
         tally.busy += busy;
         if let Some(keep) = h3.verdict() {
             let (quic, tcp) = (h3.quic.rate(), h3.tcp.rate());
+            eprintln!("DIAG verdict keep {keep} quic {quic:.0} {:?} tcp {tcp:.0} {:?}", h3.quic, h3.tcp);
             tracing::debug!(keep, quic, tcp, "HTTP/3 vs TCP, bytes/s per connection");
             h3.state = if keep { H3State::Kept(port) } else { H3State::Broken };
         }
