@@ -284,8 +284,8 @@ pub async fn until(
             client.changed().await.unwrap();
         }
     };
-    // Generous: a busy machine only makes the host slower, and a wait that holds returns at once.
-    let waited = tokio::time::timeout(Duration::from_mins(3), wait).await;
+    // Twice what the slowest test takes in all on a busy CI runner; a wait that holds returns at once.
+    let waited = tokio::time::timeout(Duration::from_mins(1), wait).await;
     waited.unwrap_or_else(|_| panic!("timed out waiting for host; its tasks: {:#?}", client.latest().tasks))
 }
 
