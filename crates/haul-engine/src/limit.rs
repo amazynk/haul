@@ -110,9 +110,10 @@ impl Limiter {
             tokio::pin!(changed);
             let (seen, now) = (self.epochs(), Instant::now());
             if seen != epoch {
-                // A limit changed, here or above: what's still owed is waited off at the new rates.
+                // A limit changed, here or above. One lifted or raised ends this wait sooner; a
+                // lower one counts from the next charge, so a new share is felt at once.
                 epoch = seen;
-                deadline = now + self.charge_all(0, now);
+                deadline = deadline.min(now + self.charge_all(0, now));
             }
             if now >= deadline {
                 return;
