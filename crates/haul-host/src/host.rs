@@ -227,6 +227,8 @@ impl Host {
             Command::FinishBy(deadline) => {
                 self.saved.finish_by = deadline;
                 self.save_state();
+                // A new deadline is paced from scratch.
+                self.pace = None;
                 self.repace();
             }
             Command::SleepWhenDone(on) => self.sleep_when_done = on && self.power.can_sleep(),
@@ -748,7 +750,7 @@ impl Host {
     /// Recomputes the shared limit from the user's limit and "finish by"; with `settle`, "finish
     /// by" ends if nothing is left to download.
     fn repace_or_settle(&mut self, settle: bool) {
-        self.pace = None;
+        let was = self.pace.take();
         if let Some(deadline) = self.saved.finish_by {
             // Tasks held by "pause until" still count: they'll need the time later.
             let held = &self.saved.held;
@@ -767,7 +769,10 @@ impl Host {
                 }
             } else {
                 let remaining = pending.iter().map(|t| t.remaining()).sum::<Option<u64>>();
-                self.pace = pace::pace(remaining, unix_now_f64(), deadline, self.link_capacity);
+                let needed = pace::pace(remaining, unix_now_f64(), deadline, self.link_capacity);
+                // Raised when the downloads fall behind, never lowered when they're ahead: that
+                // would use up the headroom and land on the deadline itself.
+                self.pace = needed.map(|needed| was.map_or(needed, |was| was.max(needed)));
             }
         }
         self.share_limit();

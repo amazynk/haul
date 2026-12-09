@@ -50,6 +50,17 @@ struct Bucket {
     waited_at: Option<Instant>,
 }
 
+impl Bucket {
+    /// Adds the tokens earned since the last charge; returns how many there are now.
+    fn refill(&mut self, now: Instant) -> f64 {
+        let per_sec = self.rate.map_or(0.0, |r| r.0 as f64);
+        let elapsed = self.at.map_or(Duration::ZERO, |at| now.saturating_duration_since(at));
+        self.tokens = (self.tokens + per_sec * elapsed.as_secs_f64()).min(per_sec * BURST.as_secs_f64());
+        self.at = Some(now);
+        self.tokens
+    }
+}
+
 impl Limiter {
     pub fn new(rate: Option<Rate>) -> Self {
         let limiter = Self::default();
@@ -68,7 +79,8 @@ impl Limiter {
         self.bucket().rate
     }
 
-    /// Changes the limit; `None` or zero is unlimited. Pending waits end and debts are forgiven.
+    /// Changes the limit; `None` or zero is unlimited. Debt carries over to a new rate, so a
+    /// limit that changes often is still kept; lifting the limit clears it.
     pub fn set_rate(&self, rate: Option<Rate>) {
         let rate = rate.filter(|r| r.0 > 0);
         {
@@ -76,7 +88,9 @@ impl Limiter {
             if b.rate == rate {
                 return;
             }
-            *b = Bucket { rate, ..Bucket::default() };
+            let carried = rate.and(b.rate).map(|_| Instant::now());
+            let debt = carried.map_or(0.0, |now| b.refill(now).min(0.0));
+            *b = Bucket { rate, tokens: debt, at: carried, waited_at: b.waited_at };
             self.inner.limited.store(rate.is_some(), Ordering::Relaxed);
         }
         self.inner.epoch.fetch_add(1, Ordering::Relaxed);
@@ -88,27 +102,26 @@ impl Limiter {
         if !self.any_limited() {
             return;
         }
-        let changed = self.inner.changed.notified();
-        let epoch = self.epochs();
+        let mut epoch = self.epochs();
         let now = Instant::now();
-        let wait = self.charge_all(bytes, now);
-        if wait.is_zero() {
-            return;
-        }
-        let deadline = now + wait;
-        tokio::pin!(changed);
+        let mut deadline = now + self.charge_all(bytes, now);
         loop {
-            let until = if self.inner.parents.is_empty() {
-                deadline
-            } else {
-                deadline.min(Instant::now() + PARENT_POLL)
-            };
+            let changed = self.inner.changed.notified();
+            tokio::pin!(changed);
+            let (seen, now) = (self.epochs(), Instant::now());
+            if seen != epoch {
+                // A limit changed, here or above: what's still owed is waited off at the new rates.
+                epoch = seen;
+                deadline = now + self.charge_all(0, now);
+            }
+            if now >= deadline {
+                return;
+            }
+            let until =
+                if self.inner.parents.is_empty() { deadline } else { deadline.min(now + PARENT_POLL) };
             tokio::select! {
                 () = tokio::time::sleep_until(until) => {}
-                () = &mut changed => return,
-            }
-            if Instant::now() >= deadline || self.epochs() != epoch {
-                return;
+                () = &mut changed => {}
             }
         }
     }
@@ -146,10 +159,7 @@ impl Limiter {
         let mut b = self.bucket();
         let Some(rate) = b.rate else { return Duration::ZERO };
         let per_sec = rate.0 as f64;
-        let elapsed = b.at.map_or(Duration::ZERO, |at| now.saturating_duration_since(at));
-        b.tokens = (b.tokens + per_sec * elapsed.as_secs_f64()).min(per_sec * BURST.as_secs_f64());
-        b.at = Some(now);
-        b.tokens -= bytes as f64;
+        b.tokens = b.refill(now) - bytes as f64;
         if b.tokens >= 0.0 {
             return Duration::ZERO;
         }
@@ -206,6 +216,36 @@ mod tests {
         let secs = start.elapsed().as_secs_f64();
         let rate = (4.0 * 100.0 * f64::from(16 << 10)) / secs;
         assert!((rate - 2e6).abs() < 2e6 * 0.05, "{rate}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn holds_a_rate_that_keeps_changing() {
+        let l = Limiter::new(Some(Rate(1_000_000)));
+        let nudging = tokio::spawn({
+            let l = l.clone();
+            async move {
+                for rate in [1_100_000, 1_000_000].into_iter().cycle() {
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                    l.set_rate(Some(Rate(rate)));
+                }
+            }
+        });
+        let start = tokio::time::Instant::now();
+        let mut tasks = Vec::new();
+        for _ in 0..4 {
+            let l = l.clone();
+            tasks.push(tokio::spawn(async move {
+                for _ in 0..100 {
+                    l.acquire(50_000).await;
+                }
+            }));
+        }
+        for t in tasks {
+            t.await.unwrap();
+        }
+        nudging.abort();
+        let rate = (4.0 * 100.0 * 50_000.0) / start.elapsed().as_secs_f64();
+        assert!((1e6 * 0.95..1.1e6 * 1.05).contains(&rate), "{rate}");
     }
 
     #[tokio::test(start_paused = true)]
