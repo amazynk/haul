@@ -87,6 +87,7 @@ async fn survives_kill_9() {
     };
 
     let mut finished = None;
+    let mut killed_complete = false;
     for round in 0..rounds {
         let child = haul().spawn().unwrap();
         // Mostly mid-transfer, sometimes during the probe or the first writes. The first kill
@@ -105,19 +106,32 @@ async fn survives_kill_9() {
             finished = Some(out);
             break;
         }
+        // The file gets its name only once it's complete: this kill came after that, before the
+        // exit. Running again would refuse to replace it, so there is no report to read.
+        if dest.exists() {
+            eprintln!("completed as kill {round} came");
+            killed_complete = true;
+            break;
+        }
     }
-    let out = finished.unwrap_or_else(|| haul().output().unwrap());
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(
-        out.status.success(),
-        "final run failed ({}): {stdout}\n{}",
-        out.status,
-        String::from_utf8_lossy(&out.stderr)
-    );
+    // A run that ended by itself reports what it did.
+    let report = (!killed_complete).then(|| {
+        let out = finished.unwrap_or_else(|| haul().output().unwrap());
+        let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert!(
+            out.status.success(),
+            "final run failed ({}): {stdout}\n{}",
+            out.status,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        stdout
+    });
     let data = std::fs::read(&dest).unwrap();
     assert_eq!(data.len() as u64, SIZE);
     assert_eq!(pattern::first_mismatch(0, &data), None, "corrupt after kills; seed {seed}");
-    assert!(stdout.contains("resumed"), "nothing was resumed: {stdout}");
+    if let Some(report) = report {
+        assert!(report.contains("resumed"), "nothing was resumed: {report}");
+    }
 }
 
 /// Waits until `haul get` has saved a checkpoint: its state database written at three moments
