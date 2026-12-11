@@ -202,7 +202,7 @@ the bundled fonts.
 | dyn-clone | 1.0.20 | MIT OR Apache-2.0 | https://github.com/dtolnay/dyn-clone |
 | dynify | 0.1.2 | MIT OR Apache-2.0 | https://github.com/loichyan/dynify |
 | dynify-macros | 0.1.2 | MIT OR Apache-2.0 | https://github.com/loichyan/dynify |
-| ecdsa | 0.17.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/signatures |
+| ecdsa | 0.17.1 | Apache-2.0 OR MIT | https://github.com/RustCrypto/signatures |
 | ed25519 | 3.0.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/signatures |
 | ed25519-dalek | 3.0.0 | BSD-3-Clause | https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek |
 | either | 1.19.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/either |
@@ -487,7 +487,7 @@ the bundled fonts.
 | owned_ttf_parser | 0.25.1 | Apache-2.0 | https://github.com/alexheretic/owned-ttf-parser |
 | p256 | 0.14.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/elliptic-curves |
 | p384 | 0.14.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/elliptic-curves |
-| p521 | 0.14.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/elliptic-curves |
+| p521 | 0.14.1 | Apache-2.0 OR MIT | https://github.com/RustCrypto/elliptic-curves |
 | pageant | 0.2.5 | Apache-2.0 | https://github.com/warp-tech/russh |
 | parking | 2.2.1 | Apache-2.0 OR MIT | https://github.com/smol-rs/parking |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
@@ -1391,7 +1391,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Used by: aead 0.6.1, aes 0.9.4, aes-gcm 0.11.1, argon2 0.6.0, base16ct 1.0.0, base64ct 1.8.3, blake2 0.11.0, block-buffer 0.12.1, block-padding 0.4.2, blowfish 0.10.0, cbc 0.2.1, chacha20 0.10.2, cipher 0.5.2, const-oid 0.10.3, cpubits 0.1.1, cpufeatures 0.3.1, crypto-bigint 0.7.11, crypto-common 0.2.2, ctr 0.10.1, der 0.8.3, digest 0.11.3, elliptic-curve 0.14.3, ghash 0.6.0, hex-literal 1.1.0, hkdf 0.13.0, hmac 0.13.0, hybrid-array 0.4.15, inout 0.2.6, keccak 0.2.2, md-5 0.11.0, ml-kem 0.3.4, module-lattice 0.2.4, p256 0.14.0, p384 0.14.0, p521 0.14.0, password-hash 0.6.1, pbkdf2 0.13.0, pem-rfc7468 1.0.0, phc 0.6.1, pkcs5 0.8.1, pkcs8 0.11.0, poly1305 0.9.1, polyval 0.7.3, primefield 0.14.0, primeorder 0.14.0, salsa20 0.11.0, scrypt 0.12.0, sec1 0.8.1, sha1 0.11.0, sha2 0.11.1, sha3 0.12.0, shake 0.1.0, signature 3.0.0, spake2 0.5.0-pre.0, spki 0.8.1, sponge-cursor 0.1.0, ssh-cipher 0.3.0, ssh-encoding 0.3.0, ssh-key 0.7.0-rc.11, universal-hash 0.6.1, wnaf 0.14.1
+### Used by: aead 0.6.1, aes 0.9.4, aes-gcm 0.11.1, argon2 0.6.0, base16ct 1.0.0, base64ct 1.8.3, blake2 0.11.0, block-buffer 0.12.1, block-padding 0.4.2, blowfish 0.10.0, cbc 0.2.1, chacha20 0.10.2, cipher 0.5.2, const-oid 0.10.3, cpubits 0.1.1, cpufeatures 0.3.1, crypto-bigint 0.7.11, crypto-common 0.2.2, ctr 0.10.1, der 0.8.3, digest 0.11.3, elliptic-curve 0.14.3, ghash 0.6.0, hex-literal 1.1.0, hkdf 0.13.0, hmac 0.13.0, hybrid-array 0.4.15, inout 0.2.6, keccak 0.2.2, md-5 0.11.0, ml-kem 0.3.4, module-lattice 0.2.4, p256 0.14.0, p384 0.14.0, p521 0.14.1, password-hash 0.6.1, pbkdf2 0.13.0, pem-rfc7468 1.0.0, phc 0.6.1, pkcs5 0.8.1, pkcs8 0.11.0, poly1305 0.9.1, polyval 0.7.3, primefield 0.14.0, primeorder 0.14.0, salsa20 0.11.0, scrypt 0.12.0, sec1 0.8.1, sha1 0.11.0, sha2 0.11.1, sha3 0.12.0, shake 0.1.0, signature 3.0.0, spake2 0.5.0-pre.0, spki 0.8.1, sponge-cursor 0.1.0, ssh-cipher 0.3.0, ssh-encoding 0.3.0, ssh-key 0.7.0-rc.11, universal-hash 0.6.1, wnaf 0.14.1
 
 ```text
 Apache License
@@ -8995,7 +8995,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Used by: ecdsa 0.17.0, ed25519 3.0.0, rfc6979 0.6.0
+### Used by: ecdsa 0.17.1, ed25519 3.0.0, rfc6979 0.6.0
 
 ```text
 Apache License
@@ -9201,7 +9201,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-### Used by: ecdsa 0.17.0, ed25519 3.0.0, rfc6979 0.6.0, signature 3.0.0
+### Used by: ecdsa 0.17.1, ed25519 3.0.0, rfc6979 0.6.0, signature 3.0.0
 
 ```text
 Copyright (c) 2018-2026 RustCrypto Developers
@@ -9294,7 +9294,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### Used by: elliptic-curve 0.14.3, p256 0.14.0, p521 0.14.0, password-hash 0.6.1
+### Used by: elliptic-curve 0.14.3, p256 0.14.0, p521 0.14.1, password-hash 0.6.1
 
 ```text
 Copyright (c) 2020-2026 RustCrypto Developers
