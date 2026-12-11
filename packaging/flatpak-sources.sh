@@ -8,7 +8,9 @@ tools="$root/target/flatpak-tools"
 mkdir -p "$tools"
 if [[ ! -x "$tools/venv/bin/python" ]]; then
   python3 -m venv "$tools/venv"
-  "$tools/venv/bin/pip" install --quiet aiohttp tomlkit
+  # Isolated like the run below, so a PYTHONPATH that already has these (the Flatpak build
+  # container's does) doesn't keep them out of the venv.
+  "$tools/venv/bin/python" -I -m pip install --quiet aiohttp tomlkit
 fi
 gen="$tools/flatpak-cargo-generator.py"
 if [[ ! -f "$gen" ]]; then

@@ -5,33 +5,23 @@ on:
 permissions:
   contents: read
 jobs:
-  sources:
+  flatpak:
     runs-on: ubuntu-24.04
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
     steps:
       - uses: actions/checkout@v5
-      - name: Environment
-        run: |
-          id; echo "HOME=$HOME"; cat /etc/os-release | head -3
-          which python3; python3 --version
-          env | grep -i -E '^(PIP|PYTHON|VIRTUAL)' || echo "no PIP/PYTHON env"
-          python3 -m pip config list || true
-          cat /etc/pip.conf 2>/dev/null || echo "no /etc/pip.conf"
-      - name: Script as it is
-        continue-on-error: true
+      - name: Crate sources
         run: packaging/flatpak-sources.sh
-      - name: Where things went
-        run: |
-          t=target/flatpak-tools
-          ls -la $t $t/venv $t/venv/bin | head -40
-          cat $t/venv/pyvenv.cfg
-          $t/venv/bin/python -m pip --version
-          $t/venv/bin/python -m pip list 2>/dev/null | head -30
-          $t/venv/bin/python -m pip show -f aiohttp 2>/dev/null | head -12
-          echo "--- sys.path plain";    $t/venv/bin/python -c 'import sys; print(sys.prefix, sys.base_prefix); print(sys.path)'
-          echo "--- sys.path with -I";  $t/venv/bin/python -I -c 'import sys; print(sys.prefix, sys.base_prefix); print(sys.path)'
-          echo "--- import plain";      $t/venv/bin/python -c 'import aiohttp; print(aiohttp.__file__)' || true
-          echo "--- import with -I";    $t/venv/bin/python -I -c 'import aiohttp; print(aiohttp.__file__)' || true
-          echo "--- import with -P";    $t/venv/bin/python -P -c 'import aiohttp; print(aiohttp.__file__)' || true
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: Haul-debug-x86_64.flatpak
+          manifest-path: packaging/linux/com.amazynk.Haul.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+          mirror-screenshots-url: https://dl.flathub.org/media
+          repo-dir: flatpak-repo
+          upload-artifact: false
+      - name: Validate the exported Flatpak repository
+        run: flatpak-builder-lint repo flatpak-repo
+      - run: ls -la Haul-*.flatpak packaging/linux/cargo-sources.json
