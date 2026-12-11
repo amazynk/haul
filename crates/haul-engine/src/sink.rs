@@ -1,10 +1,11 @@
+#[cfg(unix)]
+use std::time::{Duration, Instant};
 use std::{
     ffi::OsStr,
     fs::{self, File, OpenOptions},
     io,
     path::{Path, PathBuf},
     sync::Arc,
-    time::{Duration, Instant},
 };
 
 use bytes::Bytes;
@@ -20,9 +21,11 @@ use crate::PartialFile;
 /// Few, so the bytes are still in cache when they're copied to the page cache.
 const WRITE_QUEUE: usize = 8;
 
-/// How long a part file that's in use gets to come free. A run that was just stopped lets go of
-/// the file a moment after it returns, when its writer thread has ended.
+/// How long a locked part file gets to come free. A run that was just stopped lets go of the
+/// file a moment after it returns, when its writer thread has ended.
+#[cfg(unix)]
 const RELEASE_WAIT: Duration = Duration::from_secs(1);
+#[cfg(unix)]
 const RELEASE_POLL: Duration = Duration::from_millis(10);
 
 /// Called on the writer thread once a write reached the OS, or failed.
@@ -83,22 +86,16 @@ fn occupied(path: &Path) -> io::Error {
     io::Error::new(io::ErrorKind::AlreadyExists, format!("destination already exists: {}", path.display()))
 }
 
-/// Tries `claim` until the file is no longer in use, for up to `RELEASE_WAIT`. Blocks.
-fn once_released<T>(mut claim: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+/// Takes the part file's lock, giving a holder `RELEASE_WAIT` to let go of it. Blocks.
+#[cfg(unix)]
+fn lock_once_released(file: &File) -> io::Result<()> {
     let give_up = Instant::now() + RELEASE_WAIT;
     loop {
-        match claim() {
-            Err(e) if in_use(&e) && Instant::now() < give_up => std::thread::sleep(RELEASE_POLL),
-            other => return other,
+        match file.try_lock() {
+            Err(fs::TryLockError::WouldBlock) if Instant::now() < give_up => std::thread::sleep(RELEASE_POLL),
+            other => return Ok(other?),
         }
     }
-}
-
-/// The lock is held (Unix), or the one-writer share mode refused the open (Windows).
-fn in_use(e: &io::Error) -> bool {
-    const ERROR_SHARING_VIOLATION: i32 = 32;
-    e.kind() == io::ErrorKind::WouldBlock
-        || (cfg!(windows) && e.raw_os_error() == Some(ERROR_SHARING_VIOLATION))
 }
 
 fn options() -> OpenOptions {
@@ -295,9 +292,9 @@ impl OpenedPart {
         if fs::symlink_metadata(&path).is_ok_and(|m| !m.is_file()) {
             return Err(occupied(&path));
         }
-        let file = once_released(|| options.open(&path))?;
+        let file = options.open(path)?;
         #[cfg(unix)]
-        once_released(|| Ok(file.try_lock()?))?;
+        lock_once_released(&file)?;
         let metadata = file.metadata()?;
         let binding = PartialFile::identify(&dest, &metadata);
         Ok(Self { dest, file, binding, len: metadata.len(), exact: None })
@@ -647,6 +644,7 @@ mod tests {
         assert_eq!(fs::read(&dest).unwrap(), b"abcd");
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_part_still_being_let_go_of_is_waited_for() {
         let dir = tempfile::tempdir().unwrap();
@@ -654,9 +652,9 @@ mod tests {
         let target = Target::File(dest);
         let held = target.open(None, None).unwrap().unwrap();
         let binding = held.binding.clone();
-        // In use for as long as `held` lives.
-        let busy = target.open(None, binding.as_ref()).err().map(|e| in_use(&e));
-        assert_eq!(busy, Some(true));
+        // Locked for as long as `held` lives.
+        let busy = target.open(None, binding.as_ref()).err().map(|e| e.kind());
+        assert_eq!(busy, Some(io::ErrorKind::WouldBlock));
 
         let release = std::thread::spawn(move || {
             std::thread::sleep(RELEASE_WAIT / 4);
