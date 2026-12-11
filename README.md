@@ -147,9 +147,9 @@ command and the helper the browser extension talks to.
 | **Linux** | AppImage, `.deb`, `.tar.gz`, Flatpak manifest | x86_64 and ARM64, glibc 2.35+, Wayland or X11 |
 
 > [!NOTE]
-> 0.1 builds are not code-signed yet, so macOS and Windows warn the first time you open them.
-> **macOS:** open once, then System Settings → Privacy & Security → **Open Anyway**.
-> **Windows:** on the SmartScreen prompt, choose **More info** → **Run anyway**.
+> The Mac builds are signed and notarized. The Windows builds are not code-signed yet, so Windows
+> warns the first time you open them: on the SmartScreen prompt, choose **More info** →
+> **Run anyway**.
 
 The app updates itself on macOS, Windows and the Linux AppImage. Flatpak and package-manager
 installs are updated by their own tools.

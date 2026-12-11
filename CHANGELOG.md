@@ -2,10 +2,10 @@
 
 All notable changes to Haul are recorded here.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-11
 
 First public release of Haul: a desktop app and a command-line tool in one `haul` binary, for
-macOS, Windows and Linux. The date is filled in when the release is tagged.
+macOS, Windows and Linux.
 
 ### Downloads
 
@@ -74,13 +74,14 @@ macOS, Windows and Linux. The date is filled in when the release is tagged.
 
 ### Packages
 
-- macOS (Apple Silicon and Intel, macOS 11 or later): installer `.pkg` and portable `.zip`.
+- macOS (Apple Silicon and Intel, macOS 11 or later): installer `.pkg` and portable `.zip`,
+  signed and notarized.
 - Windows (x64 and ARM64): `Setup.exe` and portable `.zip`.
 - Linux (x86_64 and ARM64): AppImage, `.deb`, `.tar.gz` and a Flatpak manifest.
 
 ### Known limits
 
-- 0.1 packages are not code-signed yet, so macOS and Windows warn the first time you open them.
+- The Windows packages are not code-signed yet, so Windows warns the first time you open them.
 - Screen-reader output has been checked through the accessibility API on macOS; a spoken pass
   with VoiceOver, Narrator and Orca is still to do.
 - Dragging files out of the window has been verified on macOS only.
