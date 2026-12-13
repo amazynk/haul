@@ -1,3 +1,5 @@
+#[cfg(unix)]
+use std::time::{Duration, Instant};
 use std::{
     ffi::OsStr,
     fs::{self, File, OpenOptions},
@@ -18,6 +20,13 @@ use crate::PartialFile;
 /// Writes queued per file; bounds memory and pushes back on the network when the disk is slow.
 /// Few, so the bytes are still in cache when they're copied to the page cache.
 const WRITE_QUEUE: usize = 8;
+
+/// How long a locked part file gets to come free. A run that was just stopped lets go of the
+/// file a moment after it returns, when its writer thread has ended.
+#[cfg(unix)]
+const RELEASE_WAIT: Duration = Duration::from_secs(1);
+#[cfg(unix)]
+const RELEASE_POLL: Duration = Duration::from_millis(10);
 
 /// Called on the writer thread once a write reached the OS, or failed.
 pub(crate) type OnWritten = Box<dyn FnOnce(io::Result<()>) + Send>;
@@ -75,6 +84,18 @@ fn leaf(name: &OsStr) -> Option<&Path> {
 
 fn occupied(path: &Path) -> io::Error {
     io::Error::new(io::ErrorKind::AlreadyExists, format!("destination already exists: {}", path.display()))
+}
+
+/// Takes the part file's lock, giving a holder `RELEASE_WAIT` to let go of it. Blocks.
+#[cfg(unix)]
+fn lock_once_released(file: &File) -> io::Result<()> {
+    let give_up = Instant::now() + RELEASE_WAIT;
+    loop {
+        match file.try_lock() {
+            Err(fs::TryLockError::WouldBlock) if Instant::now() < give_up => std::thread::sleep(RELEASE_POLL),
+            other => return Ok(other?),
+        }
+    }
 }
 
 fn options() -> OpenOptions {
@@ -273,7 +294,7 @@ impl OpenedPart {
         }
         let file = options.open(path)?;
         #[cfg(unix)]
-        file.try_lock()?;
+        lock_once_released(&file)?;
         let metadata = file.metadata()?;
         let binding = PartialFile::identify(&dest, &metadata);
         Ok(Self { dest, file, binding, len: metadata.len(), exact: None })
@@ -621,6 +642,26 @@ mod tests {
         sink.write_at(2, vec![Bytes::from_static(b"cd")], ok()).await.unwrap();
         sink.finish().await.unwrap();
         assert_eq!(fs::read(&dest).unwrap(), b"abcd");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_part_still_being_let_go_of_is_waited_for() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("out.bin");
+        let target = Target::File(dest);
+        let held = target.open(None, None).unwrap().unwrap();
+        let binding = held.binding.clone();
+        // Locked for as long as `held` lives.
+        let busy = target.open(None, binding.as_ref()).err().map(|e| e.kind());
+        assert_eq!(busy, Some(io::ErrorKind::WouldBlock));
+
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(RELEASE_WAIT / 4);
+            drop(held);
+        });
+        target.open(None, binding.as_ref()).unwrap().unwrap();
+        release.join().unwrap();
     }
 
     #[tokio::test]

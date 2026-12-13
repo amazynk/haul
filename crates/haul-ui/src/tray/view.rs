@@ -308,7 +308,9 @@ mod tests {
 
     #[test]
     fn paused_until_comes_from_the_host() {
-        let now = Clock::now();
+        // A fixed afternoon: from 23:00 on, the next 23:00 reads "23:00 tomorrow".
+        let zone = chrono::FixedOffset::east_opt(3600).unwrap();
+        let now = zone.with_ymd_and_hms(2026, 3, 4, 15, 0, 0).unwrap();
         let at = crate::clock::next(&now, 23, 0).unwrap();
         let mut snap = Snapshot { tasks: vec![task(1, State::Paused, 0)], totals: Totals::default() };
         snap.totals.paused_until = Some(Until::Time(at));
