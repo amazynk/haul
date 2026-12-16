@@ -2901,7 +2901,7 @@ msgid "Window"
 msgstr "Fenster"
 
 #: crates/haul-ui-markup/ui/settings/window.slint:938
-#: crates/haul-ui-markup/ui/settings/window.slint:1091
+#: crates/haul-ui-markup/ui/settings/window.slint:1098
 msgid "Close"
 msgstr "Schließen"
 
@@ -2960,7 +2960,11 @@ msgstr ""
 "Ein schneller PDF-Betrachter und -Editor für alle. Deine Dokumente bleiben "
 "auf deinem Gerät."
 
-#: crates/haul-ui-markup/ui/settings/window.slint:1059
+#: crates/haul-ui-markup/ui/settings/window.slint:1058
+msgid "Pauses background apps to save power."
+msgstr "Pausiert Apps im Hintergrund, um Energie zu sparen."
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1066
 msgid ""
 "Free and open source under the MIT License. Fonts: Inter, Space Grotesk and "
 "JetBrains Mono under the SIL Open Font License."

@@ -30,7 +30,7 @@
   <a href="https://github.com/amazynk/haul/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/amazynk/haul/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-4358e0?style=flat-square" alt="License: MIT"></a>
   <a href="#download"><img src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-d9961e?style=flat-square" alt="macOS, Windows and Linux"></a>
-  <a href="https://amazynk.com/discord/"><img src="https://img.shields.io/badge/chat-Discord-5865f2?style=flat-square" alt="Chat on Discord"></a>
+  <a href="https://amazynk.com/discord/?source=haul"><img src="https://img.shields.io/badge/chat-Discord-5865f2?style=flat-square" alt="Chat on Discord"></a>
 </p>
 
 </div>
@@ -277,7 +277,7 @@ A download that stalls, resumes wrongly or reports the wrong reason makes the mo
 
 ## Contributing and developing
 
-Chat is on [Discord](https://amazynk.com/discord/), and bugs and requests go to
+Chat is on [Discord](https://amazynk.com/discord/?source=haul), and bugs and requests go to
 [issues](https://github.com/amazynk/haul/issues/new/choose). Before sending a change, read
 [CONTRIBUTING.md](CONTRIBUTING.md), which also says what Haul does and doesn't do; for building,
 testing and finding your way around the code, read [HACKING.md](HACKING.md). Please report

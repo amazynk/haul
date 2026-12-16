@@ -722,6 +722,16 @@ fn about_names_the_maker_and_its_other_apps() {
             "https://amazynk.com/pagebara/",
         ]
     );
+    let dozed = "Dozed. Pauses background apps to save power.";
+    let settings = ui.global::<SettingsUi<'_>>();
+    settings.set_is_linux(false);
+    assert!(ElementHandle::find_by_accessible_label(&ui, dozed).next().is_none());
+    settings.set_is_linux(true);
+    find(&about, dozed).invoke_accessible_default_action();
+    assert_eq!(opened.borrow().last().unwrap(), "https://amazynk.com/dozed/");
+    settings.set_is_linux(false);
+    assert!(ElementHandle::find_by_accessible_label(&ui, dozed).next().is_none());
+
     // A build that names no repository has no "Project page" beside the maker's link.
     ui.global::<SettingsUi<'_>>().set_project_url(SharedString::new());
     assert!(ElementHandle::find_by_accessible_label(&ui, "Project page").next().is_none());

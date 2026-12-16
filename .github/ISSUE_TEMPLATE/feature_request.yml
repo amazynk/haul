@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For an open-ended idea, start on [Discord](https://amazynk.com/discord/). Use this form for a concrete change. Haul stays a general download manager: support for one particular site, and anything that gets around a login, a paywall or copy protection, is out of scope ([what Haul does and doesn't do](https://github.com/amazynk/haul/blob/main/CONTRIBUTING.md#what-haul-does-and-doesnt-do)).
+        For an open-ended idea, start on [Discord](https://amazynk.com/discord/?source=haul). Use this form for a concrete change. Haul stays a general download manager: support for one particular site, and anything that gets around a login, a paywall or copy protection, is out of scope ([what Haul does and doesn't do](https://github.com/amazynk/haul/blob/main/CONTRIBUTING.md#what-haul-does-and-doesnt-do)).
   - type: textarea
     id: problem
     attributes:

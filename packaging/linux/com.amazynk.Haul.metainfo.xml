@@ -29,7 +29,7 @@
   </screenshots>
   <launchable type="desktop-id">com.amazynk.Haul.desktop</launchable>
   <url type="homepage">https://amazynk.com</url>
-  <url type="contact">https://amazynk.com/discord</url>
+  <url type="contact">https://amazynk.com/discord/?source=haul</url>
   <content_rating type="oars-1.1"/>
   <provides>
     <binary>haul</binary>

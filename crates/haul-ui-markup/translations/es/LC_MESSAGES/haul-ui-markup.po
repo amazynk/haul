@@ -2888,7 +2888,7 @@ msgid "Window"
 msgstr "Ventana"
 
 #: crates/haul-ui-markup/ui/settings/window.slint:938
-#: crates/haul-ui-markup/ui/settings/window.slint:1091
+#: crates/haul-ui-markup/ui/settings/window.slint:1098
 msgid "Close"
 msgstr "Cerrar"
 
@@ -2947,7 +2947,11 @@ msgstr ""
 "Un visor y editor de PDF rápido para todos. Tus documentos se quedan en tu "
 "dispositivo."
 
-#: crates/haul-ui-markup/ui/settings/window.slint:1059
+#: crates/haul-ui-markup/ui/settings/window.slint:1058
+msgid "Pauses background apps to save power."
+msgstr "Pone en pausa las aplicaciones en segundo plano para ahorrar energía."
+
+#: crates/haul-ui-markup/ui/settings/window.slint:1066
 msgid ""
 "Free and open source under the MIT License. Fonts: Inter, Space Grotesk and "
 "JetBrains Mono under the SIL Open Font License."

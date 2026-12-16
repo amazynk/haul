@@ -145,9 +145,9 @@ export global SettingsUi {
     in property <string> version;
     in property <string> project-url;
     in property <bool> community;
-    // Nearby computers is offered. While it isn't, its page has no entry in the navigation.
-    in property <bool> nearby;
+    in property <bool> nearby; // Show Nearby computers in the navigation.
     in property <bool> is-macos;
+    in property <bool> is-linux;
     callback open-url(string);
     callback open-community();
     callback close-window();
@@ -1051,6 +1051,13 @@ export component SettingsPanel inherits Modal {
                                 about: @tr("A fast PDF viewer and editor for everyone. Your documents stay on your device.");
                                 icon: @image-url("../icons/apps/pagebara.png");
                                 clicked => { SettingsUi.open-url("https://amazynk.com/pagebara/"); }
+                            }
+                            if SettingsUi.is-linux: AppRow {
+                                name: "Dozed";
+                                platforms: "Linux";
+                                about: @tr("Pauses background apps to save power.");
+                                icon: @image-url("../icons/apps/dozed.png");
+                                clicked => { SettingsUi.open-url("https://amazynk.com/dozed/"); }
                             }
                         }
                     }

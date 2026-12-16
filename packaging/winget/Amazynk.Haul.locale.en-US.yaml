@@ -4,7 +4,7 @@ PackageVersion: {{VERSION}}
 PackageLocale: en-US
 Publisher: Amazynk
 PublisherUrl: {{HOMEPAGE}}
-PublisherSupportUrl: https://amazynk.com/discord
+PublisherSupportUrl: https://amazynk.com/discord/?source=haul
 PackageName: Haul
 PackageUrl: {{HOMEPAGE}}
 License: MIT

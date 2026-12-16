@@ -29,7 +29,7 @@ pub const WEBSITE_URL: &str = "https://amazynk.com/";
 
 /// Invite to the community Discord server, shown in `--help`, the sidebar, About, the Help menu
 /// and beside a failure.
-pub const DISCORD_URL: Option<&str> = Some("https://amazynk.com/discord");
+pub const DISCORD_URL: Option<&str> = Some("https://amazynk.com/discord/?source=haul");
 
 /// Whether sharing downloads between nearby computers is offered. It is hidden until it has been
 /// tried between real machines: Settings leaves the page out and the app doesn't start the

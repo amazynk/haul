@@ -81,10 +81,10 @@ impl Settings {
         ui.panel().set_community(haul_types::DISCORD_URL.is_some());
         ui.panel().set_nearby(haul_types::NEARBY_COMPUTERS);
         ui.panel().set_is_macos(cfg!(target_os = "macos"));
+        ui.panel().set_is_linux(cfg!(target_os = "linux"));
         ui.panel().set_chrome_url(CHROME_URL.unwrap_or_default().into());
         ui.panel().set_firefox_url(FIREFOX_URL.unwrap_or_default().into());
         ui.panel().set_release_page(RELEASE_PAGE.unwrap_or_default().into());
-        // Release builds name their repository; the website has its own link.
         ui.panel().set_project_url(option_env!("HAUL_PROJECT_URL").unwrap_or_default().into());
         tray.attach_settings(&ui);
 

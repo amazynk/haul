@@ -2,6 +2,11 @@
 
 All notable changes to Haul are recorded here.
 
+## [Unreleased]
+
+- On Linux, More from Amazynk now includes Dozed.
+- The community link identifies Haul as the source of a Discord visit.
+
 ## [0.1.0] - 2026-12-11
 
 First public release of Haul: a desktop app and a command-line tool in one `haul` binary, for
